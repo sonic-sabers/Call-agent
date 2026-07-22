@@ -13,16 +13,20 @@ import pytest
 
 import app.tools  # noqa: F401,E402  (registers all tools onto REGISTRY)
 from app.domain.mocks import OPS_ALERTS, controls  # noqa: E402
-from app.domain.store import booking_store  # noqa: E402
+from app.domain.store import booking_store, conversation_store, handoff_store  # noqa: E402
 
 
 @pytest.fixture(autouse=True)
 def clean_state():
-    """Reset bookings, demo controls, and ops alerts before every test."""
+    """Reset bookings, conversations, handoffs, controls, and ops alerts."""
     booking_store.clear()
+    conversation_store.clear()
+    handoff_store.clear()
     controls.payment_outcome = "success"
     controls.pms_fail_next = False
     controls.concurrent_last_room = False
     OPS_ALERTS.clear()
     yield
     booking_store.clear()
+    conversation_store.clear()
+    handoff_store.clear()

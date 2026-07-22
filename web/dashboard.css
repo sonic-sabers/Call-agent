@@ -24,6 +24,58 @@
 }
 .dash-links a:hover { color: #fff; text-decoration: underline; }
 
+.tabs {
+  max-width: 1100px;
+  margin: 16px auto 0;
+  padding: 0 16px;
+  display: flex;
+  gap: 8px;
+  border-bottom: 1px solid #d5dbde;
+}
+.tab {
+  border: none;
+  background: transparent;
+  padding: 10px 14px;
+  font-size: 14px;
+  color: #607d8b;
+  cursor: pointer;
+  border-bottom: 3px solid transparent;
+  margin-bottom: -1px;
+}
+.tab.active { color: #0f3d3a; font-weight: 700; border-bottom-color: #128c7e; }
+.tab .pill {
+  display: inline-block;
+  min-width: 18px;
+  padding: 0 6px;
+  border-radius: 10px;
+  background: #128c7e;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+}
+.tab .pill:empty { display: none; }
+
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+
+.convo-list { max-width: 1100px; margin: 20px auto; padding: 0 16px; display: flex; flex-direction: column; gap: 12px; }
+.convo {
+  background: #fff;
+  border-radius: 10px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  padding: 12px 14px;
+  border-left: 4px solid #128c7e;
+}
+.convo-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.convo-who { font-weight: 700; }
+.convo-last { margin: 6px 0; font-size: 13.5px; color: #37474f; }
+.convo details { margin-top: 4px; }
+.convo summary { cursor: pointer; color: #128c7e; font-size: 12.5px; }
+.thread { margin-top: 8px; display: flex; flex-direction: column; gap: 4px; }
+.thread .t { font-size: 13px; padding: 4px 8px; border-radius: 6px; max-width: 90%; }
+.thread .t.u { background: #eef1f2; align-self: flex-start; }
+.thread .t.a { background: #eafbf0; align-self: flex-end; }
+
 .metrics {
   max-width: 1100px;
   margin: 20px auto 0;
@@ -91,6 +143,9 @@ tbody tr:hover { background: #fafbfb; }
 .b-amber { background: #fff4e0; color: #a15c00; }
 .b-red { background: #fdecea; color: #b3261e; }
 .b-grey { background: #eceff1; color: #546e7a; }
+.s-angry { background: #fdecea; color: #b3261e; }
+.s-frustrated { background: #fff7e6; color: #b26a00; }
+.s-neutral { background: #e8f5e9; color: #2e7d32; }
 
 .chips { display: flex; flex-wrap: wrap; gap: 4px; }
 .chip {

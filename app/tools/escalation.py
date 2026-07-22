@@ -7,26 +7,26 @@ from datetime import datetime
 from typing import Any
 
 from app.domain.models import format_inr
-from app.domain.store import booking_store, catalog
+from app.domain.store import booking_store, catalog, handoff_store
 from app.registry import Stage, tool
 from app.session import SessionContext
 
-# In-memory duty-manager queue. A real deployment would push to a staffed
-# console; here the mock manager panel (/manager) reads straight from this.
-HANDOFFS: list[dict[str, Any]] = []
+# Duty-manager queue, persisted (Neon/Supabase or SQLite) so it survives restarts.
 
 
 def open_handoffs() -> list[dict[str, Any]]:
-    return HANDOFFS
+    return handoff_store.list()
 
 
 def resolve_handoff(handoff_id: str, manager: str = "Duty Manager") -> bool:
-    for h in HANDOFFS:
-        if h["id"] == handoff_id and h["status"] == "open":
-            h["status"] = "taken"
-            h["taken_by"] = manager
-            h["taken_at"] = datetime.now().isoformat(timespec="seconds")
-            return True
+    h = handoff_store.get(handoff_id)
+    if h and h.get("status") == "open":
+        h["status"] = "taken"
+        h["taken_by"] = manager
+        h["taken_at"] = datetime.now().isoformat(timespec="seconds")
+        handoff_store.put(handoff_id, h, created_at=h.get("handed_off_at", ""),
+                          updated_at=h["taken_at"])
+        return True
     return False
 
 
@@ -80,7 +80,9 @@ def escalate_human(args: dict[str, Any], ctx: SessionContext) -> dict[str, Any]:
         "status": "open",
         "handed_off_at": datetime.now().isoformat(timespec="seconds"),
     }
-    HANDOFFS.append(context)
+    handoff_store.put(context["id"], context,
+                      created_at=context["handed_off_at"],
+                      updated_at=context["handed_off_at"])
     ctx.emit("handoff", context)
     return {
         "ok": True,

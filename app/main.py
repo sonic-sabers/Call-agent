@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from datetime import datetime
 from pathlib import Path
 
 from fastapi import FastAPI
@@ -13,8 +14,8 @@ from app.agent import run_agent
 from app.config import settings
 from app.domain.mocks import controls
 from app.domain.models import format_inr
-from app.domain.store import booking_store, catalog
-from app.session import SESSIONS
+from app.domain.store import booking_store, catalog, conversation_store
+from app.session import SESSIONS, SessionContext
 from app.tools.escalation import open_handoffs, resolve_handoff
 
 # States that mean money has actually been collected (a real, confirmed booking).
@@ -49,16 +50,56 @@ def health() -> JSONResponse:
     )
 
 
+def _persist_conversation(ctx: SessionContext) -> None:
+    """Store the human-readable transcript of a session so it shows live in the
+    dashboard. System prompt and raw tool-call plumbing are excluded."""
+    turns = [
+        {"role": m["role"], "content": m["content"]}
+        for m in ctx.messages
+        if m.get("role") in ("user", "assistant") and m.get("content")
+    ]
+    if not turns:
+        return
+    now = datetime.now().isoformat(timespec="seconds")
+    last = turns[-1]
+    doc = {
+        "session_id": ctx.session_id,
+        "guest_name": (ctx.guest or {}).get("name"),
+        "guest_phone": (ctx.guest or {}).get("phone"),
+        "turns": turns,
+        "message_count": len(turns),
+        "last_role": last["role"],
+        "last_message": last["content"][:280],
+        "active_booking_id": ctx.active_booking_id,
+        "updated_at": now,
+    }
+    existing = conversation_store.get(ctx.session_id)
+    created = existing.get("started_at") if existing else now
+    doc["started_at"] = created
+    conversation_store.put(ctx.session_id, doc, created_at=created, updated_at=now)
+
+
 @app.post("/chat")
 def chat(body: ChatIn) -> JSONResponse:
     """Run one guest turn through the agent; return reply + UI events."""
     result = run_agent(body.session_id, body.message)
+    _persist_conversation(SESSIONS.get_or_create(body.session_id))
     return JSONResponse({
         "reply": result["reply"],
         "events": result.get("events", []),
         "tool_trace": result.get("tool_trace", []),
         "openai_ready": settings.openai_ready,
     })
+
+
+@app.get("/conversations")
+def conversations() -> JSONResponse:
+    """Every conversation, newest first — for the live dashboard."""
+    convos = sorted(
+        conversation_store.list(),
+        key=lambda c: c.get("updated_at") or "", reverse=True,
+    )
+    return JSONResponse({"conversations": convos, "count": len(convos)})
 
 
 @app.post("/demo/control")

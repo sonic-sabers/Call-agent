@@ -3,14 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Mehman — Bookings Dashboard</title>
+    <title>Mehman — Ops Dashboard</title>
     <link rel="stylesheet" href="/static/dashboard.css" />
   </head>
   <body class="dash-body">
     <header class="dash-header">
       <div>
-        <div class="dash-title">Bookings Dashboard</div>
-        <div class="dash-sub">Live reservations · payments · upsells taken</div>
+        <div class="dash-title">Ops Dashboard</div>
+        <div class="dash-sub">Live conversations · handoffs · bookings</div>
       </div>
       <div class="dash-links">
         <a href="/">Chat</a>
@@ -18,49 +18,61 @@
       </div>
     </header>
 
-    <section id="metrics" class="metrics"></section>
+    <nav class="tabs">
+      <button class="tab active" data-tab="bookings">Bookings <span id="c-bookings" class="pill"></span></button>
+      <button class="tab" data-tab="conversations">Conversations <span id="c-conversations" class="pill"></span></button>
+      <button class="tab" data-tab="handoffs">Handoffs <span id="c-handoffs" class="pill"></span></button>
+    </nav>
 
-    <section class="breakdowns">
-      <div class="panel-card">
-        <h3>Revenue by property</h3>
-        <div class="table-wrap">
-          <table>
-            <thead><tr><th>Property</th><th class="num">Confirmed</th><th class="num">Collected</th><th class="num">Upsell rev.</th><th class="num">Attach</th></tr></thead>
-            <tbody id="by-property"></tbody>
-          </table>
+    <!-- BOOKINGS -->
+    <section class="tab-panel active" id="panel-bookings">
+      <section id="metrics" class="metrics"></section>
+      <section class="breakdowns">
+        <div class="panel-card">
+          <h3>Revenue by property</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Property</th><th class="num">Confirmed</th><th class="num">Collected</th><th class="num">Upsell rev.</th><th class="num">Attach</th></tr></thead>
+              <tbody id="by-property"></tbody>
+            </table>
+          </div>
         </div>
-      </div>
-      <div class="panel-card">
-        <h3>Upsell performance</h3>
-        <div class="table-wrap">
-          <table>
-            <thead><tr><th>Add-on</th><th class="num">Taken</th><th class="num">Take rate</th><th class="num">Revenue</th></tr></thead>
-            <tbody id="upsell-breakdown"></tbody>
-          </table>
+        <div class="panel-card">
+          <h3>Upsell performance</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Add-on</th><th class="num">Taken</th><th class="num">Take rate</th><th class="num">Revenue</th></tr></thead>
+              <tbody id="upsell-breakdown"></tbody>
+            </table>
+          </div>
         </div>
-      </div>
-    </section>
-
-    <main class="dash-main">
+      </section>
       <div class="table-wrap">
-        <table id="bookings-table">
+        <table>
           <thead>
             <tr>
-              <th>Booking</th>
-              <th>Guest</th>
-              <th>Stay</th>
-              <th>Status</th>
-              <th>Payment</th>
-              <th class="num">Total</th>
-              <th class="num">Collected</th>
-              <th>Upsells taken</th>
+              <th>Booking</th><th>Guest</th><th>Stay</th><th>Status</th>
+              <th>Payment</th><th class="num">Total</th><th class="num">Collected</th><th>Upsells taken</th>
             </tr>
           </thead>
           <tbody id="rows"></tbody>
         </table>
-        <div id="empty" class="empty">No bookings yet. Complete one in the chat and it appears here.</div>
+        <div id="empty-bookings" class="empty">No bookings yet.</div>
       </div>
-    </main>
+    </section>
+
+    <!-- CONVERSATIONS -->
+    <section class="tab-panel" id="panel-conversations">
+      <div id="convos" class="convo-list"></div>
+      <div id="empty-convos" class="empty">No conversations yet. Chats appear here live.</div>
+    </section>
+
+    <!-- HANDOFFS -->
+    <section class="tab-panel" id="panel-handoffs">
+      <div id="handoffs" class="convo-list"></div>
+      <div id="empty-handoffs" class="empty">No escalations yet.</div>
+    </section>
+
     <script src="/static/dashboard.js"></script>
   </body>
 </html>

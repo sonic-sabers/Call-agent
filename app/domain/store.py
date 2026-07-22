@@ -429,8 +429,118 @@ def make_booking_store():
 
 
 # ---------------------------------------------------------------------------
+# Generic JSON document store (conversations, handoffs) — SQLite or Postgres
+# ---------------------------------------------------------------------------
+
+_ALLOWED_TABLES = {"conversations", "handoffs"}  # table names are code constants
+
+
+class SqliteDocStore:
+    """Simple id -> JSON document table in the local SQLite file."""
+
+    def __init__(self, table: str, db_path: str | Path = DEFAULT_DB_PATH) -> None:
+        assert table in _ALLOWED_TABLES, table
+        self.table = table
+        self._conn = sqlite3.connect(str(db_path), check_same_thread=False)
+        self._conn.row_factory = sqlite3.Row
+        self._conn.execute(
+            f"CREATE TABLE IF NOT EXISTS {table} "
+            "(id TEXT PRIMARY KEY, data TEXT NOT NULL, created_at TEXT, updated_at TEXT)"
+        )
+        self._conn.commit()
+
+    def put(self, doc_id: str, data: dict, created_at: str = "", updated_at: str = "") -> None:
+        self._conn.execute(
+            f"INSERT INTO {self.table} (id, data, created_at, updated_at) VALUES (?, ?, ?, ?) "
+            "ON CONFLICT(id) DO UPDATE SET data=excluded.data, updated_at=excluded.updated_at",
+            (doc_id, json.dumps(data), created_at, updated_at),
+        )
+        self._conn.commit()
+
+    def get(self, doc_id: str) -> Optional[dict]:
+        row = self._conn.execute(
+            f"SELECT data FROM {self.table} WHERE id = ?", (doc_id,)
+        ).fetchone()
+        return json.loads(row["data"]) if row else None
+
+    def list(self) -> list[dict]:
+        rows = self._conn.execute(
+            f"SELECT data FROM {self.table} ORDER BY updated_at"
+        ).fetchall()
+        return [json.loads(r["data"]) for r in rows]
+
+    def clear(self) -> None:
+        self._conn.execute(f"DELETE FROM {self.table}")
+        self._conn.commit()
+
+
+class PostgresDocStore:
+    """id -> JSONB document table in Postgres/Neon, per-operation connections."""
+
+    def __init__(self, table: str, dsn: str) -> None:
+        assert table in _ALLOWED_TABLES, table
+        import psycopg
+
+        self._psycopg = psycopg
+        self.table = table
+        self.dsn = dsn
+        with self._connect() as conn, conn.cursor() as cur:
+            cur.execute(
+                f"CREATE TABLE IF NOT EXISTS {table} "
+                "(id TEXT PRIMARY KEY, data JSONB NOT NULL, created_at TEXT, updated_at TEXT)"
+            )
+            conn.commit()
+
+    def _connect(self):
+        return self._psycopg.connect(self.dsn)
+
+    def put(self, doc_id: str, data: dict, created_at: str = "", updated_at: str = "") -> None:
+        from psycopg.types.json import Json
+
+        with self._connect() as conn, conn.cursor() as cur:
+            cur.execute(
+                f"INSERT INTO {self.table} (id, data, created_at, updated_at) "
+                "VALUES (%s, %s, %s, %s) "
+                "ON CONFLICT (id) DO UPDATE SET data=EXCLUDED.data, updated_at=EXCLUDED.updated_at",
+                (doc_id, Json(data), created_at, updated_at),
+            )
+            conn.commit()
+
+    def get(self, doc_id: str) -> Optional[dict]:
+        with self._connect() as conn, conn.cursor() as cur:
+            cur.execute(f"SELECT data FROM {self.table} WHERE id = %s", (doc_id,))
+            row = cur.fetchone()
+        return row[0] if row else None
+
+    def list(self) -> list[dict]:
+        with self._connect() as conn, conn.cursor() as cur:
+            cur.execute(f"SELECT data FROM {self.table} ORDER BY updated_at")
+            rows = cur.fetchall()
+        return [r[0] for r in rows]
+
+    def clear(self) -> None:
+        with self._connect() as conn, conn.cursor() as cur:
+            cur.execute(f"DELETE FROM {self.table}")
+            conn.commit()
+
+
+def make_doc_store(table: str):
+    """Durable Postgres doc store when DATABASE_URL is set, else SQLite."""
+    from app.config import settings
+
+    if settings.database_url:
+        try:
+            return PostgresDocStore(table, settings.database_url)
+        except Exception as exc:
+            print(f"[store] {table}: Postgres unavailable ({exc}); using SQLite")
+    return SqliteDocStore(table)
+
+
+# ---------------------------------------------------------------------------
 # Process-wide singletons
 # ---------------------------------------------------------------------------
 
 catalog = Catalog()
 booking_store = make_booking_store()
+conversation_store = make_doc_store("conversations")
+handoff_store = make_doc_store("handoffs")
