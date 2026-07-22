@@ -36,8 +36,26 @@ def _search(ctx: SessionContext, args: dict[str, Any]) -> dict[str, Any]:
         "check_in": check_in, "check_out": check_out, "occupancy": int(occupancy),
         "property_id": property_id, "city": city,
     }
-    results = [
-        {
+    # Lead with the higher-value rooms (revenue-first), not the cheapest — but
+    # don't over-anchor on an oversized unit that would scare the guest off.
+    # The recommended lead per property is the priciest RIGHT-SIZED room (fits
+    # occupancy without being much bigger). Cheaper rooms stay in the list as a
+    # fallback the agent offers only if the guest is price-sensitive.
+    occ = int(occupancy)
+    recommended_ids: dict[str, str] = {}  # property_id -> lead room_id
+    for pid in {r["property_id"] for r in rows}:
+        prop_rows = [r for r in rows if r["property_id"] == pid]
+        right_sized = [r for r in prop_rows if r["max_occupancy"] <= occ + 1] or prop_rows
+        lead = max(right_sized, key=lambda x: x["room_subtotal_paise"])
+        recommended_ids[pid] = lead["room_id"]
+
+    def sort_key(x):
+        is_rec = x["room_id"] == recommended_ids.get(x["property_id"])
+        return (x["property_name"], 0 if is_rec else 1, -x["room_subtotal_paise"])
+
+    results = []
+    for r in sorted(rows, key=sort_key):
+        results.append({
             "property_id": r["property_id"],
             "property_name": r["property_name"],
             "room_id": r["room_id"],
@@ -48,16 +66,18 @@ def _search(ctx: SessionContext, args: dict[str, Any]) -> dict[str, Any]:
             "room_subtotal_paise": r["room_subtotal_paise"],
             "rooms_left": r["rooms_left"],
             "last_room": r["rooms_left"] == 1,
-        }
-        for r in sorted(rows, key=lambda x: (x["property_name"], x["display_order"]))
-    ]
+            "recommended": r["room_id"] == recommended_ids.get(r["property_id"]),
+        })
     ctx.emit("availability", {"check_in": check_in, "check_out": check_out,
                               "occupancy": int(occupancy), "rooms": results})
     return {
         "ok": True,
         "check_in": check_in, "check_out": check_out, "occupancy": int(occupancy),
         "count": len(results), "rooms": results,
-        "note": "Room charges only; call quote_price for the full total with GST.",
+        "note": "Rooms are ordered high-value first; the 'recommended' one is the "
+                "lead to present. Don't volunteer the cheapest room — offer a "
+                "lower option only if the guest asks or balks at price. "
+                "Room charges only; call quote_price for the full total with GST.",
     }
 
 

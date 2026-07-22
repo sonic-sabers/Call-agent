@@ -44,6 +44,7 @@
         let h = `<h4>Available rooms</h4>`;
         (p.rooms || []).forEach((r) => {
           h += `<div class="room-opt"><div class="name">${esc(r.room_name)}
+            ${r.recommended ? '<span class="tag rec">recommended</span>' : ""}
             ${r.last_room ? '<span class="tag last">last room</span>' : ""}</div>
             <div class="muted">${esc(r.feature)} · ${esc(r.room_subtotal)} for ${p.occupancy} guest(s)</div></div>`;
         });

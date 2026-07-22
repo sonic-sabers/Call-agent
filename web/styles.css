@@ -224,6 +224,11 @@ body {
   background: #fde2e0;
   color: var(--err);
 }
+.tag.rec {
+  background: #e6f6ec;
+  color: var(--ok);
+  font-weight: 700;
+}
 .card.confirmed {
   border-left-color: var(--ok);
   background: #eafbf0;
