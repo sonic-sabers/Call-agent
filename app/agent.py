@@ -9,6 +9,7 @@ Conversation + booking context is kept per session in SESSIONS.
 from __future__ import annotations
 
 import json
+import re
 from typing import Any
 
 import app.tools  # noqa: F401  (registers all tools onto REGISTRY)
@@ -18,6 +19,22 @@ from app.session import SESSIONS, SessionContext
 from app.system_prompt import SYSTEM_PROMPT
 
 MAX_TOOL_ROUNDS = 6
+
+# Law 1 guard: money must come from tools, never the model's own arithmetic.
+# We track every rupee figure tools return and reject any figure in a reply that
+# a tool didn't produce, forcing the model to re-derive it via a tool.
+_MONEY_RE = re.compile(r"(?:rs\.?|₹|inr)\s*([\d][\d,]*)", re.I)
+_MONEY_CORRECTION = (
+    "STOP: your last reply stated a rupee amount that no tool returned this "
+    "conversation. You must never calculate or estimate money yourself. Call "
+    "quote_price (or the relevant pricing tool) to get the exact figure, then "
+    "restate using ONLY amounts a tool returned. Do not invent or round money."
+)
+
+
+def _money_figures(text: str) -> set[str]:
+    """Normalised rupee amounts in a string (digits only, commas stripped)."""
+    return {m.group(1).replace(",", "").lstrip("0") or "0" for m in _MONEY_RE.finditer(text or "")}
 
 _client = None
 
@@ -63,6 +80,7 @@ def run_agent(session_id: str, user_message: str) -> dict[str, Any]:
     ctx.messages.append({"role": "user", "content": user_message})
 
     tool_trace: list[str] = []
+    money_corrections = 0
     try:
         client = _get_client()
         for _ in range(MAX_TOOL_ROUNDS):
@@ -78,7 +96,19 @@ def run_agent(session_id: str, user_message: str) -> dict[str, Any]:
 
             if not getattr(msg, "tool_calls", None):
                 reply = msg.content or ""
-                return {"reply": reply, "events": ctx.drain_events(), "tool_trace": tool_trace}
+                # Law 1 guard: every rupee figure in the reply must have come
+                # from a tool. If not, force one re-derivation via a tool.
+                unverified = _money_figures(reply) - ctx.money_seen
+                if unverified and money_corrections < 1:
+                    money_corrections += 1
+                    ctx.messages.append({"role": "system", "content": _MONEY_CORRECTION})
+                    continue
+                return {
+                    "reply": reply,
+                    "events": ctx.drain_events(),
+                    "tool_trace": tool_trace,
+                    "unverified_amounts": sorted(unverified),
+                }
 
             # Dispatch every requested tool call and feed results back.
             for tc in msg.tool_calls:
@@ -89,11 +119,13 @@ def run_agent(session_id: str, user_message: str) -> dict[str, Any]:
                     args = {}
                 result = REGISTRY.dispatch(name, args, ctx)
                 tool_trace.append(name)
+                result_json = json.dumps(result, default=str)
+                ctx.money_seen |= _money_figures(result_json)  # record tool figures
                 ctx.messages.append({
                     "role": "tool",
                     "tool_call_id": tc.id,
                     "name": name,
-                    "content": json.dumps(result, default=str),
+                    "content": result_json,
                 })
 
         # Hit the round cap — ask the model to wrap up in plain text.

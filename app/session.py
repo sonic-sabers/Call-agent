@@ -22,6 +22,7 @@ class SessionContext:
     negotiation_used: bool = False
     events: list[dict[str, Any]] = field(default_factory=list)  # UI cards to render
     messages: list[dict[str, Any]] = field(default_factory=list)  # OpenAI transcript
+    money_seen: set[str] = field(default_factory=set)  # rupee figures tools have returned
 
     def emit(self, kind: str, payload: dict[str, Any]) -> None:
         """Queue a structured event for the UI to render as an inline card."""
