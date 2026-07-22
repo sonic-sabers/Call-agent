@@ -103,3 +103,16 @@ tbody tr:hover { background: #fafbfb; }
 }
 .chip.none { background: #f0f2f3; color: #90a4ae; }
 .empty { padding: 32px; text-align: center; color: #90a4ae; }
+
+@media (max-width: 600px) {
+  .dash-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 14px 16px;
+  }
+  .dash-links a { margin-left: 0; margin-right: 16px; }
+  .metrics, .breakdowns, .dash-main { padding: 0 12px; }
+  .metric .value { font-size: 20px; }
+  th, td { padding: 9px 10px; }
+}

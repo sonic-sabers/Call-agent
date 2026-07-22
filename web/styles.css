@@ -26,6 +26,7 @@ body {
   max-width: 480px;
   margin: 0 auto;
   height: 100vh;
+  height: 100dvh; /* accounts for mobile browser chrome */
   display: flex;
   flex-direction: column;
   background: var(--wa-bg);
@@ -257,6 +258,7 @@ body {
   display: flex;
   gap: 8px;
   padding: 8px 10px;
+  padding-bottom: calc(8px + env(safe-area-inset-bottom)); /* iPhone home bar */
   background: #f0f2f5;
 }
 .composer input {
@@ -264,7 +266,7 @@ body {
   border: none;
   border-radius: 20px;
   padding: 10px 14px;
-  font-size: 14.5px;
+  font-size: 16px; /* >=16px stops iOS auto-zoom on focus */
   outline: none;
 }
 .composer button {
@@ -281,4 +283,33 @@ body {
 .composer input:disabled {
   opacity: 0.5;
   cursor: not-allowed;
+}
+
+/* Phones: fill the screen edge-to-edge, roomier tap targets, no zoom. */
+@media (max-width: 500px) {
+  #app {
+    max-width: 100%;
+    box-shadow: none;
+  }
+  .bubble {
+    max-width: 88%;
+    font-size: 15px;
+  }
+  .card {
+    max-width: 92%;
+  }
+  .panel .panel-row {
+    flex-wrap: wrap;
+  }
+  .guest-list {
+    font-size: 11.5px;
+    word-break: break-word;
+  }
+  .composer button {
+    width: 46px;
+    height: 46px;
+  }
+  .pay-btn {
+    padding: 10px 16px;
+  }
 }

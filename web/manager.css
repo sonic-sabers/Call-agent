@@ -133,6 +133,17 @@
   cursor: pointer;
   font-size: 13px;
 }
+
+@media (max-width: 600px) {
+  .mgr-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 14px 16px;
+  }
+  .mgr-queue { padding: 14px 12px; }
+  .ho-meta { gap: 4px 12px; }
+}
 .taken-by {
   color: #128c7e;
   font-weight: 600;
