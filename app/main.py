@@ -2,10 +2,13 @@
 
 from __future__ import annotations
 
+import hashlib
+import hmac
+import json as _json
 from datetime import datetime
 from pathlib import Path
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
@@ -47,6 +50,7 @@ def health() -> JSONResponse:
             "openai_ready": settings.openai_ready,
             "model": settings.openai_model,
             "persistence": settings.persistence,
+            "razorpay": "test" if settings.razorpay_ready else "mock",
         }
     )
 
@@ -138,6 +142,39 @@ def reset(body: ChatIn) -> JSONResponse:
     """Clear a session's conversation + booking context (fresh demo run)."""
     SESSIONS.reset(body.session_id)
     return JSONResponse({"ok": True, "session_id": body.session_id})
+
+
+@app.post("/razorpay/webhook")
+async def razorpay_webhook(request: Request) -> JSONResponse:
+    """Reconcile a real Razorpay payment. Verifies the signature when a webhook
+    secret is configured, then marks the referenced booking paid."""
+    from app.tools.payment import reconcile_paid
+
+    raw = await request.body()
+    secret = settings.razorpay_webhook_secret
+    if secret:
+        expected = hmac.new(secret.encode(), raw, hashlib.sha256).hexdigest()
+        got = request.headers.get("X-Razorpay-Signature", "")
+        if not hmac.compare_digest(expected, got):
+            return JSONResponse({"ok": False, "error": "bad_signature"}, status_code=400)
+
+    try:
+        payload = _json.loads(raw or b"{}")
+    except ValueError:
+        return JSONResponse({"ok": False, "error": "bad_json"}, status_code=400)
+
+    event = payload.get("event", "")
+    if event in ("payment_link.paid", "payment.captured", "order.paid"):
+        entity = (payload.get("payload", {}).get("payment_link")
+                  or payload.get("payload", {}).get("payment") or {}).get("entity", {})
+        notes = entity.get("notes") or {}
+        booking_id = notes.get("booking_id")
+        if not booking_id and entity.get("reference_id"):
+            booking_id = str(entity["reference_id"]).split(":")[0]
+        if booking_id:
+            reconcile_paid(booking_id)
+            return JSONResponse({"ok": True, "reconciled": booking_id})
+    return JSONResponse({"ok": True, "ignored": event})
 
 
 class ResolveIn(BaseModel):

@@ -68,6 +68,8 @@ class Catalog:
                 amenities=tuple(p["amenities"]),
                 area_highlights=tuple(p["area_highlights"]),
                 policies=p["policies"],
+                address=p.get("address", ""),
+                maps_url=p.get("maps_url", ""),
             )
 
         for r in _load_json("rooms.json"):

@@ -55,6 +55,11 @@ class MockGateway:
         self._links: dict[str, PaymentLink] = {}
 
     def create_link(self, booking_id: str, amount_paise: int, purpose: str) -> PaymentLink:
+        # Real Razorpay TEST link when keys are configured; else a mock link.
+        rzp = self._razorpay_link(booking_id, amount_paise, purpose)
+        if rzp is not None:
+            self._links[rzp.ref] = rzp
+            return rzp
         ref = f"pay_{uuid.uuid4().hex[:12]}"
         link = PaymentLink(
             ref=ref,
@@ -64,6 +69,41 @@ class MockGateway:
         )
         self._links[ref] = link
         return link
+
+    def _razorpay_link(self, booking_id: str, amount_paise: int, purpose: str):
+        """Create a real Razorpay payment link in TEST mode; None if unconfigured
+        or on any error (so payment never hard-fails during a demo)."""
+        if not settings.razorpay_ready:
+            return None
+        try:
+            import httpx
+
+            reference = f"{booking_id}:{purpose}:{uuid.uuid4().hex[:6]}"
+            resp = httpx.post(
+                "https://api.razorpay.com/v1/payment_links",
+                auth=(settings.razorpay_key_id, settings.razorpay_key_secret),
+                json={
+                    "amount": amount_paise,
+                    "currency": "INR",
+                    "accept_partial": False,
+                    "description": f"Mehman booking {booking_id} ({purpose})",
+                    "reference_id": reference,
+                    "reminder_enable": False,
+                    "notes": {"booking_id": booking_id, "purpose": purpose},
+                },
+                timeout=15,
+            )
+            resp.raise_for_status()
+            data = resp.json()
+            return PaymentLink(
+                ref=data["id"],
+                url=data["short_url"],
+                amount_paise=amount_paise,
+                purpose=purpose,
+            )
+        except Exception as exc:  # noqa: BLE001 - demo resilience
+            ops_alert("razorpay_link_failed", f"{booking_id}: {exc}")
+            return None
 
     def charge(self, ref: str, outcome: PaymentOutcome | None = None) -> PaymentLink:
         link = self._links.get(ref)

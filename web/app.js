@@ -26,9 +26,20 @@
   function scroll() {
     messages.scrollTop = messages.scrollHeight;
   }
-  function bubble(text, who) {
+  function nowHM() {
+    try { return new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }); }
+    catch (e) { return ""; }
+  }
+  function bubble(text, who, withTime) {
     const b = el("div", "bubble " + who);
-    b.textContent = text;
+    const t = el("div", "bubble-text");
+    t.textContent = text;
+    b.appendChild(t);
+    if (withTime !== false) {
+      const ts = el("div", "bubble-time");
+      ts.textContent = nowHM();
+      b.appendChild(ts);
+    }
     messages.appendChild(b);
     scroll();
     return b;
@@ -82,13 +93,24 @@
         break;
       }
       case "payment_link": {
-        card = el("div", "card");
+        const rzp = /rzp\.io|razorpay/.test(p.url || "");
+        card = el("div", "card pay-card");
         card.innerHTML =
-          `<h4>Payment link</h4>` + row(p.purpose, p.amount) +
-          `<button class="pay-btn">Pay ${esc(p.amount)}</button>`;
-        card.querySelector(".pay-btn").addEventListener("click", () =>
-          send("Go ahead and take the payment now.")
-        );
+          `<h4>${rzp ? "🔒 Razorpay — secure payment" : "Payment"}</h4>` +
+          row(p.purpose === "deposit" ? "Deposit due" : "Amount due", p.amount) +
+          `<a class="pay-btn" href="${esc(p.url)}" target="_blank" rel="noopener">Pay ${esc(p.amount)} securely</a>` +
+          `<div class="muted">${rzp ? "Opens the Razorpay test checkout in a new tab." : "Mock payment link (demo)."}</div>`;
+        break;
+      }
+      case "directions": {
+        card = el("div", "card dir-card");
+        card.innerHTML =
+          `<h4>📍 ${esc(p.property_name)}</h4>` +
+          `<div class="dir-addr">${esc(p.address)}</div>` +
+          (p.check_in_time
+            ? `<div class="muted">Check-in ${esc(p.check_in_time)} · Check-out ${esc(p.check_out_time)}</div>`
+            : "") +
+          `<a class="map-btn" href="${esc(p.maps_url)}" target="_blank" rel="noopener">Open in Google Maps ↗</a>`;
         break;
       }
       case "booking_confirmed": {
@@ -254,7 +276,7 @@
       const doc = await (await fetch("/conversations/" + encodeURIComponent(SESSION))).json();
       const turns = (doc && doc.turns) || [];
       if (turns.length) {
-        turns.forEach((t) => bubble(t.content, t.role === "user" ? "user" : "bot"));
+        turns.forEach((t) => bubble(t.content, t.role === "user" ? "user" : "bot", false));
       } else {
         greet();
       }

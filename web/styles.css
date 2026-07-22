@@ -148,21 +148,30 @@ body {
 
 .bubble {
   max-width: 80%;
-  padding: 8px 11px;
+  padding: 6px 9px 4px;
   border-radius: 8px;
   font-size: 14.5px;
-  line-height: 1.35;
+  line-height: 1.4;
   box-shadow: 0 1px 0.5px rgba(0, 0, 0, 0.13);
   white-space: pre-wrap;
   word-wrap: break-word;
 }
+.bubble-time {
+  font-size: 10.5px;
+  color: var(--wa-muted);
+  text-align: right;
+  margin-top: 2px;
+  line-height: 1;
+}
 .bubble.bot {
   align-self: flex-start;
   background: var(--wa-in);
+  border-top-left-radius: 2px;
 }
 .bubble.user {
   align-self: flex-end;
   background: var(--wa-out);
+  border-top-right-radius: 2px;
 }
 .typing {
   font-style: italic;
@@ -243,16 +252,38 @@ body {
   background: #fdecea;
 }
 .pay-btn {
-  display: inline-block;
-  margin-top: 8px;
-  background: var(--accent);
+  display: block;
+  text-align: center;
+  margin-top: 10px;
+  background: #3395ff; /* Razorpay blue */
   color: #fff;
   border: none;
-  border-radius: 6px;
-  padding: 8px 14px;
+  border-radius: 8px;
+  padding: 11px 14px;
   cursor: pointer;
-  font-size: 13px;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  box-shadow: 0 2px 6px rgba(51, 149, 255, 0.35);
 }
+.pay-btn:hover { background: #1f7fe6; }
+.pay-card { border-left-color: #3395ff; }
+
+.dir-card { border-left-color: #ea4335; } /* Maps red */
+.dir-addr { margin: 4px 0 6px; font-size: 13.5px; }
+.map-btn {
+  display: inline-block;
+  margin-top: 8px;
+  background: #fff;
+  color: #1a73e8;
+  border: 1px solid #1a73e8;
+  border-radius: 8px;
+  padding: 8px 14px;
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 600;
+}
+.map-btn:hover { background: #e8f0fe; }
 
 .composer {
   display: flex;

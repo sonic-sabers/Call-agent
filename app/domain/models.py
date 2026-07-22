@@ -69,6 +69,8 @@ class Property:
     amenities: tuple[str, ...]
     area_highlights: tuple[str, ...]
     policies: dict[str, Any]
+    address: str = ""
+    maps_url: str = ""
 
 
 @dataclass(frozen=True)

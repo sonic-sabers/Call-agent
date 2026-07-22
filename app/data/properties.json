@@ -32,7 +32,9 @@
       "drinking_age": 21,
       "unmarried_couples": "Welcome with valid ID",
       "extra_bed": "Available on request, charged per night"
-    }
+    },
+    "address": "Upper Cherra, Sohra (Cherrapunji), Meghalaya 793108",
+    "maps_url": "https://www.google.com/maps/dir/?api=1&destination=Polo+Orchid+Resort%2C+Upper+Cherra%2C+Sohra+%28Cherrapunji%29%2C+Meghalaya+793108"
   },
   {
     "id": "polo-towers",
@@ -67,7 +69,9 @@
       "drinking_age": 21,
       "unmarried_couples": "Welcome with valid ID",
       "extra_bed": "Available on request, charged per night"
-    }
+    },
+    "address": "Polo Tower Complex, Ujjayanta Palace Rd, Agartala, Tripura 799001",
+    "maps_url": "https://www.google.com/maps/dir/?api=1&destination=Hotel+Polo+Towers%2C+Polo+Tower+Complex%2C+Ujjayanta+Palace+Rd%2C+Agartala%2C+Tripura+799001"
   },
   {
     "id": "saffron-villa",
@@ -102,6 +106,8 @@
       "drinking_age": 21,
       "unmarried_couples": "Welcome with valid ID",
       "extra_bed": "Two extra beds available, charged per night"
-    }
+    },
+    "address": "Cliffside Estate, Galibeedu Rd, Madikeri, Coorg, Karnataka 571201",
+    "maps_url": "https://www.google.com/maps/dir/?api=1&destination=Cliffside+Saffron+Villa%2C+Cliffside+Estate%2C+Galibeedu+Rd%2C+Madikeri%2C+Coorg%2C+Karnataka+571201"
   }
 ]

@@ -23,13 +23,15 @@ from app.session import SessionContext
             },
             "topic": {
                 "type": "string",
-                "enum": ["amenities", "policies", "area", "timings", "cancellation", "all"],
-                "description": "Which slice of info to return. Defaults to 'all'.",
+                "enum": ["amenities", "policies", "area", "timings",
+                         "cancellation", "directions", "all"],
+                "description": "Which slice of info to return. Defaults to 'all'. "
+                               "Use 'directions' for address + a Google Maps link.",
             },
         },
         "required": ["property_id"],
     },
-    aliases=("get_property_details", "get_hotel_info"),
+    aliases=("get_property_details", "get_hotel_info", "get_directions"),
 )
 def get_info(args: dict[str, Any], ctx: SessionContext) -> dict[str, Any]:
     prop = catalog.get_property(args.get("property_id", ""))
@@ -38,12 +40,18 @@ def get_info(args: dict[str, Any], ctx: SessionContext) -> dict[str, Any]:
     topic = args.get("topic", "all")
 
     base = {"property_id": prop.id, "name": prop.name, "city": prop.city, "state": prop.state}
+    directions = {
+        "address": prop.address,
+        "maps_url": prop.maps_url,
+        "getting_there": list(prop.area_highlights),
+    }
     blocks = {
         "amenities": {"amenities": list(prop.amenities)},
         "policies": {"policies": prop.policies},
         "area": {"area_highlights": list(prop.area_highlights)},
         "timings": {"check_in_time": prop.check_in_time, "check_out_time": prop.check_out_time},
         "cancellation": {"cancellation_policy": prop.cancellation_policy},
+        "directions": {"directions": directions},
     }
     if topic == "all":
         payload = {**base}
@@ -51,4 +59,14 @@ def get_info(args: dict[str, Any], ctx: SessionContext) -> dict[str, Any]:
             payload.update(b)
     else:
         payload = {**base, **blocks.get(topic, {})}
+
+    # Surface a directions card the UI can render with a Maps button.
+    if topic in ("directions", "all") and prop.maps_url:
+        ctx.emit("directions", {
+            "property_name": prop.name,
+            "address": prop.address,
+            "maps_url": prop.maps_url,
+            "check_in_time": prop.check_in_time,
+            "check_out_time": prop.check_out_time,
+        })
     return {"ok": True, **payload}

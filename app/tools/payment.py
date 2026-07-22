@@ -277,6 +277,29 @@ def retry_confirmation(args: dict[str, Any], ctx: SessionContext) -> dict[str, A
             "state": booking.state, "confirmation": confirmation}
 
 
+def reconcile_paid(booking_id: str) -> bool:
+    """Mark a booking paid from a real gateway (Razorpay) webhook. Idempotent,
+    money-safe: writes to the PMS and advances state; no-op if already settled."""
+    booking = booking_store.get(booking_id)
+    if booking is None:
+        return False
+    is_split = (booking.payment_schedule or {}).get("kind") == "split"
+    if booking.state in (S.HOLD_PLACED, S.DEPOSIT_PENDING, S.PAYMENT_FAILED):
+        transition(booking, S.DEPOSIT_PAID if is_split else S.FULLY_SETTLED,
+                   reason="paid via Razorpay (webhook)")
+        try:
+            booking.pms_ref = pms.write_booking(booking.booking_key, booking.to_dict())
+            booking.retry_queued = False
+        except PMSWriteError:
+            booking.retry_queued = True
+            ops_alert("pms_write_failed", f"webhook charge for {booking.id}; retry queued")
+        if is_split and not booking.retry_queued:
+            transition(booking, S.BALANCE_SCHEDULED, reason="balance scheduled")
+        booking_store.upsert(booking)
+        return True
+    return False
+
+
 def release_expired_holds() -> list[str]:
     """Sweep unpaid bookings whose hold has lapsed and release them.
 

@@ -20,10 +20,19 @@ class Settings:
     # Postgres/Supabase connection string. When set, bookings persist there;
     # otherwise the app falls back to a local SQLite file.
     database_url: str | None
+    # Razorpay TEST credentials. When set, real test payment links are created;
+    # otherwise a mock link is used.
+    razorpay_key_id: str | None
+    razorpay_key_secret: str | None
+    razorpay_webhook_secret: str | None
 
     @property
     def openai_ready(self) -> bool:
         return bool(self.openai_api_key)
+
+    @property
+    def razorpay_ready(self) -> bool:
+        return bool(self.razorpay_key_id and self.razorpay_key_secret)
 
     @property
     def persistence(self) -> str:
@@ -36,6 +45,9 @@ def load_settings() -> Settings:
         openai_model=os.getenv("OPENAI_MODEL", "gpt-4o"),
         payment_outcome=os.getenv("PAYMENT_OUTCOME", "success"),
         database_url=os.getenv("DATABASE_URL") or None,
+        razorpay_key_id=os.getenv("RAZORPAY_KEY_ID") or None,
+        razorpay_key_secret=os.getenv("RAZORPAY_KEY_SECRET") or None,
+        razorpay_webhook_secret=os.getenv("RAZORPAY_WEBHOOK_SECRET") or None,
     )
 
 
