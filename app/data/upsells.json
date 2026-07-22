@@ -7,7 +7,13 @@
     "price": 900,
     "unit": "per_night",
     "timing": "at_quote",
-    "tags": ["honeymoon", "family", "business", "solo"]
+    "tags": [
+      "honeymoon",
+      "family",
+      "business",
+      "solo"
+    ],
+    "conversion": 0.9
   },
   {
     "id": "polo-orchid-late-checkout",
@@ -17,7 +23,12 @@
     "price": 1200,
     "unit": "per_stay",
     "timing": "pre_arrival",
-    "tags": ["honeymoon", "family", "solo"]
+    "tags": [
+      "honeymoon",
+      "family",
+      "solo"
+    ],
+    "conversion": 0.6
   },
   {
     "id": "polo-orchid-candlelight",
@@ -27,7 +38,10 @@
     "price": 4500,
     "unit": "per_stay",
     "timing": "post_book",
-    "tags": ["honeymoon"]
+    "tags": [
+      "honeymoon"
+    ],
+    "conversion": 0.35
   },
   {
     "id": "polo-orchid-airport",
@@ -37,7 +51,13 @@
     "price": 5500,
     "unit": "per_stay",
     "timing": "pre_arrival",
-    "tags": ["honeymoon", "family", "business", "solo"]
+    "tags": [
+      "honeymoon",
+      "family",
+      "business",
+      "solo"
+    ],
+    "conversion": 0.5
   },
   {
     "id": "polo-orchid-spa",
@@ -47,7 +67,11 @@
     "price": 3800,
     "unit": "per_stay",
     "timing": "post_book",
-    "tags": ["honeymoon", "solo"]
+    "tags": [
+      "honeymoon",
+      "solo"
+    ],
+    "conversion": 0.4
   },
   {
     "id": "polo-orchid-early-checkin",
@@ -57,9 +81,13 @@
     "price": 1200,
     "unit": "per_stay",
     "timing": "pre_arrival",
-    "tags": ["family", "business", "honeymoon"]
+    "tags": [
+      "family",
+      "business",
+      "honeymoon"
+    ],
+    "conversion": 0.55
   },
-
   {
     "id": "polo-towers-breakfast",
     "property_id": "polo-towers",
@@ -68,7 +96,13 @@
     "price": 700,
     "unit": "per_night",
     "timing": "at_quote",
-    "tags": ["honeymoon", "family", "business", "solo"]
+    "tags": [
+      "honeymoon",
+      "family",
+      "business",
+      "solo"
+    ],
+    "conversion": 0.9
   },
   {
     "id": "polo-towers-late-checkout",
@@ -78,7 +112,12 @@
     "price": 1000,
     "unit": "per_stay",
     "timing": "pre_arrival",
-    "tags": ["business", "family", "solo"]
+    "tags": [
+      "business",
+      "family",
+      "solo"
+    ],
+    "conversion": 0.6
   },
   {
     "id": "polo-towers-airport",
@@ -88,7 +127,13 @@
     "price": 900,
     "unit": "per_stay",
     "timing": "pre_arrival",
-    "tags": ["business", "family", "solo", "honeymoon"]
+    "tags": [
+      "business",
+      "family",
+      "solo",
+      "honeymoon"
+    ],
+    "conversion": 0.65
   },
   {
     "id": "polo-towers-early-checkin",
@@ -98,7 +143,11 @@
     "price": 900,
     "unit": "per_stay",
     "timing": "pre_arrival",
-    "tags": ["business", "family"]
+    "tags": [
+      "business",
+      "family"
+    ],
+    "conversion": 0.55
   },
   {
     "id": "polo-towers-meeting-room",
@@ -108,9 +157,11 @@
     "price": 3500,
     "unit": "per_stay",
     "timing": "post_book",
-    "tags": ["business"]
+    "tags": [
+      "business"
+    ],
+    "conversion": 0.3
   },
-
   {
     "id": "saffron-breakfast",
     "property_id": "saffron-villa",
@@ -119,7 +170,13 @@
     "price": 1400,
     "unit": "per_night",
     "timing": "at_quote",
-    "tags": ["honeymoon", "family", "solo", "business"]
+    "tags": [
+      "honeymoon",
+      "family",
+      "solo",
+      "business"
+    ],
+    "conversion": 0.85
   },
   {
     "id": "saffron-late-checkout",
@@ -129,7 +186,12 @@
     "price": 2500,
     "unit": "per_stay",
     "timing": "pre_arrival",
-    "tags": ["honeymoon", "family", "solo"]
+    "tags": [
+      "honeymoon",
+      "family",
+      "solo"
+    ],
+    "conversion": 0.5
   },
   {
     "id": "saffron-candlelight",
@@ -139,7 +201,10 @@
     "price": 6500,
     "unit": "per_stay",
     "timing": "post_book",
-    "tags": ["honeymoon"]
+    "tags": [
+      "honeymoon"
+    ],
+    "conversion": 0.3
   },
   {
     "id": "saffron-airport",
@@ -149,7 +214,13 @@
     "price": 7500,
     "unit": "per_stay",
     "timing": "pre_arrival",
-    "tags": ["honeymoon", "family", "business", "solo"]
+    "tags": [
+      "honeymoon",
+      "family",
+      "business",
+      "solo"
+    ],
+    "conversion": 0.45
   },
   {
     "id": "saffron-spa",
@@ -159,6 +230,10 @@
     "price": 5200,
     "unit": "per_stay",
     "timing": "post_book",
-    "tags": ["honeymoon", "solo"]
+    "tags": [
+      "honeymoon",
+      "solo"
+    ],
+    "conversion": 0.4
   }
 ]

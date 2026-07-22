@@ -10,7 +10,8 @@ from app.registry import Stage, tool
 from app.session import SessionContext
 
 # A discount at or below this is a "small give" the agent may auto-approve.
-AUTO_APPROVE_PCT = 5
+# Kept deliberately small: discounts are a last resort, perks come first.
+AUTO_APPROVE_PCT = 3
 
 
 def _perk_bundle(property_id: str, nights: int) -> dict[str, Any]:

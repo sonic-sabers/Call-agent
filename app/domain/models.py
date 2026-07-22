@@ -130,6 +130,7 @@ class UpsellItem:
     unit: str     # "per_night" | "per_stay"
     timing: str   # "at_quote" | "post_book" | "pre_arrival"
     tags: tuple[str, ...]
+    conversion: float = 0.5  # likelihood of selling (0-1); higher sells first
 
 
 @dataclass

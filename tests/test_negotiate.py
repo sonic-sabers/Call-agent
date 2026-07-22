@@ -31,9 +31,9 @@ def test_negotiation_leads_with_perks():
 
 
 def test_discount_never_exceeds_ceiling():
-    ctx, _ = _ctx_with_quote()  # suite ceiling = 10%
+    ctx, _ = _ctx_with_quote()  # suite ceiling now = 6%
     r = negotiate({"requested_discount_pct": 40}, ctx)  # guest asks a lot
-    assert r["discount_option"]["effective_pct"] <= r["discount_option"]["ceiling_pct"] == 10
+    assert r["discount_option"]["effective_pct"] <= r["discount_option"]["ceiling_pct"] == 6
 
 
 def test_discount_never_below_floor():
@@ -55,9 +55,10 @@ def test_discount_never_below_floor():
 
 def test_approval_ladder():
     ctx, _ = _ctx_with_quote()
-    small = negotiate({"requested_discount_pct": 4}, ctx)
+    # Auto-approve threshold is now a strict 3%.
+    small = negotiate({"requested_discount_pct": 2}, ctx)
     assert small["discount_option"]["approval"] == "auto"
-    big = negotiate({"requested_discount_pct": 10}, ctx)
+    big = negotiate({"requested_discount_pct": 6}, ctx)
     assert big["discount_option"]["approval"] == "needs_human"
 
 
@@ -88,3 +89,23 @@ def test_non_upgrade_recommendation_is_not_a_nudge():
     assert r["nudge_allowed"] is True
     assert r.get("is_upgrade_nudge") is False
     assert ctx.upgrade_nudge_used is False
+
+
+# --- quiet pre-booking upsell leads with the highest-converting add-on ------
+
+def test_upsell_pre_book_pick_is_breakfast():
+    ctx = SessionContext(session_id="ups")
+    ctx.search = {"property_id": "polo-orchid"}
+    r = REGISTRY.dispatch("upsell_ancillary", {"trip_type": "honeymoon"}, ctx)
+    assert r["ok"]
+    # The quiet pre-book suggestion is an at-quote item, the top by sell_score.
+    pick = r["pre_book_pick"]
+    assert pick is not None
+    assert pick["timing"] == "at_quote"
+    assert "breakfast" in pick["id"]
+    # Items are ranked by likelihood of selling, highest first.
+    scores = [i["sell_score"] for i in r["items"]]
+    assert scores == sorted(scores, reverse=True)
+    # A pricey niche experience (candlelight) ranks below breakfast.
+    by_id = {i["id"]: i for i in r["items"]}
+    assert by_id["polo-orchid-breakfast"]["sell_score"] > by_id["polo-orchid-candlelight"]["sell_score"]

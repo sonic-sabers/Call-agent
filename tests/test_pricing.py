@@ -36,31 +36,35 @@ def test_stay_crossing_high_demand_date():
 # --- 3. offer code applied ---------------------------------------------------
 
 def test_offer_code_applied():
+    # MONSOON15 now needs 3+ nights. Superior x3 = Rs. 16,500; 15% = Rs. 2,475,
+    # under the Rs. 2,500 cap, so the full percent applies.
     q = quote(
-        "polo-orchid", "polo-orchid-deluxe", "2026-07-27", "2026-07-29", 2,
+        "polo-towers", "polo-towers-superior", "2026-07-27", "2026-07-30", 2,
         offer_code="MONSOON15",
     )
     assert q.offer_code == "MONSOON15"
-    assert q.offer_discount_paise == 240_000  # 15% of Rs. 16,000
-    assert q.taxable_paise == 1_360_000
-    assert q.gst_paise == 163_200
-    assert q.grand_total_paise == 1_523_200  # Rs. 15,232
+    assert q.room_subtotal_paise == 1_650_000
+    assert q.offer_discount_paise == 247_500  # 15% of Rs. 16,500
+    assert q.taxable_paise == 1_402_500
+    assert q.gst_paise == 168_300
+    assert q.grand_total_paise == 1_570_800
 
 
 def test_offer_max_discount_cap():
-    # Suite: Rs. 16,000 x 2 = Rs. 32,000. 15% = Rs. 4,800, capped at Rs. 4,000.
+    # Deluxe x3 = Rs. 24,000. 15% = Rs. 3,600, capped at the stricter Rs. 2,500.
     q = quote(
-        "polo-orchid", "polo-orchid-suite", "2026-07-27", "2026-07-29", 2,
+        "polo-orchid", "polo-orchid-deluxe", "2026-07-27", "2026-07-30", 2,
         offer_code="MONSOON15",
     )
-    assert q.room_subtotal_paise == 3_200_000
-    assert q.offer_discount_paise == 400_000  # capped
+    assert q.room_subtotal_paise == 2_400_000
+    assert q.offer_discount_paise == 250_000  # capped at Rs. 2,500
 
 
 def test_offer_below_min_nights_raises():
-    with pytest.raises(PricingError, match="minimum of 2 nights"):
+    # 2 nights no longer qualifies (minimum is now 3).
+    with pytest.raises(PricingError, match="minimum of 3 nights"):
         quote(
-            "polo-orchid", "polo-orchid-deluxe", "2026-07-27", "2026-07-28", 2,
+            "polo-orchid", "polo-orchid-deluxe", "2026-07-27", "2026-07-29", 2,
             offer_code="MONSOON15",
         )
 
@@ -109,9 +113,19 @@ def test_occupancy_over_max_raises():
 
 
 def test_sold_out_date_raises():
-    # Orchid Suite is sold out on 2026-08-15.
-    with pytest.raises(PricingError, match="sold out"):
-        quote("polo-orchid", "polo-orchid-suite", "2026-08-15", "2026-08-17", 2)
+    # Inventory is seeded fully available now, so inject a sold-out night and
+    # confirm the engine still refuses to price it.
+    from dataclasses import replace
+    from app.domain.store import catalog
+
+    room, day = "polo-orchid-suite", "2026-08-15"
+    original = catalog.availability[room][day]
+    catalog.availability[room][day] = replace(original, available=False, rooms_left=0)
+    try:
+        with pytest.raises(PricingError, match="sold out"):
+            quote("polo-orchid", room, "2026-08-15", "2026-08-17", 2)
+    finally:
+        catalog.availability[room][day] = original
 
 
 def test_reproducible_to_the_rupee():

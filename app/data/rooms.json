@@ -9,7 +9,7 @@
     "display_order": 1,
     "base_rate": 8000,
     "floor_rate": 6500,
-    "agent_discount_ceiling_pct": 12
+    "agent_discount_ceiling_pct": 8
   },
   {
     "id": "polo-orchid-premier",
@@ -21,7 +21,7 @@
     "display_order": 2,
     "base_rate": 11000,
     "floor_rate": 9000,
-    "agent_discount_ceiling_pct": 12
+    "agent_discount_ceiling_pct": 8
   },
   {
     "id": "polo-orchid-suite",
@@ -33,7 +33,7 @@
     "display_order": 3,
     "base_rate": 16000,
     "floor_rate": 13000,
-    "agent_discount_ceiling_pct": 10
+    "agent_discount_ceiling_pct": 6
   },
   {
     "id": "polo-orchid-cottage",
@@ -45,9 +45,8 @@
     "display_order": 4,
     "base_rate": 22000,
     "floor_rate": 18000,
-    "agent_discount_ceiling_pct": 10
+    "agent_discount_ceiling_pct": 6
   },
-
   {
     "id": "polo-towers-superior",
     "property_id": "polo-towers",
@@ -58,7 +57,7 @@
     "display_order": 1,
     "base_rate": 5500,
     "floor_rate": 4500,
-    "agent_discount_ceiling_pct": 12
+    "agent_discount_ceiling_pct": 8
   },
   {
     "id": "polo-towers-club",
@@ -70,7 +69,7 @@
     "display_order": 2,
     "base_rate": 7500,
     "floor_rate": 6000,
-    "agent_discount_ceiling_pct": 12
+    "agent_discount_ceiling_pct": 8
   },
   {
     "id": "polo-towers-suite",
@@ -82,9 +81,8 @@
     "display_order": 3,
     "base_rate": 12000,
     "floor_rate": 9500,
-    "agent_discount_ceiling_pct": 10
+    "agent_discount_ceiling_pct": 6
   },
-
   {
     "id": "saffron-garden",
     "property_id": "saffron-villa",
@@ -95,7 +93,7 @@
     "display_order": 1,
     "base_rate": 14000,
     "floor_rate": 11000,
-    "agent_discount_ceiling_pct": 10
+    "agent_discount_ceiling_pct": 6
   },
   {
     "id": "saffron-poolside",
@@ -107,7 +105,7 @@
     "display_order": 2,
     "base_rate": 19000,
     "floor_rate": 15000,
-    "agent_discount_ceiling_pct": 10
+    "agent_discount_ceiling_pct": 6
   },
   {
     "id": "saffron-master",
@@ -119,6 +117,6 @@
     "display_order": 3,
     "base_rate": 28000,
     "floor_rate": 22000,
-    "agent_discount_ceiling_pct": 8
+    "agent_discount_ceiling_pct": 5
   }
 ]

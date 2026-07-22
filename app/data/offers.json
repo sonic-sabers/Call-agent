@@ -2,37 +2,37 @@
   {
     "code": "MONSOON15",
     "name": "Monsoon Escape",
-    "description": "15% off room charges on monsoon-season stays of 2 nights or more.",
+    "description": "15% off room charges on monsoon-season stays of 3 nights or more.",
     "discount_type": "percent",
     "value": 15,
-    "min_nights": 2,
+    "min_nights": 3,
     "valid_from": "2026-06-01",
     "valid_to": "2026-09-30",
     "applies_to": "all",
-    "max_discount": 4000
+    "max_discount": 2500
   },
   {
     "code": "EARLYBIRD",
     "name": "Early Bird",
-    "description": "Flat Rs. 1500 off when you book a 2-night-plus stay in advance.",
+    "description": "Flat Rs. 1000 off when you book a 3-night-plus stay in advance.",
     "discount_type": "flat",
-    "value": 1500,
-    "min_nights": 2,
+    "value": 1000,
+    "min_nights": 3,
     "valid_from": "2026-01-01",
     "valid_to": "2026-12-31",
     "applies_to": "all",
-    "max_discount": 1500
+    "max_discount": 1000
   },
   {
     "code": "COORG3FOR2",
     "name": "Coorg Long Weekend",
-    "description": "20% off at Cliffside Saffron Villa on stays of 3 nights or more.",
+    "description": "15% off at Cliffside Saffron Villa on stays of 4 nights or more.",
     "discount_type": "percent",
-    "value": 20,
-    "min_nights": 3,
+    "value": 15,
+    "min_nights": 4,
     "valid_from": "2026-01-01",
     "valid_to": "2026-12-31",
     "applies_to": "saffron-villa",
-    "max_discount": 12000
+    "max_discount": 8000
   }
 ]

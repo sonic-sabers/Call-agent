@@ -121,6 +121,7 @@ class Catalog:
                 unit=u["unit"],
                 timing=u["timing"],
                 tags=tuple(u["tags"]),
+                conversion=u.get("conversion", 0.5),
             )
 
         for g in _load_json("guests.json"):
