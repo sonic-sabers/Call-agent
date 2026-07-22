@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Mehman — Bookings Dashboard</title>
+    <link rel="stylesheet" href="/static/dashboard.css" />
+  </head>
+  <body class="dash-body">
+    <header class="dash-header">
+      <div>
+        <div class="dash-title">Bookings Dashboard</div>
+        <div class="dash-sub">Live reservations · payments · upsells taken</div>
+      </div>
+      <div class="dash-links">
+        <a href="/">Chat</a>
+        <a href="/manager">Duty Manager</a>
+      </div>
+    </header>
+
+    <section id="metrics" class="metrics"></section>
+
+    <main class="dash-main">
+      <div class="table-wrap">
+        <table id="bookings-table">
+          <thead>
+            <tr>
+              <th>Booking</th>
+              <th>Guest</th>
+              <th>Stay</th>
+              <th>Status</th>
+              <th>Payment</th>
+              <th class="num">Total</th>
+              <th class="num">Collected</th>
+              <th>Upsells taken</th>
+            </tr>
+          </thead>
+          <tbody id="rows"></tbody>
+        </table>
+        <div id="empty" class="empty">No bookings yet. Complete one in the chat and it appears here.</div>
+      </div>
+    </main>
+    <script src="/static/dashboard.js"></script>
+  </body>
+</html>

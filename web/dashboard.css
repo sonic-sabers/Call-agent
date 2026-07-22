@@ -1,0 +1,84 @@
+* { box-sizing: border-box; }
+.dash-body {
+  margin: 0;
+  font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  background: #eceff1;
+  color: #1f2a30;
+  min-height: 100vh;
+}
+.dash-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 24px;
+  background: #0f3d3a;
+  color: #fff;
+}
+.dash-title { font-size: 18px; font-weight: 700; }
+.dash-sub { font-size: 12px; opacity: 0.8; }
+.dash-links a {
+  color: #cfeee9;
+  text-decoration: none;
+  margin-left: 16px;
+  font-size: 13px;
+}
+.dash-links a:hover { color: #fff; text-decoration: underline; }
+
+.metrics {
+  max-width: 1100px;
+  margin: 20px auto 0;
+  padding: 0 16px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 12px;
+}
+.metric {
+  background: #fff;
+  border-radius: 10px;
+  padding: 14px 16px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  border-left: 4px solid #128c7e;
+}
+.metric .label { font-size: 12px; color: #607d8b; text-transform: uppercase; letter-spacing: 0.03em; }
+.metric .value { font-size: 22px; font-weight: 700; margin-top: 4px; }
+.metric.accent { border-left-color: #b26a00; }
+
+.dash-main { max-width: 1100px; margin: 20px auto; padding: 0 16px; }
+.table-wrap {
+  background: #fff;
+  border-radius: 10px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
+  overflow-x: auto;
+}
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th, td { padding: 11px 14px; text-align: left; border-bottom: 1px solid #eef1f2; vertical-align: top; }
+th { background: #f6f8f8; color: #455a64; font-weight: 600; white-space: nowrap; }
+th.num, td.num { text-align: right; white-space: nowrap; }
+tbody tr:hover { background: #fafbfb; }
+.mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: #546e7a; }
+.sub { color: #90a4ae; font-size: 12px; }
+
+.badge {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 10px;
+  white-space: nowrap;
+}
+.b-green { background: #e6f6ec; color: #1b7a43; }
+.b-amber { background: #fff4e0; color: #a15c00; }
+.b-red { background: #fdecea; color: #b3261e; }
+.b-grey { background: #eceff1; color: #546e7a; }
+
+.chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.chip {
+  background: #eaf5f3;
+  color: #0f6b60;
+  border-radius: 12px;
+  padding: 2px 9px;
+  font-size: 11.5px;
+  white-space: nowrap;
+}
+.chip.none { background: #f0f2f3; color: #90a4ae; }
+.empty { padding: 32px; text-align: center; color: #90a4ae; }

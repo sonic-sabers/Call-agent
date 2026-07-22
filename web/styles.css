@@ -121,6 +121,12 @@ body {
   padding: 6px 12px;
   cursor: pointer;
 }
+.panel-link {
+  color: var(--accent);
+  text-decoration: none;
+  font-size: 12px;
+}
+.panel-link:hover { text-decoration: underline; }
 .demo-guests {
   align-items: flex-start;
 }

@@ -12,8 +12,13 @@ from pydantic import BaseModel
 from app.agent import run_agent
 from app.config import settings
 from app.domain.mocks import controls
+from app.domain.models import format_inr
+from app.domain.store import booking_store, catalog
 from app.session import SESSIONS
 from app.tools.escalation import open_handoffs, resolve_handoff
+
+# States that mean money has actually been collected (a real, confirmed booking).
+_PAID_STATES = {"DepositPaid", "BalanceScheduled", "BalancePaid", "FullySettled"}
 
 WEB_DIR = Path(__file__).resolve().parent.parent / "web"
 
@@ -106,6 +111,86 @@ def index() -> FileResponse:
 def manager() -> FileResponse:
     """Serve the mock duty-manager console."""
     return FileResponse(WEB_DIR / "manager.html")
+
+
+def _amount_paid_paise(b) -> int:
+    """How much has actually been collected for a booking, given its state."""
+    sched = b.payment_schedule or {}
+    grand = (b.quote or {}).get("grand_total_paise", 0)
+    if b.state in ("FullySettled", "BalancePaid"):
+        return grand
+    if b.state in ("DepositPaid", "BalanceScheduled"):
+        return sched.get("deposit_paise", 0)
+    return 0
+
+
+def _booking_row(b) -> dict:
+    prop = catalog.get_property(b.property_id)
+    room = catalog.get_room(b.room_id)
+    q = b.quote or {}
+    sched = b.payment_schedule or {}
+    paid = _amount_paid_paise(b)
+    grand = q.get("grand_total_paise", 0)
+    upsells = [
+        {"name": u.get("name"), "amount": format_inr(u.get("total_paise", 0)),
+         "amount_paise": u.get("total_paise", 0)}
+        for u in (b.upsells or [])
+    ]
+    return {
+        "id": b.id,
+        "guest_name": (b.guest or {}).get("name", "—"),
+        "guest_phone": (b.guest or {}).get("phone", ""),
+        "property_name": prop.name if prop else b.property_id,
+        "room_name": room.name if room else b.room_id,
+        "check_in": b.check_in,
+        "check_out": b.check_out,
+        "nights": q.get("nights"),
+        "occupancy": b.occupancy,
+        "state": b.state,
+        "is_confirmed": b.state in _PAID_STATES,
+        "payment_kind": sched.get("kind"),
+        "grand_total": format_inr(grand),
+        "grand_total_paise": grand,
+        "collected": format_inr(paid),
+        "collected_paise": paid,
+        "outstanding": format_inr(max(0, grand - paid)),
+        "balance_due_date": sched.get("balance_due_date"),
+        "upsells": upsells,
+        "upsell_total": format_inr(q.get("upsell_subtotal_paise", 0)),
+        "upsell_total_paise": q.get("upsell_subtotal_paise", 0),
+        "pms_ref": b.pms_ref,
+        "retry_queued": b.retry_queued,
+        "created_at": b.created_at,
+    }
+
+
+@app.get("/bookings")
+def bookings() -> JSONResponse:
+    """Ops feed: every booking with its state, money, and upsells taken."""
+    rows = [_booking_row(b) for b in booking_store.list()]
+    rows.sort(key=lambda r: r.get("created_at") or "", reverse=True)
+
+    confirmed = [r for r in rows if r["is_confirmed"]]
+    collected = sum(r["collected_paise"] for r in rows)
+    upsell_rev = sum(r["upsell_total_paise"] for r in confirmed)
+    with_upsell = sum(1 for r in confirmed if r["upsells"])
+    attach = round(with_upsell / len(confirmed) * 100) if confirmed else 0
+
+    summary = {
+        "total_bookings": len(rows),
+        "confirmed": len(confirmed),
+        "collected": format_inr(collected),
+        "gross_booking_value": format_inr(sum(r["grand_total_paise"] for r in confirmed)),
+        "upsell_revenue": format_inr(upsell_rev),
+        "upsell_attach_rate_pct": attach,
+    }
+    return JSONResponse({"summary": summary, "bookings": rows})
+
+
+@app.get("/dashboard")
+def dashboard() -> FileResponse:
+    """Serve the bookings/ops dashboard."""
+    return FileResponse(WEB_DIR / "dashboard.html")
 
 
 # Static assets (app.js, styles.css, images). Mounted last so "/" stays custom.
