@@ -1,0 +1,118 @@
+"""OpenAI tool-calling loop.
+
+Sends system prompt + conversation + tool specs to OpenAI. When the model asks
+for tool calls, dispatches them through the shared REGISTRY, appends the results,
+and loops until the model returns a final message (capped to avoid runaway).
+Conversation + booking context is kept per session in SESSIONS.
+"""
+
+from __future__ import annotations
+
+import json
+from typing import Any
+
+import app.tools  # noqa: F401  (registers all tools onto REGISTRY)
+from app.config import MISSING_KEY_MESSAGE, settings
+from app.registry import REGISTRY
+from app.session import SESSIONS, SessionContext
+from app.system_prompt import SYSTEM_PROMPT
+
+MAX_TOOL_ROUNDS = 6
+
+_client = None
+
+
+def _get_client():
+    """Lazily construct the OpenAI client so the app boots without a key."""
+    global _client
+    if _client is None:
+        from openai import OpenAI
+
+        _client = OpenAI(api_key=settings.openai_api_key)
+    return _client
+
+
+def _ensure_system(ctx: SessionContext) -> None:
+    if not ctx.messages:
+        ctx.messages.append({"role": "system", "content": SYSTEM_PROMPT})
+
+
+def _assistant_to_dict(msg: Any) -> dict[str, Any]:
+    """Normalise an OpenAI assistant message into a history-safe dict."""
+    entry: dict[str, Any] = {"role": "assistant", "content": msg.content or ""}
+    if getattr(msg, "tool_calls", None):
+        entry["tool_calls"] = [
+            {
+                "id": tc.id,
+                "type": "function",
+                "function": {"name": tc.function.name, "arguments": tc.function.arguments},
+            }
+            for tc in msg.tool_calls
+        ]
+    return entry
+
+
+def run_agent(session_id: str, user_message: str) -> dict[str, Any]:
+    """Run one guest turn. Returns {reply, events, tool_trace}."""
+    ctx = SESSIONS.get_or_create(session_id)
+
+    if not settings.openai_ready:
+        return {"reply": MISSING_KEY_MESSAGE, "events": [], "tool_trace": []}
+
+    _ensure_system(ctx)
+    ctx.messages.append({"role": "user", "content": user_message})
+
+    tool_trace: list[str] = []
+    try:
+        client = _get_client()
+        for _ in range(MAX_TOOL_ROUNDS):
+            resp = client.chat.completions.create(
+                model=settings.openai_model,
+                messages=ctx.messages,
+                tools=REGISTRY.tool_schemas(),
+                tool_choice="auto",
+                temperature=0.4,
+            )
+            msg = resp.choices[0].message
+            ctx.messages.append(_assistant_to_dict(msg))
+
+            if not getattr(msg, "tool_calls", None):
+                reply = msg.content or ""
+                return {"reply": reply, "events": ctx.drain_events(), "tool_trace": tool_trace}
+
+            # Dispatch every requested tool call and feed results back.
+            for tc in msg.tool_calls:
+                name = tc.function.name
+                try:
+                    args = json.loads(tc.function.arguments or "{}")
+                except json.JSONDecodeError:
+                    args = {}
+                result = REGISTRY.dispatch(name, args, ctx)
+                tool_trace.append(name)
+                ctx.messages.append({
+                    "role": "tool",
+                    "tool_call_id": tc.id,
+                    "name": name,
+                    "content": json.dumps(result, default=str),
+                })
+
+        # Hit the round cap — ask the model to wrap up in plain text.
+        resp = client.chat.completions.create(
+            model=settings.openai_model,
+            messages=ctx.messages + [{
+                "role": "system",
+                "content": "Round limit reached. Reply to the guest now in plain text.",
+            }],
+            temperature=0.4,
+        )
+        reply = resp.choices[0].message.content or ""
+        ctx.messages.append({"role": "assistant", "content": reply})
+        return {"reply": reply, "events": ctx.drain_events(), "tool_trace": tool_trace}
+
+    except Exception as exc:  # never leak a stack trace to the guest
+        return {
+            "reply": "Sorry, I hit a snag on my side. Could you try that again?",
+            "events": ctx.drain_events(),
+            "tool_trace": tool_trace,
+            "error": str(exc),
+        }

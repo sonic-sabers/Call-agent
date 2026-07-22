@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Mehman — Reservation Agent</title>
+    <link rel="stylesheet" href="/static/styles.css" />
+  </head>
+  <body>
+    <div id="app">
+      <header class="chat-header">
+        <div class="avatar">M</div>
+        <div class="titles">
+          <div class="name">Mehman</div>
+          <div class="subtitle" id="subtitle">Reservation agent · books, not chats</div>
+        </div>
+        <button id="panel-toggle" class="panel-toggle" title="Demo controls">⚙</button>
+      </header>
+
+      <section id="panel" class="panel hidden">
+        <div class="panel-row">
+          <span class="panel-label">Payment outcome</span>
+          <div class="seg" id="seg-outcome">
+            <button data-outcome="success" class="active">Success</button>
+            <button data-outcome="failure">Failure</button>
+            <button data-outcome="abandon">Abandon</button>
+          </div>
+        </div>
+        <div class="panel-row">
+          <label class="chk"><input type="checkbox" id="pms-fail" /> Force next PMS write to fail</label>
+        </div>
+        <div class="panel-row">
+          <label class="chk"><input type="checkbox" id="concurrent" /> Simulate last room taken</label>
+        </div>
+        <div class="panel-row demo-guests">
+          <span class="panel-label">Demo guests</span>
+          <div class="guest-list">
+            <div>🌙 Riya Sharma · gold · honeymoon · +91-98100-11223</div>
+            <div>💼 Arjun Mehta · platinum · business · +91-99200-44556</div>
+            <div>👨‍👩‍👧 Neha Verma · new guest · family · +91-98700-77889</div>
+          </div>
+        </div>
+        <div class="panel-row">
+          <button id="reset-btn" class="reset-btn">Reset conversation</button>
+        </div>
+      </section>
+
+      <main id="messages" class="messages"></main>
+
+      <form id="composer" class="composer">
+        <input id="input" type="text" placeholder="Type a message" autocomplete="off" />
+        <button type="submit" title="Send">➤</button>
+      </form>
+    </div>
+    <script src="/static/app.js"></script>
+  </body>
+</html>

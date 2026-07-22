@@ -1,0 +1,4522 @@
+{
+ "polo-orchid-deluxe": {
+  "2026-07-22": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 8000
+  },
+  "2026-07-23": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 8000
+  },
+  "2026-07-24": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 10000
+  },
+  "2026-07-25": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 10000
+  },
+  "2026-07-26": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 8000
+  },
+  "2026-07-27": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 8000
+  },
+  "2026-07-28": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 8000
+  },
+  "2026-07-29": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 8000
+  },
+  "2026-07-30": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 8000
+  },
+  "2026-07-31": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 10000
+  },
+  "2026-08-01": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 10000
+  },
+  "2026-08-02": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 8000
+  },
+  "2026-08-03": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 8000
+  },
+  "2026-08-04": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 8000
+  },
+  "2026-08-05": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 8000
+  },
+  "2026-08-06": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 8000
+  },
+  "2026-08-07": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 10000
+  },
+  "2026-08-08": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 10000
+  },
+  "2026-08-09": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 8000
+  },
+  "2026-08-10": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 8000
+  },
+  "2026-08-11": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 8000
+  },
+  "2026-08-12": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 8000
+  },
+  "2026-08-13": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 8000
+  },
+  "2026-08-14": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 12800
+  },
+  "2026-08-15": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 12800
+  },
+  "2026-08-16": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 12800
+  },
+  "2026-08-17": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 8000
+  },
+  "2026-08-18": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 8000
+  },
+  "2026-08-19": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 8000
+  },
+  "2026-08-20": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 8000
+  },
+  "2026-08-21": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 10000
+  },
+  "2026-08-22": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 10000
+  },
+  "2026-08-23": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 8000
+  },
+  "2026-08-24": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 8000
+  },
+  "2026-08-25": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 8000
+  },
+  "2026-08-26": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 8000
+  },
+  "2026-08-27": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 8000
+  },
+  "2026-08-28": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 10000
+  },
+  "2026-08-29": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 10000
+  },
+  "2026-08-30": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 8000
+  },
+  "2026-08-31": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 8000
+  },
+  "2026-09-01": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 8000
+  },
+  "2026-09-02": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 8000
+  },
+  "2026-09-03": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 8000
+  },
+  "2026-09-04": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 10000
+  },
+  "2026-09-05": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 10000
+  },
+  "2026-09-06": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 8000
+  },
+  "2026-09-07": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 8000
+  },
+  "2026-09-08": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 8000
+  },
+  "2026-09-09": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 8000
+  },
+  "2026-09-10": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 8000
+  },
+  "2026-09-11": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 10000
+  },
+  "2026-09-12": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 10000
+  },
+  "2026-09-13": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 8000
+  },
+  "2026-09-14": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 8000
+  },
+  "2026-09-15": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 8000
+  },
+  "2026-09-16": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 8000
+  },
+  "2026-09-17": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 8000
+  },
+  "2026-09-18": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 10000
+  },
+  "2026-09-19": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 10000
+  },
+  "2026-09-20": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 8000
+  },
+  "2026-09-21": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 8000
+  },
+  "2026-09-22": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 8000
+  },
+  "2026-09-23": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 8000
+  },
+  "2026-09-24": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 8000
+  },
+  "2026-09-25": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 10000
+  },
+  "2026-09-26": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 10000
+  },
+  "2026-09-27": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 8000
+  },
+  "2026-09-28": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 8000
+  },
+  "2026-09-29": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 8000
+  },
+  "2026-09-30": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 8000
+  },
+  "2026-10-01": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 8000
+  },
+  "2026-10-02": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 12800
+  },
+  "2026-10-03": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 10000
+  },
+  "2026-10-04": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 8000
+  },
+  "2026-10-05": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 8000
+  },
+  "2026-10-06": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 8000
+  },
+  "2026-10-07": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 8000
+  },
+  "2026-10-08": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 8000
+  },
+  "2026-10-09": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 10000
+  },
+  "2026-10-10": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 10000
+  },
+  "2026-10-11": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 8000
+  },
+  "2026-10-12": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 8000
+  },
+  "2026-10-13": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 8000
+  },
+  "2026-10-14": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 8000
+  },
+  "2026-10-15": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 8000
+  },
+  "2026-10-16": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 10000
+  },
+  "2026-10-17": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 10000
+  },
+  "2026-10-18": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 8000
+  },
+  "2026-10-19": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 8000
+  }
+ },
+ "polo-orchid-premier": {
+  "2026-07-22": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 11000
+  },
+  "2026-07-23": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 11000
+  },
+  "2026-07-24": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 13800
+  },
+  "2026-07-25": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 13800
+  },
+  "2026-07-26": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 11000
+  },
+  "2026-07-27": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 11000
+  },
+  "2026-07-28": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 11000
+  },
+  "2026-07-29": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 11000
+  },
+  "2026-07-30": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 11000
+  },
+  "2026-07-31": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 13800
+  },
+  "2026-08-01": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 13800
+  },
+  "2026-08-02": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 11000
+  },
+  "2026-08-03": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 11000
+  },
+  "2026-08-04": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 11000
+  },
+  "2026-08-05": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 11000
+  },
+  "2026-08-06": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 11000
+  },
+  "2026-08-07": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 13800
+  },
+  "2026-08-08": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 13800
+  },
+  "2026-08-09": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 11000
+  },
+  "2026-08-10": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 11000
+  },
+  "2026-08-11": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 11000
+  },
+  "2026-08-12": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 11000
+  },
+  "2026-08-13": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 11000
+  },
+  "2026-08-14": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 17600
+  },
+  "2026-08-15": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 17600
+  },
+  "2026-08-16": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 17600
+  },
+  "2026-08-17": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 11000
+  },
+  "2026-08-18": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 11000
+  },
+  "2026-08-19": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 11000
+  },
+  "2026-08-20": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 11000
+  },
+  "2026-08-21": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 13800
+  },
+  "2026-08-22": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 13800
+  },
+  "2026-08-23": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 11000
+  },
+  "2026-08-24": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 11000
+  },
+  "2026-08-25": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 11000
+  },
+  "2026-08-26": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 11000
+  },
+  "2026-08-27": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 11000
+  },
+  "2026-08-28": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 13800
+  },
+  "2026-08-29": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 13800
+  },
+  "2026-08-30": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 11000
+  },
+  "2026-08-31": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 11000
+  },
+  "2026-09-01": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 11000
+  },
+  "2026-09-02": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 11000
+  },
+  "2026-09-03": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 11000
+  },
+  "2026-09-04": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 13800
+  },
+  "2026-09-05": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 13800
+  },
+  "2026-09-06": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 11000
+  },
+  "2026-09-07": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 11000
+  },
+  "2026-09-08": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 11000
+  },
+  "2026-09-09": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 11000
+  },
+  "2026-09-10": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 11000
+  },
+  "2026-09-11": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 13800
+  },
+  "2026-09-12": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 13800
+  },
+  "2026-09-13": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 11000
+  },
+  "2026-09-14": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 11000
+  },
+  "2026-09-15": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 11000
+  },
+  "2026-09-16": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 11000
+  },
+  "2026-09-17": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 11000
+  },
+  "2026-09-18": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 13800
+  },
+  "2026-09-19": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 13800
+  },
+  "2026-09-20": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 11000
+  },
+  "2026-09-21": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 11000
+  },
+  "2026-09-22": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 11000
+  },
+  "2026-09-23": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 11000
+  },
+  "2026-09-24": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 11000
+  },
+  "2026-09-25": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 13800
+  },
+  "2026-09-26": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 13800
+  },
+  "2026-09-27": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 11000
+  },
+  "2026-09-28": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 11000
+  },
+  "2026-09-29": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 11000
+  },
+  "2026-09-30": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 11000
+  },
+  "2026-10-01": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 11000
+  },
+  "2026-10-02": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 17600
+  },
+  "2026-10-03": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 13800
+  },
+  "2026-10-04": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 11000
+  },
+  "2026-10-05": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 11000
+  },
+  "2026-10-06": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 11000
+  },
+  "2026-10-07": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 11000
+  },
+  "2026-10-08": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 11000
+  },
+  "2026-10-09": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 13800
+  },
+  "2026-10-10": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 13800
+  },
+  "2026-10-11": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 11000
+  },
+  "2026-10-12": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 11000
+  },
+  "2026-10-13": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 11000
+  },
+  "2026-10-14": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 11000
+  },
+  "2026-10-15": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 11000
+  },
+  "2026-10-16": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 13800
+  },
+  "2026-10-17": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 13800
+  },
+  "2026-10-18": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 11000
+  },
+  "2026-10-19": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 11000
+  }
+ },
+ "polo-orchid-suite": {
+  "2026-07-22": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 16000
+  },
+  "2026-07-23": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 16000
+  },
+  "2026-07-24": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 20000
+  },
+  "2026-07-25": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 20000
+  },
+  "2026-07-26": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 16000
+  },
+  "2026-07-27": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 16000
+  },
+  "2026-07-28": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 16000
+  },
+  "2026-07-29": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 16000
+  },
+  "2026-07-30": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 16000
+  },
+  "2026-07-31": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 20000
+  },
+  "2026-08-01": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 20000
+  },
+  "2026-08-02": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 16000
+  },
+  "2026-08-03": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 16000
+  },
+  "2026-08-04": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 16000
+  },
+  "2026-08-05": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 16000
+  },
+  "2026-08-06": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 16000
+  },
+  "2026-08-07": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 20000
+  },
+  "2026-08-08": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 20000
+  },
+  "2026-08-09": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 16000
+  },
+  "2026-08-10": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 16000
+  },
+  "2026-08-11": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 16000
+  },
+  "2026-08-12": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 16000
+  },
+  "2026-08-13": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 16000
+  },
+  "2026-08-14": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 25600
+  },
+  "2026-08-15": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 25600
+  },
+  "2026-08-16": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 25600
+  },
+  "2026-08-17": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 16000
+  },
+  "2026-08-18": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 16000
+  },
+  "2026-08-19": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 16000
+  },
+  "2026-08-20": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 16000
+  },
+  "2026-08-21": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 20000
+  },
+  "2026-08-22": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 20000
+  },
+  "2026-08-23": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 16000
+  },
+  "2026-08-24": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 16000
+  },
+  "2026-08-25": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 16000
+  },
+  "2026-08-26": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 16000
+  },
+  "2026-08-27": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 16000
+  },
+  "2026-08-28": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 20000
+  },
+  "2026-08-29": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 20000
+  },
+  "2026-08-30": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 16000
+  },
+  "2026-08-31": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 16000
+  },
+  "2026-09-01": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 16000
+  },
+  "2026-09-02": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 16000
+  },
+  "2026-09-03": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 16000
+  },
+  "2026-09-04": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 20000
+  },
+  "2026-09-05": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 20000
+  },
+  "2026-09-06": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 16000
+  },
+  "2026-09-07": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 16000
+  },
+  "2026-09-08": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 16000
+  },
+  "2026-09-09": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 16000
+  },
+  "2026-09-10": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 16000
+  },
+  "2026-09-11": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 20000
+  },
+  "2026-09-12": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 20000
+  },
+  "2026-09-13": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 16000
+  },
+  "2026-09-14": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 16000
+  },
+  "2026-09-15": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 16000
+  },
+  "2026-09-16": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 16000
+  },
+  "2026-09-17": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 16000
+  },
+  "2026-09-18": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 20000
+  },
+  "2026-09-19": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 20000
+  },
+  "2026-09-20": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 16000
+  },
+  "2026-09-21": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 16000
+  },
+  "2026-09-22": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 16000
+  },
+  "2026-09-23": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 16000
+  },
+  "2026-09-24": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 16000
+  },
+  "2026-09-25": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 20000
+  },
+  "2026-09-26": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 20000
+  },
+  "2026-09-27": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 16000
+  },
+  "2026-09-28": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 16000
+  },
+  "2026-09-29": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 16000
+  },
+  "2026-09-30": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 16000
+  },
+  "2026-10-01": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 16000
+  },
+  "2026-10-02": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 25600
+  },
+  "2026-10-03": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 20000
+  },
+  "2026-10-04": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 16000
+  },
+  "2026-10-05": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 16000
+  },
+  "2026-10-06": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 16000
+  },
+  "2026-10-07": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 16000
+  },
+  "2026-10-08": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 16000
+  },
+  "2026-10-09": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 20000
+  },
+  "2026-10-10": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 20000
+  },
+  "2026-10-11": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 16000
+  },
+  "2026-10-12": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 16000
+  },
+  "2026-10-13": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 16000
+  },
+  "2026-10-14": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 16000
+  },
+  "2026-10-15": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 16000
+  },
+  "2026-10-16": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 20000
+  },
+  "2026-10-17": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 20000
+  },
+  "2026-10-18": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 16000
+  },
+  "2026-10-19": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 16000
+  }
+ },
+ "polo-orchid-cottage": {
+  "2026-07-22": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 22000
+  },
+  "2026-07-23": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 22000
+  },
+  "2026-07-24": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 27500
+  },
+  "2026-07-25": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 27500
+  },
+  "2026-07-26": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 22000
+  },
+  "2026-07-27": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 22000
+  },
+  "2026-07-28": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 22000
+  },
+  "2026-07-29": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 22000
+  },
+  "2026-07-30": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 22000
+  },
+  "2026-07-31": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 27500
+  },
+  "2026-08-01": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 27500
+  },
+  "2026-08-02": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 22000
+  },
+  "2026-08-03": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 22000
+  },
+  "2026-08-04": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 22000
+  },
+  "2026-08-05": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 22000
+  },
+  "2026-08-06": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 22000
+  },
+  "2026-08-07": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 27500
+  },
+  "2026-08-08": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 27500
+  },
+  "2026-08-09": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 22000
+  },
+  "2026-08-10": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 22000
+  },
+  "2026-08-11": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 22000
+  },
+  "2026-08-12": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 22000
+  },
+  "2026-08-13": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 22000
+  },
+  "2026-08-14": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 35200
+  },
+  "2026-08-15": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 35200
+  },
+  "2026-08-16": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 35200
+  },
+  "2026-08-17": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 22000
+  },
+  "2026-08-18": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 22000
+  },
+  "2026-08-19": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 22000
+  },
+  "2026-08-20": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 22000
+  },
+  "2026-08-21": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 27500
+  },
+  "2026-08-22": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 27500
+  },
+  "2026-08-23": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 22000
+  },
+  "2026-08-24": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 22000
+  },
+  "2026-08-25": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 22000
+  },
+  "2026-08-26": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 22000
+  },
+  "2026-08-27": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 22000
+  },
+  "2026-08-28": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 27500
+  },
+  "2026-08-29": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 27500
+  },
+  "2026-08-30": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 22000
+  },
+  "2026-08-31": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 22000
+  },
+  "2026-09-01": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 22000
+  },
+  "2026-09-02": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 22000
+  },
+  "2026-09-03": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 22000
+  },
+  "2026-09-04": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 27500
+  },
+  "2026-09-05": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 27500
+  },
+  "2026-09-06": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 22000
+  },
+  "2026-09-07": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 22000
+  },
+  "2026-09-08": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 22000
+  },
+  "2026-09-09": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 22000
+  },
+  "2026-09-10": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 22000
+  },
+  "2026-09-11": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 27500
+  },
+  "2026-09-12": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 27500
+  },
+  "2026-09-13": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 22000
+  },
+  "2026-09-14": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 22000
+  },
+  "2026-09-15": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 22000
+  },
+  "2026-09-16": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 22000
+  },
+  "2026-09-17": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 22000
+  },
+  "2026-09-18": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 27500
+  },
+  "2026-09-19": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 27500
+  },
+  "2026-09-20": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 22000
+  },
+  "2026-09-21": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 22000
+  },
+  "2026-09-22": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 22000
+  },
+  "2026-09-23": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 22000
+  },
+  "2026-09-24": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 22000
+  },
+  "2026-09-25": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 27500
+  },
+  "2026-09-26": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 27500
+  },
+  "2026-09-27": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 22000
+  },
+  "2026-09-28": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 22000
+  },
+  "2026-09-29": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 22000
+  },
+  "2026-09-30": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 22000
+  },
+  "2026-10-01": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 22000
+  },
+  "2026-10-02": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 35200
+  },
+  "2026-10-03": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 27500
+  },
+  "2026-10-04": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 22000
+  },
+  "2026-10-05": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 22000
+  },
+  "2026-10-06": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 22000
+  },
+  "2026-10-07": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 22000
+  },
+  "2026-10-08": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 22000
+  },
+  "2026-10-09": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 27500
+  },
+  "2026-10-10": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 27500
+  },
+  "2026-10-11": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 22000
+  },
+  "2026-10-12": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 22000
+  },
+  "2026-10-13": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 22000
+  },
+  "2026-10-14": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 22000
+  },
+  "2026-10-15": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 22000
+  },
+  "2026-10-16": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 27500
+  },
+  "2026-10-17": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 27500
+  },
+  "2026-10-18": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 22000
+  },
+  "2026-10-19": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 22000
+  }
+ },
+ "polo-towers-superior": {
+  "2026-07-22": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 5500
+  },
+  "2026-07-23": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 5500
+  },
+  "2026-07-24": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 6900
+  },
+  "2026-07-25": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 6900
+  },
+  "2026-07-26": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 5500
+  },
+  "2026-07-27": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 5500
+  },
+  "2026-07-28": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 5500
+  },
+  "2026-07-29": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 5500
+  },
+  "2026-07-30": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 5500
+  },
+  "2026-07-31": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 6900
+  },
+  "2026-08-01": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 6900
+  },
+  "2026-08-02": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 5500
+  },
+  "2026-08-03": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 5500
+  },
+  "2026-08-04": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 5500
+  },
+  "2026-08-05": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 5500
+  },
+  "2026-08-06": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 5500
+  },
+  "2026-08-07": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 6900
+  },
+  "2026-08-08": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 6900
+  },
+  "2026-08-09": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 5500
+  },
+  "2026-08-10": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 5500
+  },
+  "2026-08-11": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 5500
+  },
+  "2026-08-12": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 5500
+  },
+  "2026-08-13": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 5500
+  },
+  "2026-08-14": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 8800
+  },
+  "2026-08-15": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 8800
+  },
+  "2026-08-16": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 8800
+  },
+  "2026-08-17": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 5500
+  },
+  "2026-08-18": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 5500
+  },
+  "2026-08-19": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 5500
+  },
+  "2026-08-20": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 5500
+  },
+  "2026-08-21": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 6900
+  },
+  "2026-08-22": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 6900
+  },
+  "2026-08-23": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 5500
+  },
+  "2026-08-24": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 5500
+  },
+  "2026-08-25": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 5500
+  },
+  "2026-08-26": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 5500
+  },
+  "2026-08-27": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 5500
+  },
+  "2026-08-28": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 6900
+  },
+  "2026-08-29": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 6900
+  },
+  "2026-08-30": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 5500
+  },
+  "2026-08-31": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 5500
+  },
+  "2026-09-01": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 5500
+  },
+  "2026-09-02": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 5500
+  },
+  "2026-09-03": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 5500
+  },
+  "2026-09-04": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 6900
+  },
+  "2026-09-05": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 6900
+  },
+  "2026-09-06": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 5500
+  },
+  "2026-09-07": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 5500
+  },
+  "2026-09-08": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 5500
+  },
+  "2026-09-09": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 5500
+  },
+  "2026-09-10": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 5500
+  },
+  "2026-09-11": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 6900
+  },
+  "2026-09-12": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 6900
+  },
+  "2026-09-13": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 5500
+  },
+  "2026-09-14": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 5500
+  },
+  "2026-09-15": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 5500
+  },
+  "2026-09-16": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 5500
+  },
+  "2026-09-17": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 5500
+  },
+  "2026-09-18": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 6900
+  },
+  "2026-09-19": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 6900
+  },
+  "2026-09-20": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 5500
+  },
+  "2026-09-21": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 5500
+  },
+  "2026-09-22": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 5500
+  },
+  "2026-09-23": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 5500
+  },
+  "2026-09-24": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 5500
+  },
+  "2026-09-25": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 6900
+  },
+  "2026-09-26": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 6900
+  },
+  "2026-09-27": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 5500
+  },
+  "2026-09-28": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 5500
+  },
+  "2026-09-29": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 5500
+  },
+  "2026-09-30": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 5500
+  },
+  "2026-10-01": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 5500
+  },
+  "2026-10-02": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 8800
+  },
+  "2026-10-03": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 6900
+  },
+  "2026-10-04": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 5500
+  },
+  "2026-10-05": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 5500
+  },
+  "2026-10-06": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 5500
+  },
+  "2026-10-07": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 5500
+  },
+  "2026-10-08": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 5500
+  },
+  "2026-10-09": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 6900
+  },
+  "2026-10-10": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 6900
+  },
+  "2026-10-11": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 5500
+  },
+  "2026-10-12": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 5500
+  },
+  "2026-10-13": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 5500
+  },
+  "2026-10-14": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 5500
+  },
+  "2026-10-15": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 5500
+  },
+  "2026-10-16": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 6900
+  },
+  "2026-10-17": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 6900
+  },
+  "2026-10-18": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 5500
+  },
+  "2026-10-19": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 5500
+  }
+ },
+ "polo-towers-club": {
+  "2026-07-22": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 7500
+  },
+  "2026-07-23": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 7500
+  },
+  "2026-07-24": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 9400
+  },
+  "2026-07-25": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 9400
+  },
+  "2026-07-26": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 7500
+  },
+  "2026-07-27": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 7500
+  },
+  "2026-07-28": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 7500
+  },
+  "2026-07-29": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 7500
+  },
+  "2026-07-30": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 7500
+  },
+  "2026-07-31": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 9400
+  },
+  "2026-08-01": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 9400
+  },
+  "2026-08-02": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 7500
+  },
+  "2026-08-03": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 7500
+  },
+  "2026-08-04": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 7500
+  },
+  "2026-08-05": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 7500
+  },
+  "2026-08-06": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 7500
+  },
+  "2026-08-07": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 9400
+  },
+  "2026-08-08": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 9400
+  },
+  "2026-08-09": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 7500
+  },
+  "2026-08-10": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 7500
+  },
+  "2026-08-11": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 7500
+  },
+  "2026-08-12": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 7500
+  },
+  "2026-08-13": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 7500
+  },
+  "2026-08-14": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 12000
+  },
+  "2026-08-15": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 12000
+  },
+  "2026-08-16": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 12000
+  },
+  "2026-08-17": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 7500
+  },
+  "2026-08-18": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 7500
+  },
+  "2026-08-19": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 7500
+  },
+  "2026-08-20": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 7500
+  },
+  "2026-08-21": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 9400
+  },
+  "2026-08-22": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 9400
+  },
+  "2026-08-23": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 7500
+  },
+  "2026-08-24": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 7500
+  },
+  "2026-08-25": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 7500
+  },
+  "2026-08-26": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 7500
+  },
+  "2026-08-27": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 7500
+  },
+  "2026-08-28": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 9400
+  },
+  "2026-08-29": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 9400
+  },
+  "2026-08-30": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 7500
+  },
+  "2026-08-31": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 7500
+  },
+  "2026-09-01": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 7500
+  },
+  "2026-09-02": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 7500
+  },
+  "2026-09-03": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 7500
+  },
+  "2026-09-04": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 9400
+  },
+  "2026-09-05": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 9400
+  },
+  "2026-09-06": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 7500
+  },
+  "2026-09-07": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 7500
+  },
+  "2026-09-08": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 7500
+  },
+  "2026-09-09": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 7500
+  },
+  "2026-09-10": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 7500
+  },
+  "2026-09-11": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 9400
+  },
+  "2026-09-12": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 9400
+  },
+  "2026-09-13": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 7500
+  },
+  "2026-09-14": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 7500
+  },
+  "2026-09-15": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 7500
+  },
+  "2026-09-16": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 7500
+  },
+  "2026-09-17": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 7500
+  },
+  "2026-09-18": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 9400
+  },
+  "2026-09-19": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 9400
+  },
+  "2026-09-20": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 7500
+  },
+  "2026-09-21": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 7500
+  },
+  "2026-09-22": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 7500
+  },
+  "2026-09-23": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 7500
+  },
+  "2026-09-24": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 7500
+  },
+  "2026-09-25": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 9400
+  },
+  "2026-09-26": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 9400
+  },
+  "2026-09-27": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 7500
+  },
+  "2026-09-28": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 7500
+  },
+  "2026-09-29": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 7500
+  },
+  "2026-09-30": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 7500
+  },
+  "2026-10-01": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 7500
+  },
+  "2026-10-02": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 12000
+  },
+  "2026-10-03": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 9400
+  },
+  "2026-10-04": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 7500
+  },
+  "2026-10-05": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 7500
+  },
+  "2026-10-06": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 7500
+  },
+  "2026-10-07": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 7500
+  },
+  "2026-10-08": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 7500
+  },
+  "2026-10-09": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 9400
+  },
+  "2026-10-10": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 9400
+  },
+  "2026-10-11": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 7500
+  },
+  "2026-10-12": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 7500
+  },
+  "2026-10-13": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 7500
+  },
+  "2026-10-14": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 7500
+  },
+  "2026-10-15": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 7500
+  },
+  "2026-10-16": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 9400
+  },
+  "2026-10-17": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 9400
+  },
+  "2026-10-18": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 7500
+  },
+  "2026-10-19": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 7500
+  }
+ },
+ "polo-towers-suite": {
+  "2026-07-22": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 12000
+  },
+  "2026-07-23": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 12000
+  },
+  "2026-07-24": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 15000
+  },
+  "2026-07-25": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 15000
+  },
+  "2026-07-26": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 12000
+  },
+  "2026-07-27": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 12000
+  },
+  "2026-07-28": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 12000
+  },
+  "2026-07-29": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 12000
+  },
+  "2026-07-30": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 12000
+  },
+  "2026-07-31": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 15000
+  },
+  "2026-08-01": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 15000
+  },
+  "2026-08-02": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 12000
+  },
+  "2026-08-03": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 12000
+  },
+  "2026-08-04": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 12000
+  },
+  "2026-08-05": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 12000
+  },
+  "2026-08-06": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 12000
+  },
+  "2026-08-07": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 15000
+  },
+  "2026-08-08": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 15000
+  },
+  "2026-08-09": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 12000
+  },
+  "2026-08-10": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 12000
+  },
+  "2026-08-11": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 12000
+  },
+  "2026-08-12": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 12000
+  },
+  "2026-08-13": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 12000
+  },
+  "2026-08-14": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 19200
+  },
+  "2026-08-15": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 19200
+  },
+  "2026-08-16": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 19200
+  },
+  "2026-08-17": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 12000
+  },
+  "2026-08-18": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 12000
+  },
+  "2026-08-19": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 12000
+  },
+  "2026-08-20": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 12000
+  },
+  "2026-08-21": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 15000
+  },
+  "2026-08-22": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 15000
+  },
+  "2026-08-23": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 12000
+  },
+  "2026-08-24": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 12000
+  },
+  "2026-08-25": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 12000
+  },
+  "2026-08-26": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 12000
+  },
+  "2026-08-27": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 12000
+  },
+  "2026-08-28": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 15000
+  },
+  "2026-08-29": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 15000
+  },
+  "2026-08-30": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 12000
+  },
+  "2026-08-31": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 12000
+  },
+  "2026-09-01": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 12000
+  },
+  "2026-09-02": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 12000
+  },
+  "2026-09-03": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 12000
+  },
+  "2026-09-04": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 15000
+  },
+  "2026-09-05": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 15000
+  },
+  "2026-09-06": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 12000
+  },
+  "2026-09-07": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 12000
+  },
+  "2026-09-08": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 12000
+  },
+  "2026-09-09": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 12000
+  },
+  "2026-09-10": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 12000
+  },
+  "2026-09-11": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 15000
+  },
+  "2026-09-12": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 15000
+  },
+  "2026-09-13": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 12000
+  },
+  "2026-09-14": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 12000
+  },
+  "2026-09-15": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 12000
+  },
+  "2026-09-16": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 12000
+  },
+  "2026-09-17": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 12000
+  },
+  "2026-09-18": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 15000
+  },
+  "2026-09-19": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 15000
+  },
+  "2026-09-20": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 12000
+  },
+  "2026-09-21": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 12000
+  },
+  "2026-09-22": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 12000
+  },
+  "2026-09-23": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 12000
+  },
+  "2026-09-24": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 12000
+  },
+  "2026-09-25": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 15000
+  },
+  "2026-09-26": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 15000
+  },
+  "2026-09-27": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 12000
+  },
+  "2026-09-28": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 12000
+  },
+  "2026-09-29": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 12000
+  },
+  "2026-09-30": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 12000
+  },
+  "2026-10-01": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 12000
+  },
+  "2026-10-02": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 19200
+  },
+  "2026-10-03": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 15000
+  },
+  "2026-10-04": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 12000
+  },
+  "2026-10-05": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 12000
+  },
+  "2026-10-06": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 12000
+  },
+  "2026-10-07": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 12000
+  },
+  "2026-10-08": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 12000
+  },
+  "2026-10-09": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 15000
+  },
+  "2026-10-10": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 15000
+  },
+  "2026-10-11": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 12000
+  },
+  "2026-10-12": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 12000
+  },
+  "2026-10-13": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 12000
+  },
+  "2026-10-14": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 12000
+  },
+  "2026-10-15": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 12000
+  },
+  "2026-10-16": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 15000
+  },
+  "2026-10-17": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 15000
+  },
+  "2026-10-18": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 12000
+  },
+  "2026-10-19": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 12000
+  }
+ },
+ "saffron-garden": {
+  "2026-07-22": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 14000
+  },
+  "2026-07-23": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 14000
+  },
+  "2026-07-24": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 17500
+  },
+  "2026-07-25": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 17500
+  },
+  "2026-07-26": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 14000
+  },
+  "2026-07-27": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 14000
+  },
+  "2026-07-28": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 14000
+  },
+  "2026-07-29": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 14000
+  },
+  "2026-07-30": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 14000
+  },
+  "2026-07-31": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 17500
+  },
+  "2026-08-01": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 17500
+  },
+  "2026-08-02": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 14000
+  },
+  "2026-08-03": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 14000
+  },
+  "2026-08-04": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 14000
+  },
+  "2026-08-05": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 14000
+  },
+  "2026-08-06": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 14000
+  },
+  "2026-08-07": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 17500
+  },
+  "2026-08-08": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 17500
+  },
+  "2026-08-09": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 14000
+  },
+  "2026-08-10": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 14000
+  },
+  "2026-08-11": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 14000
+  },
+  "2026-08-12": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 14000
+  },
+  "2026-08-13": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 14000
+  },
+  "2026-08-14": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 22400
+  },
+  "2026-08-15": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 22400
+  },
+  "2026-08-16": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 22400
+  },
+  "2026-08-17": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 14000
+  },
+  "2026-08-18": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 14000
+  },
+  "2026-08-19": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 14000
+  },
+  "2026-08-20": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 14000
+  },
+  "2026-08-21": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 17500
+  },
+  "2026-08-22": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 17500
+  },
+  "2026-08-23": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 14000
+  },
+  "2026-08-24": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 14000
+  },
+  "2026-08-25": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 14000
+  },
+  "2026-08-26": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 14000
+  },
+  "2026-08-27": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 14000
+  },
+  "2026-08-28": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 17500
+  },
+  "2026-08-29": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 17500
+  },
+  "2026-08-30": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 14000
+  },
+  "2026-08-31": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 14000
+  },
+  "2026-09-01": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 14000
+  },
+  "2026-09-02": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 14000
+  },
+  "2026-09-03": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 14000
+  },
+  "2026-09-04": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 17500
+  },
+  "2026-09-05": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 17500
+  },
+  "2026-09-06": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 14000
+  },
+  "2026-09-07": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 14000
+  },
+  "2026-09-08": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 14000
+  },
+  "2026-09-09": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 14000
+  },
+  "2026-09-10": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 14000
+  },
+  "2026-09-11": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 17500
+  },
+  "2026-09-12": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 17500
+  },
+  "2026-09-13": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 14000
+  },
+  "2026-09-14": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 14000
+  },
+  "2026-09-15": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 14000
+  },
+  "2026-09-16": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 14000
+  },
+  "2026-09-17": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 14000
+  },
+  "2026-09-18": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 17500
+  },
+  "2026-09-19": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 17500
+  },
+  "2026-09-20": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 14000
+  },
+  "2026-09-21": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 14000
+  },
+  "2026-09-22": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 14000
+  },
+  "2026-09-23": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 14000
+  },
+  "2026-09-24": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 14000
+  },
+  "2026-09-25": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 17500
+  },
+  "2026-09-26": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 17500
+  },
+  "2026-09-27": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 14000
+  },
+  "2026-09-28": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 14000
+  },
+  "2026-09-29": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 14000
+  },
+  "2026-09-30": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 14000
+  },
+  "2026-10-01": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 14000
+  },
+  "2026-10-02": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 22400
+  },
+  "2026-10-03": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 17500
+  },
+  "2026-10-04": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 14000
+  },
+  "2026-10-05": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 14000
+  },
+  "2026-10-06": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 14000
+  },
+  "2026-10-07": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 14000
+  },
+  "2026-10-08": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 14000
+  },
+  "2026-10-09": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 17500
+  },
+  "2026-10-10": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 17500
+  },
+  "2026-10-11": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 14000
+  },
+  "2026-10-12": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 14000
+  },
+  "2026-10-13": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 14000
+  },
+  "2026-10-14": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 14000
+  },
+  "2026-10-15": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 14000
+  },
+  "2026-10-16": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 17500
+  },
+  "2026-10-17": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 17500
+  },
+  "2026-10-18": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 14000
+  },
+  "2026-10-19": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 14000
+  }
+ },
+ "saffron-poolside": {
+  "2026-07-22": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 19000
+  },
+  "2026-07-23": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 19000
+  },
+  "2026-07-24": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 23800
+  },
+  "2026-07-25": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 23800
+  },
+  "2026-07-26": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 19000
+  },
+  "2026-07-27": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 19000
+  },
+  "2026-07-28": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 19000
+  },
+  "2026-07-29": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 19000
+  },
+  "2026-07-30": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 19000
+  },
+  "2026-07-31": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 23800
+  },
+  "2026-08-01": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 23800
+  },
+  "2026-08-02": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 19000
+  },
+  "2026-08-03": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 19000
+  },
+  "2026-08-04": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 19000
+  },
+  "2026-08-05": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 19000
+  },
+  "2026-08-06": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 19000
+  },
+  "2026-08-07": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 23800
+  },
+  "2026-08-08": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 23800
+  },
+  "2026-08-09": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 19000
+  },
+  "2026-08-10": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 19000
+  },
+  "2026-08-11": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 19000
+  },
+  "2026-08-12": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 19000
+  },
+  "2026-08-13": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 19000
+  },
+  "2026-08-14": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 30400
+  },
+  "2026-08-15": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 30400
+  },
+  "2026-08-16": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 30400
+  },
+  "2026-08-17": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 19000
+  },
+  "2026-08-18": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 19000
+  },
+  "2026-08-19": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 19000
+  },
+  "2026-08-20": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 19000
+  },
+  "2026-08-21": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 23800
+  },
+  "2026-08-22": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 23800
+  },
+  "2026-08-23": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 19000
+  },
+  "2026-08-24": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 19000
+  },
+  "2026-08-25": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 19000
+  },
+  "2026-08-26": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 19000
+  },
+  "2026-08-27": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 19000
+  },
+  "2026-08-28": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 23800
+  },
+  "2026-08-29": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 23800
+  },
+  "2026-08-30": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 19000
+  },
+  "2026-08-31": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 19000
+  },
+  "2026-09-01": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 19000
+  },
+  "2026-09-02": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 19000
+  },
+  "2026-09-03": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 19000
+  },
+  "2026-09-04": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 23800
+  },
+  "2026-09-05": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 23800
+  },
+  "2026-09-06": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 19000
+  },
+  "2026-09-07": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 19000
+  },
+  "2026-09-08": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 19000
+  },
+  "2026-09-09": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 19000
+  },
+  "2026-09-10": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 19000
+  },
+  "2026-09-11": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 23800
+  },
+  "2026-09-12": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 23800
+  },
+  "2026-09-13": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 19000
+  },
+  "2026-09-14": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 19000
+  },
+  "2026-09-15": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 19000
+  },
+  "2026-09-16": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 19000
+  },
+  "2026-09-17": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 19000
+  },
+  "2026-09-18": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 23800
+  },
+  "2026-09-19": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 23800
+  },
+  "2026-09-20": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 19000
+  },
+  "2026-09-21": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 19000
+  },
+  "2026-09-22": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 19000
+  },
+  "2026-09-23": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 19000
+  },
+  "2026-09-24": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 19000
+  },
+  "2026-09-25": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 23800
+  },
+  "2026-09-26": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 23800
+  },
+  "2026-09-27": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 19000
+  },
+  "2026-09-28": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 19000
+  },
+  "2026-09-29": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 19000
+  },
+  "2026-09-30": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 19000
+  },
+  "2026-10-01": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 19000
+  },
+  "2026-10-02": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 30400
+  },
+  "2026-10-03": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 23800
+  },
+  "2026-10-04": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 19000
+  },
+  "2026-10-05": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 19000
+  },
+  "2026-10-06": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 19000
+  },
+  "2026-10-07": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 19000
+  },
+  "2026-10-08": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 19000
+  },
+  "2026-10-09": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 23800
+  },
+  "2026-10-10": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 23800
+  },
+  "2026-10-11": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 19000
+  },
+  "2026-10-12": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 19000
+  },
+  "2026-10-13": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 19000
+  },
+  "2026-10-14": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 19000
+  },
+  "2026-10-15": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 19000
+  },
+  "2026-10-16": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 23800
+  },
+  "2026-10-17": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 23800
+  },
+  "2026-10-18": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 19000
+  },
+  "2026-10-19": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 19000
+  }
+ },
+ "saffron-master": {
+  "2026-07-22": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 28000
+  },
+  "2026-07-23": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 28000
+  },
+  "2026-07-24": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 35000
+  },
+  "2026-07-25": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 35000
+  },
+  "2026-07-26": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 28000
+  },
+  "2026-07-27": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 28000
+  },
+  "2026-07-28": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 28000
+  },
+  "2026-07-29": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 28000
+  },
+  "2026-07-30": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 28000
+  },
+  "2026-07-31": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 35000
+  },
+  "2026-08-01": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 35000
+  },
+  "2026-08-02": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 28000
+  },
+  "2026-08-03": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 28000
+  },
+  "2026-08-04": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 28000
+  },
+  "2026-08-05": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 28000
+  },
+  "2026-08-06": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 28000
+  },
+  "2026-08-07": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 35000
+  },
+  "2026-08-08": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 35000
+  },
+  "2026-08-09": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 28000
+  },
+  "2026-08-10": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 28000
+  },
+  "2026-08-11": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 28000
+  },
+  "2026-08-12": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 28000
+  },
+  "2026-08-13": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 28000
+  },
+  "2026-08-14": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 44800
+  },
+  "2026-08-15": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 44800
+  },
+  "2026-08-16": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 44800
+  },
+  "2026-08-17": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 28000
+  },
+  "2026-08-18": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 28000
+  },
+  "2026-08-19": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 28000
+  },
+  "2026-08-20": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 28000
+  },
+  "2026-08-21": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 35000
+  },
+  "2026-08-22": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 35000
+  },
+  "2026-08-23": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 28000
+  },
+  "2026-08-24": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 28000
+  },
+  "2026-08-25": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 28000
+  },
+  "2026-08-26": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 28000
+  },
+  "2026-08-27": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 28000
+  },
+  "2026-08-28": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 35000
+  },
+  "2026-08-29": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 35000
+  },
+  "2026-08-30": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 28000
+  },
+  "2026-08-31": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 28000
+  },
+  "2026-09-01": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 28000
+  },
+  "2026-09-02": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 28000
+  },
+  "2026-09-03": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 28000
+  },
+  "2026-09-04": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 35000
+  },
+  "2026-09-05": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 35000
+  },
+  "2026-09-06": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 28000
+  },
+  "2026-09-07": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 28000
+  },
+  "2026-09-08": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 28000
+  },
+  "2026-09-09": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 28000
+  },
+  "2026-09-10": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 28000
+  },
+  "2026-09-11": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 35000
+  },
+  "2026-09-12": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 35000
+  },
+  "2026-09-13": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 28000
+  },
+  "2026-09-14": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 28000
+  },
+  "2026-09-15": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 28000
+  },
+  "2026-09-16": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 28000
+  },
+  "2026-09-17": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 28000
+  },
+  "2026-09-18": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 35000
+  },
+  "2026-09-19": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 35000
+  },
+  "2026-09-20": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 28000
+  },
+  "2026-09-21": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 28000
+  },
+  "2026-09-22": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 28000
+  },
+  "2026-09-23": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 28000
+  },
+  "2026-09-24": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 28000
+  },
+  "2026-09-25": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 35000
+  },
+  "2026-09-26": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 35000
+  },
+  "2026-09-27": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 28000
+  },
+  "2026-09-28": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 28000
+  },
+  "2026-09-29": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 28000
+  },
+  "2026-09-30": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 28000
+  },
+  "2026-10-01": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 28000
+  },
+  "2026-10-02": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 44800
+  },
+  "2026-10-03": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 35000
+  },
+  "2026-10-04": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 28000
+  },
+  "2026-10-05": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 28000
+  },
+  "2026-10-06": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 28000
+  },
+  "2026-10-07": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 28000
+  },
+  "2026-10-08": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 28000
+  },
+  "2026-10-09": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 35000
+  },
+  "2026-10-10": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 35000
+  },
+  "2026-10-11": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 28000
+  },
+  "2026-10-12": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 28000
+  },
+  "2026-10-13": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 28000
+  },
+  "2026-10-14": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 28000
+  },
+  "2026-10-15": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 28000
+  },
+  "2026-10-16": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 35000
+  },
+  "2026-10-17": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 35000
+  },
+  "2026-10-18": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 28000
+  },
+  "2026-10-19": {
+   "available": true,
+   "rooms_left": 100,
+   "rate": 28000
+  }
+ }
+}

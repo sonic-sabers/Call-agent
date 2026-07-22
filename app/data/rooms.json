@@ -1,0 +1,124 @@
+[
+  {
+    "id": "polo-orchid-deluxe",
+    "property_id": "polo-orchid",
+    "name": "Deluxe Room",
+    "description": "Cosy room with garden-facing window, king bed, and a rain shower.",
+    "max_occupancy": 2,
+    "feature": "Garden view",
+    "display_order": 1,
+    "base_rate": 8000,
+    "floor_rate": 6500,
+    "agent_discount_ceiling_pct": 12
+  },
+  {
+    "id": "polo-orchid-premier",
+    "property_id": "polo-orchid",
+    "name": "Premier Valley View",
+    "description": "Floor-to-ceiling windows over the Cherrapunji gorge, king bed, sit-out balcony.",
+    "max_occupancy": 2,
+    "feature": "Valley view + balcony",
+    "display_order": 2,
+    "base_rate": 11000,
+    "floor_rate": 9000,
+    "agent_discount_ceiling_pct": 12
+  },
+  {
+    "id": "polo-orchid-suite",
+    "property_id": "polo-orchid",
+    "name": "Orchid Suite",
+    "description": "Separate living room, panoramic valley deck, and a soaking tub. Ideal for honeymooners.",
+    "max_occupancy": 3,
+    "feature": "Panoramic deck + tub",
+    "display_order": 3,
+    "base_rate": 16000,
+    "floor_rate": 13000,
+    "agent_discount_ceiling_pct": 10
+  },
+  {
+    "id": "polo-orchid-cottage",
+    "property_id": "polo-orchid",
+    "name": "Living Root Cottage",
+    "description": "Standalone two-bedroom cottage with private lawn and bonfire pit. Great for families.",
+    "max_occupancy": 4,
+    "feature": "Private lawn + bonfire",
+    "display_order": 4,
+    "base_rate": 22000,
+    "floor_rate": 18000,
+    "agent_discount_ceiling_pct": 10
+  },
+
+  {
+    "id": "polo-towers-superior",
+    "property_id": "polo-towers",
+    "name": "Superior Room",
+    "description": "Efficient city room with a work desk, king or twin beds, and blackout curtains.",
+    "max_occupancy": 2,
+    "feature": "City view",
+    "display_order": 1,
+    "base_rate": 5500,
+    "floor_rate": 4500,
+    "agent_discount_ceiling_pct": 12
+  },
+  {
+    "id": "polo-towers-club",
+    "property_id": "polo-towers",
+    "name": "Club Room",
+    "description": "Higher floor with lounge access, complimentary evening tea, and a larger desk.",
+    "max_occupancy": 2,
+    "feature": "Lounge access",
+    "display_order": 2,
+    "base_rate": 7500,
+    "floor_rate": 6000,
+    "agent_discount_ceiling_pct": 12
+  },
+  {
+    "id": "polo-towers-suite",
+    "property_id": "polo-towers",
+    "name": "Executive Suite",
+    "description": "Separate living area, meeting-ready table for four, and rooftop-restaurant priority.",
+    "max_occupancy": 3,
+    "feature": "Living area + workspace",
+    "display_order": 3,
+    "base_rate": 12000,
+    "floor_rate": 9500,
+    "agent_discount_ceiling_pct": 10
+  },
+
+  {
+    "id": "saffron-garden",
+    "property_id": "saffron-villa",
+    "name": "Garden Room",
+    "description": "Ground-floor room opening onto the coffee estate, king bed, and an outdoor shower.",
+    "max_occupancy": 2,
+    "feature": "Estate view",
+    "display_order": 1,
+    "base_rate": 14000,
+    "floor_rate": 11000,
+    "agent_discount_ceiling_pct": 10
+  },
+  {
+    "id": "saffron-poolside",
+    "property_id": "saffron-villa",
+    "name": "Poolside Room",
+    "description": "Steps from the infinity pool, private deck, and a hanging daybed.",
+    "max_occupancy": 2,
+    "feature": "Pool access + deck",
+    "display_order": 2,
+    "base_rate": 19000,
+    "floor_rate": 15000,
+    "agent_discount_ceiling_pct": 10
+  },
+  {
+    "id": "saffron-master",
+    "property_id": "saffron-villa",
+    "name": "Master Suite",
+    "description": "Top-floor suite with wraparound valley views, a lounge, and a freestanding tub.",
+    "max_occupancy": 4,
+    "feature": "Wraparound views + tub",
+    "display_order": 3,
+    "base_rate": 28000,
+    "floor_rate": 22000,
+    "agent_discount_ceiling_pct": 8
+  }
+]

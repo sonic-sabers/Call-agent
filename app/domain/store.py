@@ -1,0 +1,334 @@
+"""Catalog (read-only, in-memory) + BookingStore (SQLite, mutable).
+
+Catalog data (properties, rooms, availability, offers, upsells, guests) is
+immutable reference data loaded from JSON on startup. Bookings and payment
+schedules mutate over a conversation, so they live in SQLite and survive
+across turns.
+"""
+
+from __future__ import annotations
+
+import json
+import sqlite3
+from datetime import date, datetime, timedelta
+from pathlib import Path
+from typing import Any, Iterable, Optional
+
+from app.domain.models import (
+    Booking,
+    DayRate,
+    Guest,
+    Offer,
+    Property,
+    RatePlan,
+    Room,
+    UpsellItem,
+    rupees_to_paise,
+)
+
+DATA_DIR = Path(__file__).resolve().parent.parent / "data"
+DEFAULT_DB_PATH = Path(__file__).resolve().parent.parent.parent / "mehman.db"
+
+
+def _load_json(name: str) -> Any:
+    return json.loads((DATA_DIR / name).read_text())
+
+
+# ---------------------------------------------------------------------------
+# Catalog
+# ---------------------------------------------------------------------------
+
+class Catalog:
+    """In-memory, read-only view of the dummy hotel data."""
+
+    def __init__(self) -> None:
+        self.properties: dict[str, Property] = {}
+        self.rooms: dict[str, Room] = {}
+        self.availability: dict[str, dict[str, DayRate]] = {}
+        self.offers: dict[str, Offer] = {}
+        self.upsells: dict[str, UpsellItem] = {}
+        self.guests: dict[str, Guest] = {}
+        # One implicit default rate plan per room (see RatePlan docstring).
+        self.default_rate_plan = RatePlan(id="standard", name="Standard Rate")
+        self._load()
+
+    def _load(self) -> None:
+        for p in _load_json("properties.json"):
+            self.properties[p["id"]] = Property(
+                id=p["id"],
+                name=p["name"],
+                city=p["city"],
+                state=p["state"],
+                type=p["type"],
+                check_in_time=p["check_in_time"],
+                check_out_time=p["check_out_time"],
+                gst_rate_pct=p["gst_rate_pct"],
+                currency=p["currency"],
+                cancellation_policy=p["cancellation_policy"],
+                amenities=tuple(p["amenities"]),
+                area_highlights=tuple(p["area_highlights"]),
+                policies=p["policies"],
+            )
+
+        for r in _load_json("rooms.json"):
+            self.rooms[r["id"]] = Room(
+                id=r["id"],
+                property_id=r["property_id"],
+                name=r["name"],
+                description=r["description"],
+                max_occupancy=r["max_occupancy"],
+                feature=r["feature"],
+                display_order=r["display_order"],
+                base_rate_paise=rupees_to_paise(r["base_rate"]),
+                floor_rate_paise=rupees_to_paise(r["floor_rate"]),
+                agent_discount_ceiling_pct=r["agent_discount_ceiling_pct"],
+            )
+
+        raw_avail = _load_json("availability.json")
+        for room_id, days in raw_avail.items():
+            self.availability[room_id] = {
+                d: DayRate(
+                    date=d,
+                    available=info["available"],
+                    rooms_left=info["rooms_left"],
+                    rate_paise=rupees_to_paise(info["rate"]),
+                )
+                for d, info in days.items()
+            }
+
+        for o in _load_json("offers.json"):
+            flat = o["discount_type"] == "flat"
+            self.offers[o["code"]] = Offer(
+                code=o["code"],
+                name=o["name"],
+                description=o["description"],
+                discount_type=o["discount_type"],
+                value=rupees_to_paise(o["value"]) if flat else o["value"],
+                min_nights=o["min_nights"],
+                valid_from=o["valid_from"],
+                valid_to=o["valid_to"],
+                applies_to=o["applies_to"],
+                max_discount_paise=rupees_to_paise(o["max_discount"]),
+            )
+
+        for u in _load_json("upsells.json"):
+            self.upsells[u["id"]] = UpsellItem(
+                id=u["id"],
+                property_id=u["property_id"],
+                name=u["name"],
+                description=u["description"],
+                price_paise=rupees_to_paise(u["price"]),
+                unit=u["unit"],
+                timing=u["timing"],
+                tags=tuple(u["tags"]),
+            )
+
+        for g in _load_json("guests.json"):
+            self.guests[g["id"]] = Guest(
+                id=g["id"],
+                name=g["name"],
+                phone=g["phone"],
+                email=g["email"],
+                loyalty_tier=g["loyalty_tier"],
+                loyalty_points=g["loyalty_points"],
+                trip_type=g.get("trip_type"),
+                notes=g.get("notes", ""),
+                past_stays=g.get("past_stays", []),
+            )
+
+    # -- property / room lookups ------------------------------------------
+
+    def get_property(self, property_id: str) -> Optional[Property]:
+        return self.properties.get(property_id)
+
+    def list_properties(self) -> list[Property]:
+        return list(self.properties.values())
+
+    def find_properties(self, *, city: str | None = None) -> list[Property]:
+        props = self.list_properties()
+        if city:
+            needle = city.strip().lower()
+            props = [p for p in props if needle in p.city.lower() or needle in p.name.lower()]
+        return props
+
+    def get_room(self, room_id: str) -> Optional[Room]:
+        return self.rooms.get(room_id)
+
+    def rooms_for_property(self, property_id: str) -> list[Room]:
+        rooms = [r for r in self.rooms.values() if r.property_id == property_id]
+        return sorted(rooms, key=lambda r: r.display_order)
+
+    # -- availability ------------------------------------------------------
+
+    def day_rate(self, room_id: str, iso_date: str) -> Optional[DayRate]:
+        return self.availability.get(room_id, {}).get(iso_date)
+
+    def stay_dates(self, check_in: str, check_out: str) -> list[str]:
+        """The nights (dates) covered by a stay: [check_in .. check_out-1]."""
+        ci = date.fromisoformat(check_in)
+        co = date.fromisoformat(check_out)
+        return [(ci + timedelta(days=i)).isoformat() for i in range((co - ci).days)]
+
+    def is_room_available(self, room_id: str, check_in: str, check_out: str) -> bool:
+        for d in self.stay_dates(check_in, check_out):
+            dr = self.day_rate(room_id, d)
+            if dr is None or not dr.available or dr.rooms_left <= 0:
+                return False
+        return True
+
+    def min_rooms_left(self, room_id: str, check_in: str, check_out: str) -> int:
+        counts = [
+            (self.day_rate(room_id, d).rooms_left if self.day_rate(room_id, d) else 0)
+            for d in self.stay_dates(check_in, check_out)
+        ]
+        return min(counts) if counts else 0
+
+    def available_rooms(
+        self,
+        *,
+        check_in: str,
+        check_out: str,
+        occupancy: int,
+        property_id: str | None = None,
+        city: str | None = None,
+    ) -> list[dict[str, Any]]:
+        """Rooms bookable for the whole stay, with the summed room rate."""
+        if property_id:
+            props = [self.get_property(property_id)] if self.get_property(property_id) else []
+        elif city:
+            props = self.find_properties(city=city)
+        else:
+            props = self.list_properties()
+
+        results: list[dict[str, Any]] = []
+        for prop in props:
+            for room in self.rooms_for_property(prop.id):
+                if room.max_occupancy < occupancy:
+                    continue
+                if not self.is_room_available(room.id, check_in, check_out):
+                    continue
+                nights = self.stay_dates(check_in, check_out)
+                total = sum(self.day_rate(room.id, d).rate_paise for d in nights)
+                results.append(
+                    {
+                        "property_id": prop.id,
+                        "property_name": prop.name,
+                        "room_id": room.id,
+                        "room_name": room.name,
+                        "feature": room.feature,
+                        "max_occupancy": room.max_occupancy,
+                        "nights": len(nights),
+                        "room_subtotal_paise": total,
+                        "rooms_left": self.min_rooms_left(room.id, check_in, check_out),
+                        "display_order": room.display_order,
+                    }
+                )
+        return results
+
+    # -- offers / upsells / guests ----------------------------------------
+
+    def get_offer(self, code: str) -> Optional[Offer]:
+        return self.offers.get(code.strip().upper()) if code else None
+
+    def upsells_for_property(self, property_id: str) -> list[UpsellItem]:
+        return [u for u in self.upsells.values() if u.property_id == property_id]
+
+    def get_upsell(self, upsell_id: str) -> Optional[UpsellItem]:
+        return self.upsells.get(upsell_id)
+
+    def get_guest(self, guest_id: str) -> Optional[Guest]:
+        return self.guests.get(guest_id)
+
+    def find_guest_by_phone(self, phone: str) -> Optional[Guest]:
+        for g in self.guests.values():
+            if g.phone == phone:
+                return g
+        return None
+
+
+# ---------------------------------------------------------------------------
+# BookingStore (SQLite)
+# ---------------------------------------------------------------------------
+
+class BookingStore:
+    """Persists bookings so state survives across conversation turns.
+
+    Idempotent by ``booking_key``: writing the same key twice returns the
+    existing row rather than creating a duplicate (Law 2).
+    """
+
+    def __init__(self, db_path: str | Path = DEFAULT_DB_PATH) -> None:
+        self.db_path = str(db_path)
+        self._conn = sqlite3.connect(self.db_path, check_same_thread=False)
+        self._conn.row_factory = sqlite3.Row
+        self._init_schema()
+
+    def _init_schema(self) -> None:
+        self._conn.execute(
+            """
+            CREATE TABLE IF NOT EXISTS bookings (
+                id TEXT PRIMARY KEY,
+                booking_key TEXT UNIQUE NOT NULL,
+                state TEXT NOT NULL,
+                data TEXT NOT NULL,
+                created_at TEXT NOT NULL,
+                updated_at TEXT NOT NULL
+            )
+            """
+        )
+        self._conn.commit()
+
+    def get(self, booking_id: str) -> Optional[Booking]:
+        row = self._conn.execute(
+            "SELECT data FROM bookings WHERE id = ?", (booking_id,)
+        ).fetchone()
+        return Booking.from_dict(json.loads(row["data"])) if row else None
+
+    def get_by_key(self, booking_key: str) -> Optional[Booking]:
+        row = self._conn.execute(
+            "SELECT data FROM bookings WHERE booking_key = ?", (booking_key,)
+        ).fetchone()
+        return Booking.from_dict(json.loads(row["data"])) if row else None
+
+    def upsert(self, booking: Booking) -> Booking:
+        payload = json.dumps(booking.to_dict())
+        self._conn.execute(
+            """
+            INSERT INTO bookings (id, booking_key, state, data, created_at, updated_at)
+            VALUES (?, ?, ?, ?, ?, ?)
+            ON CONFLICT(id) DO UPDATE SET
+                state = excluded.state,
+                data = excluded.data,
+                updated_at = excluded.updated_at
+            """,
+            (
+                booking.id,
+                booking.booking_key,
+                booking.state,
+                payload,
+                booking.created_at or booking.updated_at or "",
+                booking.updated_at or "",
+            ),
+        )
+        self._conn.commit()
+        return booking
+
+    def list(self) -> list[Booking]:
+        rows = self._conn.execute("SELECT data FROM bookings ORDER BY created_at").fetchall()
+        return [Booking.from_dict(json.loads(r["data"])) for r in rows]
+
+    def clear(self) -> None:
+        """Wipe all bookings (used by tests for a hermetic start)."""
+        self._conn.execute("DELETE FROM bookings")
+        self._conn.commit()
+
+    def close(self) -> None:
+        self._conn.close()
+
+
+# ---------------------------------------------------------------------------
+# Process-wide singletons
+# ---------------------------------------------------------------------------
+
+catalog = Catalog()
+booking_store = BookingStore()

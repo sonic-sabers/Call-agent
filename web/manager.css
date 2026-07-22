@@ -1,0 +1,129 @@
+.mgr-body {
+  background: #eceff1;
+  min-height: 100vh;
+}
+.mgr-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 24px;
+  background: #263238;
+  color: #fff;
+}
+.mgr-title {
+  font-size: 18px;
+  font-weight: 700;
+}
+.mgr-sub {
+  font-size: 12px;
+  opacity: 0.8;
+}
+.mgr-count {
+  background: #b3261e;
+  padding: 6px 12px;
+  border-radius: 16px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.mgr-queue {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 20px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.mgr-empty {
+  color: #607d8b;
+  text-align: center;
+  padding: 40px 0;
+}
+.ho {
+  background: #fff;
+  border-radius: 10px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
+  border-left: 5px solid #b3261e;
+  padding: 14px 16px;
+}
+.ho.taken {
+  border-left-color: #128c7e;
+  opacity: 0.72;
+}
+.ho-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+}
+.ho-guest {
+  font-weight: 700;
+  font-size: 15px;
+}
+.ho-time {
+  color: #90a4ae;
+  font-size: 12px;
+}
+.ho-sentiment {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  padding: 2px 8px;
+  border-radius: 10px;
+  margin-left: 8px;
+}
+.s-angry {
+  background: #fdecea;
+  color: #b3261e;
+}
+.s-frustrated {
+  background: #fff7e6;
+  color: #b26a00;
+}
+.s-neutral {
+  background: #e8f5e9;
+  color: #2e7d32;
+}
+.ho-issue {
+  margin: 8px 0;
+  font-size: 14px;
+}
+.ho-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  font-size: 12.5px;
+  color: #455a64;
+  margin-bottom: 8px;
+}
+.ho-meta b {
+  color: #263238;
+}
+.ho-thread {
+  background: #f5f7f8;
+  border-radius: 8px;
+  padding: 8px 10px;
+  font-size: 12.5px;
+  margin: 8px 0;
+}
+.ho-thread .m {
+  padding: 2px 0;
+}
+.ho-thread .m .who {
+  font-weight: 700;
+  color: #37474f;
+}
+.take-btn {
+  border: none;
+  background: #128c7e;
+  color: #fff;
+  border-radius: 6px;
+  padding: 8px 16px;
+  cursor: pointer;
+  font-size: 13px;
+}
+.taken-by {
+  color: #128c7e;
+  font-weight: 600;
+  font-size: 13px;
+}

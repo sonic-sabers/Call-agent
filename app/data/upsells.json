@@ -1,0 +1,164 @@
+[
+  {
+    "id": "polo-orchid-breakfast",
+    "property_id": "polo-orchid",
+    "name": "Breakfast for two",
+    "description": "Daily hot breakfast buffet for two at the valley-deck restaurant.",
+    "price": 900,
+    "unit": "per_night",
+    "timing": "at_quote",
+    "tags": ["honeymoon", "family", "business", "solo"]
+  },
+  {
+    "id": "polo-orchid-late-checkout",
+    "property_id": "polo-orchid",
+    "name": "Late checkout (2 PM)",
+    "description": "Hold your room until 2 PM on departure day.",
+    "price": 1200,
+    "unit": "per_stay",
+    "timing": "pre_arrival",
+    "tags": ["honeymoon", "family", "solo"]
+  },
+  {
+    "id": "polo-orchid-candlelight",
+    "property_id": "polo-orchid",
+    "name": "Candlelight dinner on the deck",
+    "description": "Private four-course dinner for two on the valley deck, with a cake.",
+    "price": 4500,
+    "unit": "per_stay",
+    "timing": "post_book",
+    "tags": ["honeymoon"]
+  },
+  {
+    "id": "polo-orchid-airport",
+    "property_id": "polo-orchid",
+    "name": "Airport pickup (Guwahati)",
+    "description": "Private cab pickup from Guwahati airport to the resort.",
+    "price": 5500,
+    "unit": "per_stay",
+    "timing": "pre_arrival",
+    "tags": ["honeymoon", "family", "business", "solo"]
+  },
+  {
+    "id": "polo-orchid-spa",
+    "property_id": "polo-orchid",
+    "name": "Couples spa ritual",
+    "description": "90-minute signature couples massage at the wellness centre.",
+    "price": 3800,
+    "unit": "per_stay",
+    "timing": "post_book",
+    "tags": ["honeymoon", "solo"]
+  },
+  {
+    "id": "polo-orchid-early-checkin",
+    "property_id": "polo-orchid",
+    "name": "Early check-in (10 AM)",
+    "description": "Guaranteed room from 10 AM on arrival day.",
+    "price": 1200,
+    "unit": "per_stay",
+    "timing": "pre_arrival",
+    "tags": ["family", "business", "honeymoon"]
+  },
+
+  {
+    "id": "polo-towers-breakfast",
+    "property_id": "polo-towers",
+    "name": "Breakfast for two",
+    "description": "Daily breakfast for two at the rooftop restaurant.",
+    "price": 700,
+    "unit": "per_night",
+    "timing": "at_quote",
+    "tags": ["honeymoon", "family", "business", "solo"]
+  },
+  {
+    "id": "polo-towers-late-checkout",
+    "property_id": "polo-towers",
+    "name": "Late checkout (3 PM)",
+    "description": "Hold your room until 3 PM on departure day.",
+    "price": 1000,
+    "unit": "per_stay",
+    "timing": "pre_arrival",
+    "tags": ["business", "family", "solo"]
+  },
+  {
+    "id": "polo-towers-airport",
+    "property_id": "polo-towers",
+    "name": "Airport pickup (MBB)",
+    "description": "Private cab from Agartala MBB airport to the hotel.",
+    "price": 900,
+    "unit": "per_stay",
+    "timing": "pre_arrival",
+    "tags": ["business", "family", "solo", "honeymoon"]
+  },
+  {
+    "id": "polo-towers-early-checkin",
+    "property_id": "polo-towers",
+    "name": "Early check-in (9 AM)",
+    "description": "Guaranteed room from 9 AM for early flights.",
+    "price": 900,
+    "unit": "per_stay",
+    "timing": "pre_arrival",
+    "tags": ["business", "family"]
+  },
+  {
+    "id": "polo-towers-meeting-room",
+    "property_id": "polo-towers",
+    "name": "Half-day meeting room",
+    "description": "Boardroom for six, half day, with projector and refreshments.",
+    "price": 3500,
+    "unit": "per_stay",
+    "timing": "post_book",
+    "tags": ["business"]
+  },
+
+  {
+    "id": "saffron-breakfast",
+    "property_id": "saffron-villa",
+    "name": "Estate breakfast for two",
+    "description": "In-villa breakfast for two by the private chef, daily.",
+    "price": 1400,
+    "unit": "per_night",
+    "timing": "at_quote",
+    "tags": ["honeymoon", "family", "solo", "business"]
+  },
+  {
+    "id": "saffron-late-checkout",
+    "property_id": "saffron-villa",
+    "name": "Late checkout (1 PM)",
+    "description": "Keep the villa until 1 PM on departure day.",
+    "price": 2500,
+    "unit": "per_stay",
+    "timing": "pre_arrival",
+    "tags": ["honeymoon", "family", "solo"]
+  },
+  {
+    "id": "saffron-candlelight",
+    "property_id": "saffron-villa",
+    "name": "Poolside candlelight dinner",
+    "description": "Private five-course dinner for two by the pool, with wine pairing.",
+    "price": 6500,
+    "unit": "per_stay",
+    "timing": "post_book",
+    "tags": ["honeymoon"]
+  },
+  {
+    "id": "saffron-airport",
+    "property_id": "saffron-villa",
+    "name": "Airport pickup (Mangaluru)",
+    "description": "Private SUV from Mangaluru airport to the villa.",
+    "price": 7500,
+    "unit": "per_stay",
+    "timing": "pre_arrival",
+    "tags": ["honeymoon", "family", "business", "solo"]
+  },
+  {
+    "id": "saffron-spa",
+    "property_id": "saffron-villa",
+    "name": "In-villa couples spa",
+    "description": "Therapist visits the villa for a 90-minute couples massage.",
+    "price": 5200,
+    "unit": "per_stay",
+    "timing": "post_book",
+    "tags": ["honeymoon", "solo"]
+  }
+]

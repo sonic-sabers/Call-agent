@@ -1,0 +1,40 @@
+"""Central configuration. All secrets and knobs read from env in one place."""
+
+from __future__ import annotations
+
+import os
+from dataclasses import dataclass
+
+from dotenv import load_dotenv
+
+load_dotenv()
+
+
+@dataclass(frozen=True)
+class Settings:
+    openai_api_key: str | None
+    openai_model: str
+    # Demo control: force payment outcomes without a real gateway.
+    # One of "success" | "failure" | "abandon". Overridable per-request.
+    payment_outcome: str
+
+    @property
+    def openai_ready(self) -> bool:
+        return bool(self.openai_api_key)
+
+
+def load_settings() -> Settings:
+    return Settings(
+        openai_api_key=os.getenv("OPENAI_API_KEY") or None,
+        openai_model=os.getenv("OPENAI_MODEL", "gpt-4o"),
+        payment_outcome=os.getenv("PAYMENT_OUTCOME", "success"),
+    )
+
+
+settings = load_settings()
+
+# Clear message the API layer can relay when the key is missing.
+MISSING_KEY_MESSAGE = (
+    "Add your OpenAI key to .env (OPENAI_API_KEY=...) and restart the server "
+    "to enable the reservation agent."
+)

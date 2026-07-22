@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Mehman — Duty Manager Console</title>
+    <link rel="stylesheet" href="/static/styles.css" />
+    <link rel="stylesheet" href="/static/manager.css" />
+  </head>
+  <body class="mgr-body">
+    <header class="mgr-header">
+      <div>
+        <div class="mgr-title">Duty Manager Console</div>
+        <div class="mgr-sub">Live escalations from Mehman · full context, no repetition</div>
+      </div>
+      <div class="mgr-count"><span id="open-count">0</span> open</div>
+    </header>
+    <main id="queue" class="mgr-queue">
+      <div class="mgr-empty" id="empty">No escalations yet. When Mehman hands off, it appears here instantly.</div>
+    </main>
+    <script src="/static/manager.js"></script>
+  </body>
+</html>

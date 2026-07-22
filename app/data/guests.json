@@ -1,0 +1,55 @@
+[
+  {
+    "id": "guest-riya",
+    "name": "Riya Sharma",
+    "phone": "+91-98100-11223",
+    "email": "riya.sharma@example.com",
+    "loyalty_tier": "gold",
+    "loyalty_points": 4200,
+    "trip_type": "honeymoon",
+    "notes": "Just married; celebrating honeymoon.",
+    "past_stays": [
+      {"property_id": "polo-towers", "nights": 2, "year": 2025},
+      {"property_id": "saffron-villa", "nights": 3, "year": 2025}
+    ]
+  },
+  {
+    "id": "guest-arjun",
+    "name": "Arjun Mehta",
+    "phone": "+91-99200-44556",
+    "email": "arjun.mehta@example.com",
+    "loyalty_tier": "platinum",
+    "loyalty_points": 9800,
+    "trip_type": "business",
+    "notes": "Frequent corporate traveller; prefers quiet high-floor rooms.",
+    "past_stays": [
+      {"property_id": "polo-towers", "nights": 1, "year": 2026},
+      {"property_id": "polo-towers", "nights": 2, "year": 2026},
+      {"property_id": "polo-orchid", "nights": 2, "year": 2025}
+    ]
+  },
+  {
+    "id": "guest-neha",
+    "name": "Neha Verma",
+    "phone": "+91-98700-77889",
+    "email": "neha.verma@example.com",
+    "loyalty_tier": null,
+    "loyalty_points": 0,
+    "trip_type": "family",
+    "notes": "New guest; travelling with two kids.",
+    "past_stays": []
+  },
+  {
+    "id": "guest-vikram",
+    "name": "Vikram Rao",
+    "phone": "+91-90000-12345",
+    "email": "vikram.rao@example.com",
+    "loyalty_tier": "silver",
+    "loyalty_points": 1500,
+    "trip_type": "solo",
+    "notes": "Weekend traveller; photographer.",
+    "past_stays": [
+      {"property_id": "polo-orchid", "nights": 2, "year": 2025}
+    ]
+  }
+]

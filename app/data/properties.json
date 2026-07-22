@@ -1,0 +1,107 @@
+[
+  {
+    "id": "polo-orchid",
+    "name": "Polo Orchid Resort",
+    "city": "Cherrapunji",
+    "state": "Meghalaya",
+    "type": "resort",
+    "check_in_time": "14:00",
+    "check_out_time": "11:00",
+    "gst_rate_pct": 12,
+    "currency": "INR",
+    "cancellation_policy": "Free cancellation up to 72 hours before check-in. Within 72 hours, one night is charged. No-show forfeits the full deposit.",
+    "amenities": [
+      "Infinity-edge valley deck",
+      "Multi-cuisine restaurant",
+      "Bonfire lawn",
+      "Spa & wellness",
+      "Free parking",
+      "Room service",
+      "Wi-Fi"
+    ],
+    "area_highlights": [
+      "Nohkalikai Falls (20 min)",
+      "Living Root Bridges, Nongriat (trek)",
+      "Mawsmai limestone caves (15 min)",
+      "Seven Sisters Falls viewpoint",
+      "Arwah caves"
+    ],
+    "policies": {
+      "pets": "Not allowed",
+      "smoking": "Designated outdoor areas only",
+      "drinking_age": 21,
+      "unmarried_couples": "Welcome with valid ID",
+      "extra_bed": "Available on request, charged per night"
+    }
+  },
+  {
+    "id": "polo-towers",
+    "name": "Hotel Polo Towers",
+    "city": "Agartala",
+    "state": "Tripura",
+    "type": "city_hotel",
+    "check_in_time": "13:00",
+    "check_out_time": "12:00",
+    "gst_rate_pct": 12,
+    "currency": "INR",
+    "cancellation_policy": "Free cancellation up to 48 hours before check-in. Within 48 hours, one night is charged. No-show forfeits the full deposit.",
+    "amenities": [
+      "Rooftop restaurant",
+      "Business centre & meeting rooms",
+      "Fitness centre",
+      "Airport shuttle",
+      "Laundry",
+      "24x7 front desk",
+      "Wi-Fi"
+    ],
+    "area_highlights": [
+      "Ujjayanta Palace (10 min)",
+      "Neermahal water palace (day trip)",
+      "Tripura Government Museum",
+      "MBB Airport (12 min)",
+      "Battala Bazaar"
+    ],
+    "policies": {
+      "pets": "Not allowed",
+      "smoking": "Non-smoking rooms; smoking lounge on ground floor",
+      "drinking_age": 21,
+      "unmarried_couples": "Welcome with valid ID",
+      "extra_bed": "Available on request, charged per night"
+    }
+  },
+  {
+    "id": "saffron-villa",
+    "name": "Cliffside Saffron Villa",
+    "city": "Coorg",
+    "state": "Karnataka",
+    "type": "boutique_villa",
+    "check_in_time": "15:00",
+    "check_out_time": "11:00",
+    "gst_rate_pct": 18,
+    "currency": "INR",
+    "cancellation_policy": "Free cancellation up to 7 days before check-in. Within 7 days, 50% is charged. Within 48 hours or no-show, the full stay is charged.",
+    "amenities": [
+      "Private infinity pool",
+      "In-villa chef",
+      "Coffee-estate views",
+      "Bonfire deck",
+      "Butler service",
+      "Free parking",
+      "Wi-Fi"
+    ],
+    "area_highlights": [
+      "Abbey Falls (25 min)",
+      "Raja's Seat sunset point",
+      "Coffee-estate walks on property",
+      "Dubare Elephant Camp (40 min)",
+      "Namdroling Monastery (35 min)"
+    ],
+    "policies": {
+      "pets": "Allowed on request (one dog, ground-floor rooms)",
+      "smoking": "Outdoor decks only",
+      "drinking_age": 21,
+      "unmarried_couples": "Welcome with valid ID",
+      "extra_bed": "Two extra beds available, charged per night"
+    }
+  }
+]
