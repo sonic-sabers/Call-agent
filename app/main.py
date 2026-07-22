@@ -342,6 +342,15 @@ def bookings() -> JSONResponse:
     })
 
 
+@app.get("/bookings/{booking_id}")
+def booking_status(booking_id: str) -> JSONResponse:
+    """Single booking's live status — polled by the chat while awaiting payment."""
+    b = booking_store.get(booking_id)
+    if b is None:
+        return JSONResponse({"found": False})
+    return JSONResponse({"found": True, **_booking_row(b)})
+
+
 @app.get("/dashboard")
 def dashboard() -> FileResponse:
     """Serve the bookings/ops dashboard."""

@@ -55,6 +55,37 @@
     return `<div class="row ${cls || ""}"><span class="muted">${esc(label)}</span><span>${esc(val)}</span></div>`;
   }
 
+  function confirmedCard(b) {
+    const card = el("div", "card confirmed");
+    card.innerHTML =
+      `<h4>✅ Booking confirmed</h4>` +
+      row("Booking", b.id) +
+      (b.pms_ref ? row("PMS ref", b.pms_ref) : "") +
+      row("Guest", b.guest_name) +
+      row("Stay", `${b.check_in} → ${b.check_out}`) +
+      row("Paid", b.collected, "total");
+    messages.appendChild(card);
+    scroll();
+  }
+
+  // Poll a booking until the Razorpay webhook confirms it, then show the card.
+  function pollConfirmation(bookingId, noteEl) {
+    let tries = 0;
+    const timer = setInterval(async () => {
+      tries += 1;
+      if (tries > 150) { clearInterval(timer); return; } // ~5 min cap
+      try {
+        const b = await (await fetch("/bookings/" + encodeURIComponent(bookingId))).json();
+        if (b.found && b.is_confirmed) {
+          clearInterval(timer);
+          if (noteEl) noteEl.textContent = "✓ Payment received";
+          confirmedCard(b);
+          bubble("Payment received — your booking is confirmed! 🎉", "bot");
+        }
+      } catch (e) { /* keep polling */ }
+    }, 2000);
+  }
+
   function renderCard(evt) {
     const p = evt.payload || {};
     let card;
@@ -99,7 +130,13 @@
           `<h4>${rzp ? "🔒 Razorpay — secure payment" : "Payment"}</h4>` +
           row(p.purpose === "deposit" ? "Deposit due" : "Amount due", p.amount) +
           `<a class="pay-btn" href="${esc(p.url)}" target="_blank" rel="noopener">Pay ${esc(p.amount)} securely</a>` +
-          `<div class="muted">${rzp ? "Opens the Razorpay test checkout in a new tab." : "Mock payment link (demo)."}</div>`;
+          `<div class="muted pay-note">${
+            p.awaiting ? "⏳ Waiting for payment… the booking confirms once Razorpay reports it."
+                       : (rzp ? "Opens the Razorpay test checkout." : "Mock payment link (demo).")
+          }</div>`;
+        if (p.awaiting && p.booking_id) {
+          pollConfirmation(p.booking_id, card.querySelector(".pay-note"));
+        }
         break;
       }
       case "directions": {

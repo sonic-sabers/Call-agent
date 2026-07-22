@@ -11,6 +11,7 @@ from __future__ import annotations
 from datetime import datetime
 from typing import Any
 
+from app.config import settings
 from app.domain.mocks import PMSWriteError, controls, gateway, ops_alert, pms
 from app.domain.models import Booking, format_inr
 from app.domain.state import S, transition
@@ -141,8 +142,23 @@ def take_payment(args: dict[str, Any], ctx: SessionContext) -> dict[str, Any]:
     purpose = "deposit" if is_split else "full_payment"
 
     link = gateway.create_link(booking.id, amount, purpose)
+
+    # Real Razorpay mode: issue the link and STOP. The booking is NOT confirmed
+    # until Razorpay's webhook reports payment (reconcile_paid). We only simulate
+    # when a demo outcome is explicitly forced (e.g. the ⚙ control panel).
+    awaiting = settings.razorpay_ready and not args.get("outcome")
     ctx.emit("payment_link", {"booking_id": booking.id, "url": link.url,
-                              "amount": format_inr(amount), "purpose": purpose})
+                              "amount": format_inr(amount), "purpose": purpose,
+                              "awaiting": awaiting})
+    if awaiting:
+        booking_store.upsert(booking)  # stays HoldPlaced / DepositPending
+        return {
+            "ok": True, "payment_status": "awaiting_payment", "booking_id": booking.id,
+            "state": booking.state, "payment_url": link.url, "amount": format_inr(amount),
+            "hint": "Share this Razorpay link and ask the guest to pay. Do NOT say the "
+                    "booking is confirmed yet — it confirms automatically once Razorpay "
+                    "reports the payment.",
+        }
 
     result = gateway.charge(link.ref, args.get("outcome"))
 
