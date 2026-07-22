@@ -29,6 +29,7 @@ app = FastAPI(title="Mehman Reservation Agent", version="0.1.0")
 class ChatIn(BaseModel):
     message: str
     session_id: str = "default"
+    guest_id: str | None = None
 
 
 class ControlIn(BaseModel):
@@ -64,6 +65,8 @@ def _persist_conversation(ctx: SessionContext) -> None:
     last = turns[-1]
     doc = {
         "session_id": ctx.session_id,
+        "guest_id": ctx.guest_id,
+        "guest": ctx.guest,                       # full snapshot for rehydration
         "guest_name": (ctx.guest or {}).get("name"),
         "guest_phone": (ctx.guest or {}).get("phone"),
         "turns": turns,
@@ -71,6 +74,8 @@ def _persist_conversation(ctx: SessionContext) -> None:
         "last_role": last["role"],
         "last_message": last["content"][:280],
         "active_booking_id": ctx.active_booking_id,
+        "money_seen": sorted(ctx.money_seen),      # keep the money guard consistent
+        "upgrade_nudge_used": ctx.upgrade_nudge_used,
         "updated_at": now,
     }
     existing = conversation_store.get(ctx.session_id)
@@ -82,8 +87,11 @@ def _persist_conversation(ctx: SessionContext) -> None:
 @app.post("/chat")
 def chat(body: ChatIn) -> JSONResponse:
     """Run one guest turn through the agent; return reply + UI events."""
+    ctx = SESSIONS.get_or_create(body.session_id)
+    if body.guest_id:
+        ctx.guest_id = body.guest_id
     result = run_agent(body.session_id, body.message)
-    _persist_conversation(SESSIONS.get_or_create(body.session_id))
+    _persist_conversation(ctx)
     return JSONResponse({
         "reply": result["reply"],
         "events": result.get("events", []),
@@ -100,6 +108,13 @@ def conversations() -> JSONResponse:
         key=lambda c: c.get("updated_at") or "", reverse=True,
     )
     return JSONResponse({"conversations": convos, "count": len(convos)})
+
+
+@app.get("/conversations/{session_id}")
+def conversation(session_id: str) -> JSONResponse:
+    """One conversation's transcript — used by the chat UI to rehydrate on load."""
+    doc = conversation_store.get(session_id)
+    return JSONResponse(doc or {"session_id": session_id, "turns": []})
 
 
 @app.post("/demo/control")

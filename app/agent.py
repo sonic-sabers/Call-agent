@@ -49,6 +49,32 @@ def _get_client():
     return _client
 
 
+def _rehydrate(ctx: SessionContext) -> None:
+    """Rebuild an empty in-memory session from the stored conversation so a
+    page refresh (or a server restart) doesn't lose messages or context."""
+    if ctx.messages:
+        return
+    from app.domain.store import conversation_store  # lazy to avoid import cycle
+
+    doc = conversation_store.get(ctx.session_id)
+    if not doc:
+        return
+    messages = [{"role": "system", "content": SYSTEM_PROMPT}]
+    for t in doc.get("turns", []):
+        if t.get("role") in ("user", "assistant") and t.get("content"):
+            messages.append({"role": t["role"], "content": t["content"]})
+    ctx.messages = messages
+    if doc.get("guest"):
+        ctx.guest = doc["guest"]
+    if doc.get("guest_id") and not ctx.guest_id:
+        ctx.guest_id = doc["guest_id"]
+    if doc.get("active_booking_id"):
+        ctx.active_booking_id = doc["active_booking_id"]
+    if doc.get("money_seen"):
+        ctx.money_seen = set(doc["money_seen"])
+    ctx.upgrade_nudge_used = doc.get("upgrade_nudge_used", ctx.upgrade_nudge_used)
+
+
 def _ensure_system(ctx: SessionContext) -> None:
     if not ctx.messages:
         ctx.messages.append({"role": "system", "content": SYSTEM_PROMPT})
@@ -76,6 +102,7 @@ def run_agent(session_id: str, user_message: str) -> dict[str, Any]:
     if not settings.openai_ready:
         return {"reply": MISSING_KEY_MESSAGE, "events": [], "tool_trace": []}
 
+    _rehydrate(ctx)
     _ensure_system(ctx)
     ctx.messages.append({"role": "user", "content": user_message})
 

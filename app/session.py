@@ -14,6 +14,7 @@ from typing import Any, Optional
 @dataclass
 class SessionContext:
     session_id: str
+    guest_id: Optional[str] = None                  # stable per-chat guest id (client)
     guest: Optional[dict[str, Any]] = None          # resolved guest snapshot
     search: dict[str, Any] = field(default_factory=dict)  # last availability search
     last_quote: Optional[dict[str, Any]] = None     # Quote.to_dict() of last quote

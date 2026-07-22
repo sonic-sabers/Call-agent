@@ -1,7 +1,16 @@
 // Mehman chat front end: posts to /chat, renders bubbles + inline event cards,
 // and drives the collapsible demo control panel.
 (function () {
-  const SESSION = "web-" + (crypto.randomUUID ? crypto.randomUUID().slice(0, 8) : Date.now());
+  // Stable chat id + guest id kept in localStorage, so a page refresh resumes
+  // the same conversation instead of starting a fresh one.
+  const rid = () => (crypto.randomUUID ? crypto.randomUUID().slice(0, 8) : String(Date.now()));
+  function ensureId(key, prefix) {
+    let v = localStorage.getItem(key);
+    if (!v) { v = prefix + "-" + rid(); localStorage.setItem(key, v); }
+    return v;
+  }
+  let SESSION = ensureId("mehman_session", "web");
+  let GUEST_ID = ensureId("mehman_guest", "guest");
   const messages = document.getElementById("messages");
   const form = document.getElementById("composer");
   const input = document.getElementById("input");
@@ -167,7 +176,7 @@
       const res = await fetch("/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message: text, session_id: SESSION }),
+        body: JSON.stringify({ message: text, session_id: SESSION, guest_id: GUEST_ID }),
       });
       const data = await res.json();
       typing.remove();
@@ -222,6 +231,11 @@
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ message: "", session_id: SESSION }),
     });
+    // Start a brand-new chat: fresh ids so the old transcript stays stored.
+    SESSION = "web-" + rid();
+    GUEST_ID = "guest-" + rid();
+    localStorage.setItem("mehman_session", SESSION);
+    localStorage.setItem("mehman_guest", GUEST_ID);
     messages.innerHTML = "";
     greet();
   });
@@ -233,6 +247,21 @@
       "bot"
     );
   }
-  greet();
-  input.focus();
+
+  async function boot() {
+    // Resume the stored transcript for this session if one exists.
+    try {
+      const doc = await (await fetch("/conversations/" + encodeURIComponent(SESSION))).json();
+      const turns = (doc && doc.turns) || [];
+      if (turns.length) {
+        turns.forEach((t) => bubble(t.content, t.role === "user" ? "user" : "bot"));
+      } else {
+        greet();
+      }
+    } catch (err) {
+      greet();
+    }
+    input.focus();
+  }
+  boot();
 })();
