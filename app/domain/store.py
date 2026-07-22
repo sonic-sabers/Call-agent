@@ -327,9 +327,110 @@ class BookingStore:
         self._conn.close()
 
 
+class PostgresBookingStore:
+    """Durable booking store backed by Postgres/Supabase.
+
+    Same interface as BookingStore. Bookings survive restarts and deploys, so
+    the dashboard reflects real history. Uses a short-lived connection per
+    operation (robust against pooled/idle-timed-out connections on Render).
+    """
+
+    def __init__(self, dsn: str) -> None:
+        import psycopg  # lazy import so local/tests don't require the driver
+
+        self._psycopg = psycopg
+        self.dsn = dsn
+        self._init_schema()
+
+    def _connect(self):
+        return self._psycopg.connect(self.dsn)
+
+    def _init_schema(self) -> None:
+        with self._connect() as conn, conn.cursor() as cur:
+            cur.execute(
+                """
+                CREATE TABLE IF NOT EXISTS bookings (
+                    id TEXT PRIMARY KEY,
+                    booking_key TEXT UNIQUE NOT NULL,
+                    state TEXT NOT NULL,
+                    data JSONB NOT NULL,
+                    created_at TEXT,
+                    updated_at TEXT
+                )
+                """
+            )
+            conn.commit()
+
+    def _one(self, sql: str, params: tuple) -> Optional[Booking]:
+        with self._connect() as conn, conn.cursor() as cur:
+            cur.execute(sql, params)
+            row = cur.fetchone()
+        # jsonb comes back as a dict already.
+        return Booking.from_dict(row[0]) if row else None
+
+    def get(self, booking_id: str) -> Optional[Booking]:
+        return self._one("SELECT data FROM bookings WHERE id = %s", (booking_id,))
+
+    def get_by_key(self, booking_key: str) -> Optional[Booking]:
+        return self._one("SELECT data FROM bookings WHERE booking_key = %s", (booking_key,))
+
+    def upsert(self, booking: Booking) -> Booking:
+        from psycopg.types.json import Json
+
+        with self._connect() as conn, conn.cursor() as cur:
+            cur.execute(
+                """
+                INSERT INTO bookings (id, booking_key, state, data, created_at, updated_at)
+                VALUES (%s, %s, %s, %s, %s, %s)
+                ON CONFLICT (id) DO UPDATE SET
+                    state = EXCLUDED.state,
+                    data = EXCLUDED.data,
+                    updated_at = EXCLUDED.updated_at
+                """,
+                (
+                    booking.id, booking.booking_key, booking.state,
+                    Json(booking.to_dict()),
+                    booking.created_at or booking.updated_at or "",
+                    booking.updated_at or "",
+                ),
+            )
+            conn.commit()
+        return booking
+
+    def list(self) -> list[Booking]:
+        with self._connect() as conn, conn.cursor() as cur:
+            cur.execute("SELECT data FROM bookings ORDER BY created_at")
+            rows = cur.fetchall()
+        return [Booking.from_dict(r[0]) for r in rows]
+
+    def clear(self) -> None:
+        with self._connect() as conn, conn.cursor() as cur:
+            cur.execute("DELETE FROM bookings")
+            conn.commit()
+
+    def close(self) -> None:
+        pass  # connections are per-operation
+
+
+def make_booking_store():
+    """Pick the durable Postgres store when DATABASE_URL is set, else SQLite."""
+    from app.config import settings
+
+    if settings.database_url:
+        try:
+            store = PostgresBookingStore(settings.database_url)
+            print("[store] bookings persistence: Postgres/Supabase")
+            return store
+        except Exception as exc:  # never crash boot — fall back to SQLite
+            print(f"[store] Postgres unavailable ({exc}); falling back to SQLite")
+    else:
+        print("[store] bookings persistence: SQLite (set DATABASE_URL for Supabase)")
+    return BookingStore()
+
+
 # ---------------------------------------------------------------------------
 # Process-wide singletons
 # ---------------------------------------------------------------------------
 
 catalog = Catalog()
-booking_store = BookingStore()
+booking_store = make_booking_store()

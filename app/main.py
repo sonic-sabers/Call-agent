@@ -44,6 +44,7 @@ def health() -> JSONResponse:
             "status": "ok",
             "openai_ready": settings.openai_ready,
             "model": settings.openai_model,
+            "persistence": settings.persistence,
         }
     )
 

@@ -17,10 +17,17 @@ class Settings:
     # Demo control: force payment outcomes without a real gateway.
     # One of "success" | "failure" | "abandon". Overridable per-request.
     payment_outcome: str
+    # Postgres/Supabase connection string. When set, bookings persist there;
+    # otherwise the app falls back to a local SQLite file.
+    database_url: str | None
 
     @property
     def openai_ready(self) -> bool:
         return bool(self.openai_api_key)
+
+    @property
+    def persistence(self) -> str:
+        return "postgres" if self.database_url else "sqlite"
 
 
 def load_settings() -> Settings:
@@ -28,6 +35,7 @@ def load_settings() -> Settings:
         openai_api_key=os.getenv("OPENAI_API_KEY") or None,
         openai_model=os.getenv("OPENAI_MODEL", "gpt-4o"),
         payment_outcome=os.getenv("PAYMENT_OUTCOME", "success"),
+        database_url=os.getenv("DATABASE_URL") or None,
     )
 
 

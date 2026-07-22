@@ -73,6 +73,24 @@ web/               WhatsApp-style chat UI                (Phase 7)
 tests/             pricing, state, and scenario tests
 ```
 
+## Persistence (Supabase)
+
+Bookings are stored in **Postgres/Supabase** when `DATABASE_URL` is set, so they
+survive restarts and redeploys; otherwise the app uses a local SQLite file
+(fine for dev/tests). The active backend shows at `/health` (`"persistence"`).
+
+Set it up:
+
+1. Create a project at <https://supabase.com>.
+2. **Project Settings → Database → Connection string → URI**, copy it and add
+   your DB password. It looks like:
+   `postgresql://postgres.<ref>:<password>@aws-0-<region>.pooler.supabase.com:5432/postgres?sslmode=require`
+3. Put it in `.env` locally as `DATABASE_URL=...`, and in Render as an
+   environment variable. The `bookings` table is created automatically on boot.
+
+Conversation state and the duty-manager queue remain in memory (transient by
+design); only bookings — with their upsells and payment state — are persisted.
+
 ## Tests
 
 ```bash
