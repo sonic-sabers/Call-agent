@@ -1,0 +1,17 @@
+# Render.com blueprint. Connect this repo at https://render.com and it reads
+# this file. The OpenAI key is set in the Render dashboard (sync: false), never
+# committed to the repo.
+services:
+  - type: web
+    name: mehman-agent
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.6
+      - key: OPENAI_MODEL
+        value: gpt-4o
+      - key: OPENAI_API_KEY
+        sync: false # set this in the Render dashboard, not in the repo
