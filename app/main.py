@@ -184,7 +184,68 @@ def bookings() -> JSONResponse:
         "upsell_revenue": format_inr(upsell_rev),
         "upsell_attach_rate_pct": attach,
     }
-    return JSONResponse({"summary": summary, "bookings": rows})
+
+    # --- revenue by property (confirmed bookings) ---------------------------
+    prop_agg: dict[str, dict] = {}
+    for r in rows:
+        p = prop_agg.setdefault(r["property_name"], {
+            "property_name": r["property_name"], "bookings": 0, "confirmed": 0,
+            "collected_paise": 0, "booking_value_paise": 0, "upsell_revenue_paise": 0,
+            "with_upsell": 0,
+        })
+        p["bookings"] += 1
+        if r["is_confirmed"]:
+            p["confirmed"] += 1
+            p["collected_paise"] += r["collected_paise"]
+            p["booking_value_paise"] += r["grand_total_paise"]
+            p["upsell_revenue_paise"] += r["upsell_total_paise"]
+            if r["upsells"]:
+                p["with_upsell"] += 1
+    by_property = sorted(
+        (
+            {
+                "property_name": p["property_name"],
+                "bookings": p["bookings"],
+                "confirmed": p["confirmed"],
+                "collected": format_inr(p["collected_paise"]),
+                "booking_value": format_inr(p["booking_value_paise"]),
+                "upsell_revenue": format_inr(p["upsell_revenue_paise"]),
+                "collected_paise": p["collected_paise"],
+                "attach_rate_pct": round(p["with_upsell"] / p["confirmed"] * 100)
+                if p["confirmed"] else 0,
+            }
+            for p in prop_agg.values()
+        ),
+        key=lambda x: x["collected_paise"], reverse=True,
+    )
+
+    # --- upsell performance (taken on confirmed bookings) -------------------
+    ups_agg: dict[str, dict] = {}
+    for r in confirmed:
+        for u in r["upsells"]:
+            a = ups_agg.setdefault(u["name"], {"name": u["name"], "count": 0, "revenue_paise": 0})
+            a["count"] += 1
+            a["revenue_paise"] += u["amount_paise"]
+    upsell_breakdown = sorted(
+        (
+            {
+                "name": a["name"],
+                "count": a["count"],
+                "take_rate_pct": round(a["count"] / len(confirmed) * 100) if confirmed else 0,
+                "revenue": format_inr(a["revenue_paise"]),
+                "revenue_paise": a["revenue_paise"],
+            }
+            for a in ups_agg.values()
+        ),
+        key=lambda x: x["revenue_paise"], reverse=True,
+    )
+
+    return JSONResponse({
+        "summary": summary,
+        "bookings": rows,
+        "by_property": by_property,
+        "upsell_breakdown": upsell_breakdown,
+    })
 
 
 @app.get("/dashboard")

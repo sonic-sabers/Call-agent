@@ -68,11 +68,51 @@
     </tr>`;
   }
 
+  const byPropEl = document.getElementById("by-property");
+  const upsellEl = document.getElementById("upsell-breakdown");
+
+  function renderByProperty(list) {
+    if (!list || !list.length) {
+      byPropEl.innerHTML = `<tr><td colspan="5" class="sub">No confirmed bookings yet.</td></tr>`;
+      return;
+    }
+    byPropEl.innerHTML = list
+      .map(
+        (p) => `<tr>
+          <td>${esc(p.property_name)}<div class="sub">${esc(p.bookings)} enquiries</div></td>
+          <td class="num">${esc(p.confirmed)}</td>
+          <td class="num">${esc(p.collected)}</td>
+          <td class="num">${esc(p.upsell_revenue)}</td>
+          <td class="num">${esc(p.attach_rate_pct)}%</td>
+        </tr>`
+      )
+      .join("");
+  }
+
+  function renderUpsells(list) {
+    if (!list || !list.length) {
+      upsellEl.innerHTML = `<tr><td colspan="4" class="sub">No upsells taken yet.</td></tr>`;
+      return;
+    }
+    upsellEl.innerHTML = list
+      .map(
+        (u) => `<tr>
+          <td>${esc(u.name)}</td>
+          <td class="num">${esc(u.count)}</td>
+          <td class="num">${esc(u.take_rate_pct)}%</td>
+          <td class="num">${esc(u.revenue)}</td>
+        </tr>`
+      )
+      .join("");
+  }
+
   async function refresh() {
     try {
       const res = await fetch("/bookings");
       const data = await res.json();
       renderMetrics(data.summary || {});
+      renderByProperty(data.by_property || []);
+      renderUpsells(data.upsell_breakdown || []);
       const list = data.bookings || [];
       emptyEl.style.display = list.length ? "none" : "block";
       rowsEl.innerHTML = list.map(row).join("");
