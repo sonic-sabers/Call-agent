@@ -109,3 +109,24 @@ def test_upsell_pre_book_pick_is_breakfast():
     # A pricey niche experience (candlelight) ranks below breakfast.
     by_id = {i["id"]: i for i in r["items"]}
     assert by_id["polo-orchid-breakfast"]["sell_score"] > by_id["polo-orchid-candlelight"]["sell_score"]
+
+
+def test_upsell_revenue_pick_maximises_expected_revenue():
+    ctx = SessionContext(session_id="rev")
+    ctx.search = {"property_id": "polo-orchid"}
+    r = REGISTRY.dispatch("upsell_ancillary", {"trip_type": "honeymoon"}, ctx)
+    # revenue_pick is the highest expected-value item (likelihood x price)...
+    rp = r["revenue_pick"]
+    assert rp["expected_value_paise"] == max(i["expected_value_paise"] for i in r["items"])
+    # ...and it's a bigger-ticket item than the low-resistance breakfast opener.
+    assert rp["price_paise"] > r["pre_book_pick"]["price_paise"]
+
+
+def test_room_recommendation_anchors_on_value():
+    ctx = SessionContext(session_id="anchor")
+    r = recommend_room({"property_id": "polo-orchid", "trip_type": "honeymoon", "occupancy": 2}, ctx)
+    # Recommends a premium, well-fit room (the Suite) and frames the step-up...
+    assert r["recommended_room_id"] == "polo-orchid-suite"
+    assert r["value_line"] and "night" in r["value_line"]
+    # ...while keeping the cheaper entry option visible (guest stays in control).
+    assert r["entry_option"]["room_id"] == "polo-orchid-deluxe"

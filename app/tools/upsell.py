@@ -67,6 +67,10 @@ def upsell_ancillary(args: dict[str, Any], ctx: SessionContext) -> dict[str, Any
         # Rank by likelihood of actually selling: blend guest-fit (confidence)
         # with the item's baseline conversion. Cheap, universal add-ons win.
         sell_score = round(0.5 * confidence + 0.5 * item.conversion, 3)
+        # Expected revenue = how likely to sell x how much it earns. This is what
+        # actually grows the bill, and can favour a mid-priced item over a cheap one.
+        fit = min(1.0, item.conversion + (0.1 if targeted else 0))
+        expected_value_paise = round(fit * item.price_paise)
         ranked.append(
             {
                 "id": item.id,
@@ -81,16 +85,22 @@ def upsell_ancillary(args: dict[str, Any], ctx: SessionContext) -> dict[str, Any
                 "confidence": confidence,
                 "conversion": item.conversion,
                 "sell_score": sell_score,
+                "expected_value": format_inr(expected_value_paise),
+                "expected_value_paise": expected_value_paise,
                 "availability_ok": True,  # mock: ancillaries always available
             }
         )
 
     ranked.sort(key=lambda x: x["sell_score"], reverse=True)
 
-    # The one add-on to slip in quietly BEFORE booking: highest-converting
-    # at_quote item (usually breakfast). One soft mention, never pushy.
+    # Low-resistance opener: highest-converting at_quote item (usually breakfast).
+    # An easy "yes" that warms the guest up and lifts the bill with no friction.
     pre_book = [i for i in ranked if i["timing"] == "at_quote"]
     pre_book_pick = pre_book[0] if pre_book else None
+
+    # Revenue pick: the add-on with the highest EXPECTED revenue (likelihood x
+    # price) — the one worth steering toward once the easy yes is in.
+    revenue_pick = max(ranked, key=lambda x: x["expected_value_paise"]) if ranked else None
 
     return {
         "ok": True,
@@ -98,10 +108,12 @@ def upsell_ancillary(args: dict[str, Any], ctx: SessionContext) -> dict[str, Any
         "trip_type": trip_type,
         "items": ranked,
         "pre_book_pick": pre_book_pick,
+        "revenue_pick": revenue_pick,
         "hint": (
-            "Before booking, quietly add ONE line suggesting the pre_book_pick "
-            "(usually breakfast) — soft, not pushy. Save bigger-ticket extras "
-            "(dinner, spa, transfers) for after the booking. At most one or two "
-            "total; if declined, warmly move on."
+            "Sell to grow the bill with low resistance: open with the pre_book_pick "
+            "(usually breakfast) as an easy one-line yes BEFORE booking. Once they've "
+            "said yes to something, offer the revenue_pick (highest expected value) as "
+            "the 'make it special' add — framed per-night or as a small daily amount. "
+            "At most one or two nudges; if declined, drop it warmly and close the booking."
         ),
     }

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from app.domain.models import format_inr
 from app.domain.store import catalog
 from app.registry import Stage, tool
 from app.session import SessionContext
@@ -50,15 +51,19 @@ def recommend_room(args: dict[str, Any], ctx: SessionContext) -> dict[str, Any]:
     trip_type = args.get("trip_type") or (ctx.guest or {}).get("trip_type") or "solo"
     prefs = _TRIP_PREFERENCES.get(trip_type, ())
 
+    fitting = [r for r in rooms if r.max_occupancy >= occupancy] or rooms
+
     def score(room) -> tuple[int, int]:
-        fits = room.max_occupancy >= occupancy
         hay = f"{room.name} {room.feature} {room.description}".lower()
         pref_hits = sum(1 for p in prefs if p in hay)
-        # Prefer rooms that fit occupancy, then match trip prefs, then mid-tier.
-        return (1 if fits else 0, pref_hits)
+        # Revenue-aware: prefer trip-fit, then the higher-value room. This anchors
+        # the guest on a strong, well-justified option rather than the cheapest.
+        return (pref_hits, room.base_rate_paise)
 
-    candidates = [r for r in rooms if r.max_occupancy >= occupancy] or rooms
-    best = max(candidates, key=score)
+    best = max(fitting, key=score)
+    # The entry option = cheapest fitting room, used for good/better framing.
+    entry = min(fitting, key=lambda r: r.base_rate_paise)
+    step_up = best.base_rate_paise - entry.base_rate_paise
 
     # Law 3: one upgrade nudge maximum. If this recommendation is a step UP from
     # the guest's current room, it counts as the nudge — and only once.
@@ -80,11 +85,18 @@ def recommend_room(args: dict[str, Any], ctx: SessionContext) -> dict[str, Any]:
         ctx.upgrade_nudge_used = True
 
     reasons = {
-        "honeymoon": f"the {best.feature.lower()} makes it a lovely pick for a honeymoon",
-        "family": f"it comfortably holds {best.max_occupancy} with {best.feature.lower()}",
-        "business": f"the {best.feature.lower()} suits a work trip",
-        "solo": f"the {best.feature.lower()} is a treat for a solo stay",
+        "honeymoon": f"the {best.feature.lower()} makes it genuinely special for a honeymoon — most couples pick this",
+        "family": f"it comfortably holds {best.max_occupancy} with {best.feature.lower()} — the family favourite",
+        "business": f"the {best.feature.lower()} makes the work trip effortless — our regulars' pick",
+        "solo": f"the {best.feature.lower()} is a real treat for a solo stay",
     }
+    # Value framing: what the step-up buys, per night (drives conversion).
+    value_line = None
+    if best.id != entry.id and step_up > 0:
+        value_line = (
+            f"For about {format_inr(step_up)} more a night than the {entry.name}, "
+            f"the {best.name} gives you {best.feature.lower()}."
+        )
     return {
         "ok": True,
         "property_id": property_id,
@@ -94,7 +106,17 @@ def recommend_room(args: dict[str, Any], ctx: SessionContext) -> dict[str, Any]:
         "room_name": best.name,
         "feature": best.feature,
         "max_occupancy": best.max_occupancy,
+        "from_price_per_night": format_inr(best.base_rate_paise),
         "reason": reasons.get(trip_type, f"the {best.feature.lower()} stands out"),
-        "hint": "Present as a suggestion, not a hard sell; never disparage the cheaper room. "
-                "If declined, affirm the choice and move on.",
+        "value_line": value_line,
+        "entry_option": {
+            "room_id": entry.id, "room_name": entry.name,
+            "from_price_per_night": format_inr(entry.base_rate_paise),
+        },
+        "hint": (
+            "Lead with the recommended room and its value_line to anchor high, framing "
+            "the extra as a small per-night difference. Keep the entry_option available so "
+            "the guest feels in control — but sell the recommended one confidently, once. "
+            "Never disparage the cheaper room; if declined, affirm and move to booking."
+        ),
     }
