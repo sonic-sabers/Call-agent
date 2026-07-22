@@ -328,7 +328,7 @@ class BookingStore:
 
 
 class PostgresBookingStore:
-    """Durable booking store backed by Postgres/Supabase.
+    """Durable booking store backed by Postgres (Neon/Supabase).
 
     Same interface as BookingStore. Bookings survive restarts and deploys, so
     the dashboard reflects real history. Uses a short-lived connection per
@@ -419,7 +419,7 @@ def make_booking_store():
     if settings.database_url:
         try:
             store = PostgresBookingStore(settings.database_url)
-            print("[store] bookings persistence: Postgres/Supabase")
+            print("[store] bookings persistence: Postgres (Neon/Supabase)")
             return store
         except Exception as exc:  # never crash boot — fall back to SQLite
             print(f"[store] Postgres unavailable ({exc}); falling back to SQLite")
