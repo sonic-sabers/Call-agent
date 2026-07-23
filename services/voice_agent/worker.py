@@ -1,32 +1,32 @@
-"""Mehman Voice — LiveKit agent worker (speech-to-speech).
+"""Mehman Voice — LiveKit agent worker. ONE worker, two modes (VOICE_MODE):
 
-This is the voice front-end. The pipeline is:
+  cascade  (default) — Deepgram STT -> [hard-gate orchestrator] -> ElevenLabs TTS.
+                       Our llm_node override drives every turn through the FSM
+                       veto + pre-TTS guardrails: nothing is spoken until it
+                       clears both gates. Fully text-gated; ~2-5s/turn.
 
-    mic  ->  Deepgram STT  ->  [HARD-GATE ORCHESTRATOR]  ->  ElevenLabs TTS  ->  speaker
-                                       ^
-                              Silero VAD decides turns
+  realtime           — OpenAI Realtime API (speech-to-speech, ~sub-second). The
+                       model speaks directly (no pre-TTS text gate), but every
+                       money/booking action still goes through the SAME
+                       deterministic domain tools with conversation_fsm.money_veto
+                       enforced at the tool boundary (no hold -> no charge, money
+                       only from tools). Fast conversation, tool-gated money.
 
-The crucial design choice: we do NOT let LiveKit run its own LLM + tool loop.
-We override ``Agent.llm_node`` so that every user turn is handled by our
-``orchestrator.run_turn`` — the same hard-gated brain the text-sim uses. That
-means the conversation FSM veto and the output guardrails sit *between* STT and
-TTS: nothing is ever spoken until it clears both gates.
-
-The STT / TTS / VAD components are built by ``app.voice.voice_config`` from .env, so
-the entire speech stack is swappable without touching this file.
-
-Every step (user transcript, tool call, veto, guard, UI card, agent reply) is
-POSTed to the API's /ingest endpoint so the operator dashboard shows the call
-live.
+Select with the VOICE_MODE env var (cascade | realtime). Both share prewarm,
+the non-blocking dashboard event dispatcher, noise cancellation, metrics logging,
+and the seeded greeting.
 
 Run (after the API is up), from the repo root:
-    python services/voice_agent/worker.py dev
+    python services/voice_agent/worker.py start          # cascade (default)
+    VOICE_MODE=realtime python services/voice_agent/worker.py start
 """
 
 from __future__ import annotations
 
 import asyncio
+import json
 import logging
+import os
 import re
 import sys
 import time
@@ -45,22 +45,46 @@ from livekit.agents import (  # noqa: E402
     RoomInputOptions,
     WorkerOptions,
     cli,
+    function_tool,
 )
+from livekit.plugins import openai as lkopenai  # noqa: E402
 try:  # optional: LiveKit Cloud noise cancellation (Krisp). Skipped if absent.
     from livekit.plugins import noise_cancellation  # noqa: E402
 except Exception:  # pragma: no cover
     noise_cancellation = None
+
+import app.tools  # noqa: F401,E402  (registers all tools onto REGISTRY)
 from app.config import settings  # noqa: E402
+from app.registry import REGISTRY  # noqa: E402
+from app.session import SESSIONS  # noqa: E402
+from app.voice import conversation_fsm as fsm  # noqa: E402
 from app.voice import voice_config  # noqa: E402
-from app.voice.orchestrator import seed_greeting, stream_turn  # noqa: E402
+from app.voice.orchestrator import reset_state, seed_greeting, stream_turn  # noqa: E402
+from app.voice.system_prompt import voice_system_prompt  # noqa: E402
 
 log = logging.getLogger("mehman.voice")
 log.setLevel(logging.INFO)
 
+VOICE_MODE = os.getenv("VOICE_MODE", "cascade").strip().lower()
+REALTIME_MODEL = os.getenv("REALTIME_MODEL", "gpt-realtime")
+REALTIME_VOICE = os.getenv("REALTIME_VOICE", "marin")
+
 # Discloses the AI in the opening line (satisfies the prompt's disclosure rule)
 # and is seeded into orchestrator history so Mira doesn't re-introduce herself.
-GREETING = ("Hi, thanks for calling Mehman — I'm Mira, your virtual booking "
-            "assistant. Where are you thinking of staying?")
+GREETING = ("Namaste, thanks for calling Mehman. I'm Mira, your virtual "
+            "booking assistant. Looking for a stay in Agartala, Cherrapunji, "
+            "or Coorg? Tell me your dates and how many guests.")
+
+# Realtime speaks directly, so instruct it to lean on tools for anything factual.
+REALTIME_SUFFIX = (
+    "\n\n## Voice (realtime) rules\n"
+    "You are on a live phone call. Keep replies to one or two short sentences. "
+    "NEVER state a price, total, availability, or confirmation from memory — "
+    "ALWAYS call the matching tool first and say only what it returns. Place a "
+    "hold with create_booking before any payment, and never say a booking is "
+    "confirmed until take_payment returns success. If a tool refuses (vetoed), "
+    "tell the guest the next step instead."
+)
 
 _SENT_RE = re.compile(r".+?(?:[.!?…](?=\s|$)|$)", re.S)
 
@@ -112,8 +136,6 @@ class _EventDispatcher:
             batch = [first]
             while not self._q.empty() and len(batch) < 100:
                 batch.append(self._q.get_nowait())
-            # Coalesce: keep only the last of each high-frequency kind; preserve
-            # order of the rest.
             latest: dict[str, dict] = {}
             ordered: list[dict] = []
             for e in batch:
@@ -139,6 +161,73 @@ def _post_event(event: dict) -> None:
     _dispatcher.post(event)
 
 
+def _sink_for(session_id: str):
+    def sink(ev: dict) -> None:
+        _post_event({**ev, "session_id": session_id, "channel": "voice"})
+    return sink
+
+
+# ---------------------------------------------------------------------------
+# Shared: metrics logging + noise-cancellation start kwargs
+# ---------------------------------------------------------------------------
+
+def _attach_metrics(session: AgentSession, session_id: str) -> None:
+    @session.on("metrics_collected")
+    def _on_metrics(ev) -> None:
+        m = getattr(ev, "metrics", ev)
+        mtype = getattr(m, "type", None)
+        try:
+            if mtype == "stt_metrics":
+                log.info("STT[%s]: duration=%dms audio=%.2fs", session_id,
+                          round(m.duration * 1000), m.audio_duration)
+            elif mtype == "eou_metrics":
+                log.info("EOU[%s]: end_of_utterance=%dms transcription=%dms", session_id,
+                          round(m.end_of_utterance_delay * 1000), round(m.transcription_delay * 1000))
+            elif mtype == "tts_metrics":
+                log.info("TTS[%s]: ttfb=%dms audio=%.2fs chars=%d", session_id,
+                          round(m.ttfb * 1000), m.audio_duration, m.characters_count)
+            elif mtype == "vad_metrics":
+                log.info("VAD[%s]: idle=%.2fs", session_id, m.idle_time)
+        except Exception:
+            pass
+        payload = m.model_dump(exclude_defaults=True) if hasattr(m, "model_dump") else {"summary": str(m)[:400]}
+        _post_event({"kind": "latency", "payload": {"source": "livekit", "type": mtype, **payload},
+                     "session_id": session_id, "channel": "voice"})
+
+
+def _attach_transcript(session: AgentSession, session_id: str, *, assistant: bool) -> None:
+    @session.on("user_input_transcribed")
+    def _on_stt(ev) -> None:
+        txt = getattr(ev, "transcript", "")
+        final = getattr(ev, "is_final", True)
+        log.info("STT[%s] transcript: %r (final=%s)", session_id, txt, final)
+        if assistant and final and txt:  # realtime: also surface the guest turn
+            _post_event({"kind": "user", "payload": {"text": txt, "voice": True},
+                         "session_id": session_id, "channel": "voice"})
+
+    if assistant:
+        @session.on("conversation_item_added")
+        def _on_item(ev) -> None:
+            item = getattr(ev, "item", None)
+            if item is not None and getattr(item, "role", None) == "assistant":
+                text = getattr(item, "text_content", None) or ""
+                if text:
+                    _post_event({"kind": "assistant", "payload": {"text": text, "voice": True},
+                                 "session_id": session_id, "channel": "voice"})
+
+
+def _nc_start_kwargs(agent: Agent, room) -> dict:
+    kw = {"agent": agent, "room": room}
+    if noise_cancellation is not None:
+        kw["room_input_options"] = RoomInputOptions(noise_cancellation=noise_cancellation.BVC())
+        log.info("noise cancellation (Krisp BVC) enabled")
+    return kw
+
+
+# ---------------------------------------------------------------------------
+# CASCADE mode — hard-gate orchestrator as the LLM
+# ---------------------------------------------------------------------------
+
 class MehmanVoiceAgent(Agent):
     """A LiveKit Agent whose 'LLM' is our hard-gated orchestrator."""
 
@@ -148,8 +237,6 @@ class MehmanVoiceAgent(Agent):
 
     @staticmethod
     def _last_user_text(chat_ctx) -> str:
-        """Pull the most recent user utterance out of the LiveKit chat context
-        (livekit-agents 1.6: ChatMessage.role / .text_content / .content list)."""
         try:
             items = list(getattr(chat_ctx, "items", []) or [])
         except Exception:
@@ -168,12 +255,6 @@ class MehmanVoiceAgent(Agent):
         return ""
 
     async def llm_node(self, chat_ctx, tools, model_settings):
-        """Handle one turn: run the orchestrator, then yield its vetted reply.
-
-        The orchestrator is synchronous (blocking OpenAI + tool calls), so we
-        run it off the event loop. Its per-step events are streamed to the
-        dashboard via the sink. Only the final gate-cleared text is yielded to
-        TTS."""
         t0 = time.perf_counter()
 
         def dt() -> int:
@@ -181,164 +262,145 @@ class MehmanVoiceAgent(Agent):
 
         user_text = self._last_user_text(chat_ctx)
         if not user_text:
-            roles = [getattr(i, "role", "?") for i in getattr(chat_ctx, "items", []) or []]
-            log.warning("llm_node: no user text extracted; chat_ctx roles=%s", roles)
+            log.warning("llm_node: no user text extracted")
             return
         log.info("llm_node: +0ms user said %r", user_text)
 
-        def sink(ev: dict) -> None:
-            _post_event({**ev, "session_id": self._session_id, "channel": "voice"})
-
-        # Stream the gate-cleared reply sentence-by-sentence (tool rounds first,
-        # then each validated sentence) straight to TTS — no filler.
-        agen = stream_turn(self._session_id, user_text, voice=True, on_event=sink).__aiter__()
+        agen = stream_turn(self._session_id, user_text, voice=True,
+                           on_event=_sink_for(self._session_id)).__aiter__()
         first = None
         try:
             first = await agen.__anext__()
-            log.info("llm_node: +%dms first sentence ready from stream_turn", dt())
+            log.info("llm_node: +%dms first sentence ready", dt())
         except StopAsyncIteration:
             first = None
-            log.info("llm_node: +%dms stream_turn produced nothing (StopAsyncIteration)", dt())
         except Exception:
             log.exception("llm_node: +%dms stream_turn crashed", dt())
             yield "Sorry, I hit a problem on my side. Could you say that again?"
             return
 
         if first is not None:
-            log.info("llm_node: +%dms yielding first sentence to TTS %r", dt(), first[:80])
             try:
                 yield first
                 n = 1
                 async for chunk in agen:
                     n += 1
-                    log.info("llm_node: +%dms yielding sentence #%d to TTS %r", dt(), n, chunk[:80])
                     yield chunk
-                log.info("llm_node: +%dms turn complete (%d sentence(s) spoken)", dt(), n)
+                log.info("llm_node: +%dms turn complete (%d sentence(s))", dt(), n)
             finally:
-                # On barge-in the consumer closes us here; close the inner
-                # generator too so stream_turn's cleanup (tool-call backfill +
-                # spoken-only history) runs now, keeping the next turn valid.
-                # If the interruption landed while we were awaiting the next
-                # sentence, agen is mid-__anext__ and aclose() would raise
-                # "already running" — swallow it; GC will finalize it and the
-                # cleanup still runs.
                 try:
                     await agen.aclose()
                 except RuntimeError:
                     pass
 
 
+async def _run_cascade(ctx: JobContext, session_id: str) -> None:
+    log.info("cascade[%s]: joining | stack=%s", session_id, voice_config.describe())
+    vad = (ctx.proc.userdata.get("vad") if getattr(ctx, "proc", None) else None) \
+        or voice_config.build_vad()
+    session = AgentSession(
+        stt=voice_config.build_stt(), tts=voice_config.build_tts(), vad=vad,
+        llm=voice_config.build_llm(), **voice_config.session_tuning(),
+    )
+    _attach_transcript(session, session_id, assistant=False)
+    _attach_metrics(session, session_id)
+    _post_event({"kind": "call_started", "payload": {"room": session_id, "mode": "cascade",
+                 "stack": voice_config.describe()}, "session_id": session_id, "channel": "voice"})
+    await session.start(**_nc_start_kwargs(MehmanVoiceAgent(session_id), ctx.room))
+    seed_greeting(session_id, GREETING)
+    await session.say(GREETING)
+    _post_event({"kind": "assistant", "payload": {"text": GREETING, "voice": True},
+                 "session_id": session_id, "channel": "voice"})
+
+
+# ---------------------------------------------------------------------------
+# REALTIME mode — OpenAI Realtime + deterministic, money-gated domain tools
+# ---------------------------------------------------------------------------
+
+def build_domain_tools(session_id: str) -> list:
+    """Bridge every REGISTRY tool to a LiveKit raw function tool, sharing the
+    session's context and enforcing the money gate before dispatch."""
+    ctx = SESSIONS.get_or_create(session_id)
+    sink = _sink_for(session_id)
+
+    def make(name: str):
+        tool = REGISTRY.get(name)
+        schema = {"name": tool.name, "description": tool.description, "parameters": tool.parameters}
+
+        async def handler(raw_arguments: dict) -> str:
+            veto = fsm.money_veto(name, ctx)
+            if veto:
+                log.info("realtime[%s]: VETO %s — %s", session_id, name, veto)
+                sink({"kind": "gate", "payload": {"gate": "veto", "tool": name, "reason": veto}})
+                return json.dumps({"ok": False, "vetoed": True, "reason": veto})
+            sink({"kind": "tool_call", "payload": {"name": name, "args": raw_arguments}})
+            result = await asyncio.to_thread(REGISTRY.dispatch, name, raw_arguments, ctx)
+            sink({"kind": "tool_result", "payload": {"name": name, "ok": result.get("ok")}})
+            for ev in ctx.drain_events():
+                sink({"kind": "card", "payload": ev})
+            return json.dumps(result, default=str)
+
+        return function_tool(handler, raw_schema=schema)
+
+    return [make(n) for n in REGISTRY.names()]
+
+
+async def _run_realtime(ctx: JobContext, session_id: str) -> None:
+    reset_state(session_id)
+    log.info("realtime[%s]: joining (model=%s voice=%s)", session_id, REALTIME_MODEL, REALTIME_VOICE)
+    agent = Agent(instructions=voice_system_prompt() + REALTIME_SUFFIX,
+                  tools=build_domain_tools(session_id))
+    session = AgentSession(llm=lkopenai.realtime.RealtimeModel(model=REALTIME_MODEL, voice=REALTIME_VOICE))
+    _attach_transcript(session, session_id, assistant=True)
+    _attach_metrics(session, session_id)
+    _post_event({"kind": "call_started", "payload": {"room": session_id, "mode": "realtime",
+                 "model": REALTIME_MODEL}, "session_id": session_id, "channel": "voice"})
+    await session.start(**_nc_start_kwargs(agent, ctx.room))
+    seed_greeting(session_id, GREETING)
+    await session.generate_reply(instructions=f"Greet the caller, exactly: {GREETING}")
+    _post_event({"kind": "assistant", "payload": {"text": GREETING, "voice": True},
+                 "session_id": session_id, "channel": "voice"})
+
+
+# ---------------------------------------------------------------------------
+# Entrypoint + prewarm
+# ---------------------------------------------------------------------------
+
 def prewarm(proc) -> None:
-    """Runs ONCE when the worker process starts, BEFORE a call is routed to it.
-    Setting prewarm_fnc makes livekit keep a warm idle process ready, so the
-    expensive one-time costs — Silero VAD load, the Neon/Postgres connection
-    (imported via the orchestrator), the OpenAI client — happen ahead of time
-    instead of on the connect path. That per-call cold start was the ~10s to
-    connect."""
+    """Runs ONCE per worker process, before a call is routed to it, so VAD load,
+    the DB connection, and the OpenAI client don't cold-start on connect."""
     import time as _t
     t0 = _t.perf_counter()
-    proc.userdata["vad"] = voice_config.build_vad()          # ~1s ONNX init
     try:
-        from app.domain.store import booking_store           # warms the DB conn
+        proc.userdata["vad"] = voice_config.build_vad()
+    except Exception as exc:
+        log.warning("prewarm: VAD load skipped (%s)", exc)
+    try:
+        from app.domain.store import booking_store
         booking_store.list()
     except Exception as exc:
         log.warning("prewarm: store warmup skipped (%s)", exc)
     try:
         from app.voice.orchestrator import _get_aclient
-        _get_aclient()                                        # warm OpenAI client
+        _get_aclient()
     except Exception:
         pass
-    log.info("prewarm: warm in %dms (VAD + DB + LLM client cached)",
-             round((_t.perf_counter() - t0) * 1000))
+    log.info("prewarm: warm in %dms (mode=%s)", round((_t.perf_counter() - t0) * 1000), VOICE_MODE)
 
 
 async def entrypoint(ctx: JobContext) -> None:
     await ctx.connect()
-    _dispatcher.start()  # background, non-blocking dashboard event posting
+    _dispatcher.start()
     session_id = ctx.room.name or "voice"
-    log.info("entrypoint: agent joining room %s | stack=%s", session_id, voice_config.describe())
-
-    # Reuse the prewarmed VAD (loaded once at worker start); fall back to building
-    # it if prewarm didn't run (e.g. some test paths).
-    vad = (ctx.proc.userdata.get("vad") if getattr(ctx, "proc", None) else None) \
-        or voice_config.build_vad()
-
-    session = AgentSession(
-        stt=voice_config.build_stt(),
-        tts=voice_config.build_tts(),
-        vad=vad,
-        # llm is required by some pipelines; our llm_node override is the brain.
-        llm=voice_config.build_llm(),
-        # Barge-in + endpointing (env-swappable): the guest can interrupt the
-        # agent mid-sentence, and a short backchannel won't cut it off.
-        **voice_config.session_tuning(),
-    )
-    log.info("entrypoint: barge-in/endpointing tuning=%s", voice_config.session_tuning())
-
-    # STT visibility: log every transcript so we can see if the mic is heard.
-    @session.on("user_input_transcribed")
-    def _on_stt(ev) -> None:
-        log.info("STT transcript: %r (final=%s)", getattr(ev, "transcript", ev),
-                 getattr(ev, "is_final", "?"))
-
-    # Per-stage latency: LiveKit reports STT/TTS/end-of-utterance timings natively
-    # (our LLM is overridden via llm_node, so llm_metrics here isn't the brain's
-    # cost — see stream_turn's own llm_ms/tool_ms/reasoning_tokens logging for
-    # that). Log each stage type as its own clear line instead of an opaque repr,
-    # so STT/TTS cost is visible directly in the worker log, not just the
-    # dashboard — same session_id used by stream_turn's "stream_turn[%s]" lines.
-    @session.on("metrics_collected")
-    def _on_metrics(ev) -> None:
-        m = getattr(ev, "metrics", ev)
-        mtype = getattr(m, "type", None)
-        if mtype == "stt_metrics":
-            log.info("STT[%s]: duration=%dms audio=%.2fs streamed=%s",
-                      session_id, round(m.duration * 1000), m.audio_duration, m.streamed)
-        elif mtype == "eou_metrics":
-            log.info("EOU[%s]: end_of_utterance=%dms transcription=%dms turn_completed_cb=%dms",
-                      session_id, round(m.end_of_utterance_delay * 1000),
-                      round(m.transcription_delay * 1000), round(m.on_user_turn_completed_delay * 1000))
-        elif mtype == "tts_metrics":
-            log.info("TTS[%s]: ttfb=%dms duration=%dms audio=%.2fs chars=%d streamed=%s",
-                      session_id, round(m.ttfb * 1000), round(m.duration * 1000),
-                      m.audio_duration, m.characters_count, m.streamed)
-        elif mtype == "vad_metrics":
-            log.info("VAD[%s]: idle=%.2fs inferences=%d total=%.2fs",
-                      session_id, m.idle_time, m.inference_count, m.inference_duration_total)
-        else:
-            # llm_metrics (unused — bypassed by llm_node) and any future types.
-            log.info("metrics[%s]: %s", session_id, m)
-        payload = m.model_dump(exclude_defaults=True) if hasattr(m, "model_dump") else {"summary": str(m)[:400]}
-        _post_event({"kind": "latency", "payload": {"source": "livekit", "type": mtype, **payload},
-                     "session_id": session_id, "channel": "voice"})
-
-    _post_event({"kind": "call_started", "payload": {"room": session_id,
-                                                      "stack": voice_config.describe()},
-                 "session_id": session_id, "channel": "voice"})
-
-    # Filter background noise/other voices from the guest's mic before STT
-    # (Krisp, runs on LiveKit Cloud) — cleaner transcripts + fewer false barge-ins.
-    start_kwargs = {"agent": MehmanVoiceAgent(session_id), "room": ctx.room}
-    if noise_cancellation is not None:
-        start_kwargs["room_input_options"] = RoomInputOptions(
-            noise_cancellation=noise_cancellation.BVC())
-        log.info("entrypoint: noise cancellation (Krisp BVC) enabled")
-
-    _t0 = time.perf_counter()
-    await session.start(**start_kwargs)
-    log.info("entrypoint: session.start took %dms", round((time.perf_counter() - _t0) * 1000))
-    # Greet immediately so the caller hears a warm human-style open, AND seed it
-    # into the orchestrator history so Mira continues instead of re-introducing.
-    seed_greeting(session_id, GREETING)
-    _t1 = time.perf_counter()
-    await session.say(GREETING)
-    log.info("entrypoint: first say() (TTS cold start) took %dms", round((time.perf_counter() - _t1) * 1000))
-    _post_event({"kind": "assistant", "payload": {"text": GREETING, "voice": True},
-                 "session_id": session_id, "channel": "voice"})
+    if VOICE_MODE == "realtime":
+        await _run_realtime(ctx, session_id)
+    else:
+        await _run_cascade(ctx, session_id)
 
 
 if __name__ == "__main__":
     if not settings.voice_ready:
         print("[worker] WARNING: voice stack not fully configured. Need LIVEKIT_URL/KEY/SECRET, "
               "DEEPGRAM_API_KEY, ELEVENLABS_API_KEY, OPENAI_API_KEY. See .env.example.")
+    print(f"[worker] VOICE_MODE={VOICE_MODE}")
     cli.run_app(WorkerOptions(entrypoint_fnc=entrypoint, prewarm_fnc=prewarm))
