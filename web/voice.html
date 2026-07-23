@@ -3,92 +3,32 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Mehman Voice — Operator Console</title>
+  <title>Mehman Voice</title>
   <link rel="stylesheet" href="/static/voice.css" />
   <!-- LiveKit browser client (served page, external CDN allowed) -->
   <script src="https://cdn.jsdelivr.net/npm/livekit-client@2/dist/livekit-client.umd.min.js"></script>
 </head>
 <body>
-  <header class="topbar">
+  <main class="card">
     <div class="brand">
-      <span class="dot"></span>
+      <span id="readyDot" class="dot"></span>
       <h1>Mehman Voice</h1>
-      <span class="tag">Operator Console</span>
     </div>
-    <div class="status">
-      <span id="stack" class="stack">stack —</span>
-      <span id="wsState" class="pill pill-off">bus offline</span>
-      <span id="voiceState" class="pill pill-off">voice —</span>
+    <p class="badge" id="badge">Connecting…</p>
+
+    <button id="callBtn" class="call-btn" aria-label="Start voice call">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+           stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 2a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"></path>
+        <path d="M19 10v1a7 7 0 0 1-14 0v-1"></path>
+        <line x1="12" y1="18" x2="12" y2="22"></line>
+      </svg>
+    </button>
+    <p class="status-line" id="statusLine">Tap to start a call</p>
+
+    <div class="transcript" id="transcript">
+      <p class="empty">Your conversation will appear here.</p>
     </div>
-  </header>
-
-  <main class="grid">
-    <!-- Panel 1: live transcript + call/sim controls -->
-    <section class="panel" id="panelTranscript">
-      <div class="panel-head">
-        <h2>Live Conversation</h2>
-        <span id="phaseBadge" class="phase phase-greeting">greeting</span>
-      </div>
-      <div id="transcript" class="transcript">
-        <p class="empty">No conversation yet. Start a voice call or use the text sim below.</p>
-      </div>
-      <div class="composer">
-        <button id="callBtn" class="btn btn-call">🎙 Start voice call</button>
-        <div class="sim-row">
-          <input id="simInput" type="text" placeholder="Text sim — type as the guest…" autocomplete="off" />
-          <button id="simSend" class="btn">Send</button>
-        </div>
-      </div>
-    </section>
-
-    <!-- Panel 2: hard-gate + event feed -->
-    <section class="panel" id="panelEvents">
-      <div class="panel-head">
-        <h2>Hard Gate &amp; Events</h2>
-        <span class="legend"><i class="lg-tool"></i>tool <i class="lg-veto"></i>veto <i class="lg-guard"></i>guard <i class="lg-card"></i>card</span>
-      </div>
-      <div id="events" class="feed">
-        <p class="empty">Tool calls, FSM vetoes, guardrail rejections and UI cards stream here.</p>
-      </div>
-    </section>
-
-    <!-- Panel 3: booking state machine -->
-    <section class="panel" id="panelBooking">
-      <div class="panel-head"><h2>Booking Lifecycle</h2></div>
-      <div id="fsm" class="fsm">
-        <ol class="lifecycle" id="lifecycle"></ol>
-        <div id="bookingCard" class="booking-card empty-card">No active booking.</div>
-      </div>
-    </section>
-
-    <!-- Panel 4: operator controls + revenue -->
-    <section class="panel" id="panelOps">
-      <div class="panel-head"><h2>Operator Controls &amp; Revenue</h2></div>
-      <div class="controls">
-        <div class="ctrl-group">
-          <label>Payment outcome</label>
-          <div class="seg" id="segPay">
-            <button data-outcome="success" class="on">success</button>
-            <button data-outcome="failure">failure</button>
-            <button data-outcome="abandon">abandon</button>
-          </div>
-        </div>
-        <div class="ctrl-group toggles">
-          <button id="pmsFail" class="toggle">PMS write fails next</button>
-          <button id="concurrent" class="toggle">Last room taken (concurrent)</button>
-          <button id="resetBtn" class="toggle danger">Reset sim session</button>
-        </div>
-      </div>
-      <div class="metrics" id="metrics">
-        <div class="metric"><span class="m-val" id="mConfirmed">0</span><span class="m-label">confirmed</span></div>
-        <div class="metric"><span class="m-val" id="mCollected">Rs. 0</span><span class="m-label">collected</span></div>
-        <div class="metric"><span class="m-val" id="mUpsell">Rs. 0</span><span class="m-label">upsell rev</span></div>
-        <div class="metric"><span class="m-val" id="mAttach">0%</span><span class="m-label">attach rate</span></div>
-      </div>
-      <table class="bookings"><thead><tr><th>Guest</th><th>Room</th><th>State</th><th>Total</th></tr></thead>
-        <tbody id="bookingsBody"><tr class="empty-row"><td colspan="4">No bookings yet.</td></tr></tbody>
-      </table>
-    </section>
   </main>
 
   <script src="/static/voice.js"></script>
