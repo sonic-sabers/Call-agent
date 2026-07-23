@@ -64,12 +64,34 @@ async function toggleCall() {
     }
     const LK = window.LivekitClient || window.LiveKitClient;
     room = new LK.Room();
+
+    // CRITICAL: play the agent's audio. Remote tracks are NOT auto-played by the
+    // browser — we must attach each subscribed audio track to an <audio> element.
+    room.on(LK.RoomEvent.TrackSubscribed, (track) => {
+      if (track.kind === "audio") {
+        const audioEl = track.attach();      // creates an autoplaying <audio>
+        audioEl.autoplay = true;
+        audioEl.id = "agent-audio";
+        document.body.appendChild(audioEl);
+        $("statusLine").textContent = "On call — speak now";
+      }
+    });
+    room.on(LK.RoomEvent.TrackUnsubscribed, (track) => track.detach().forEach((e) => e.remove()));
+    room.on(LK.RoomEvent.ParticipantConnected, (p) =>
+      $("statusLine").textContent = "Agent connected — say hello");
+    room.on(LK.RoomEvent.Disconnected, () => {
+      room = null; btn.classList.remove("live");
+      $("statusLine").textContent = "Tap to start a call";
+    });
+
     await room.connect(data.url, data.token);
     await room.localParticipant.setMicrophoneEnabled(true);
+    // Satisfy browser autoplay policy using the click gesture that got us here.
+    try { await room.startAudio(); } catch (_) {}
     btn.classList.add("live");
-    $("statusLine").textContent = "On call — speak now";
+    $("statusLine").textContent = "On call — connecting agent…";
   } catch (e) {
-    $("statusLine").textContent = "Call failed";
+    $("statusLine").textContent = "Call failed: " + (e && e.message ? e.message : e);
     room = null;
   }
 }
