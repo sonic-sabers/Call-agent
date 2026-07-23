@@ -16,21 +16,34 @@ installed. Only the worker process needs the plugins.
 
 from __future__ import annotations
 
-import os
+from dataclasses import dataclass
 
 from app.config import settings
 
 
-def _f(name: str, default: float) -> float:
-    try:
-        return float(os.getenv(name, default))
-    except (TypeError, ValueError):
-        return default
+@dataclass(frozen=True)
+class VoiceTuning:
+    """Turn-taking / barge-in tuning. Edited here in code (not via env) — these
+    are behavioural knobs, not secrets or deployment config.
+
+    vad_min_silence   : silence (s) before end-of-turn. Lower = snappier reply,
+                        higher risk of clipping a slow speaker (Silero default 0.55).
+    allow_interruptions       : guest can cut in while the agent is speaking.
+    min_interruption_duration : how long the guest must talk before it counts as
+                        an interruption — a short 'mm-hm' won't cut the agent off.
+    min/max_endpointing_delay : wait window after speech before the turn is final.
+    """
+    vad_min_silence: float = 0.45
+    vad_min_speech: float = 0.05
+    vad_activation_threshold: float = 0.5
+    allow_interruptions: bool = True
+    min_interruption_duration: float = 0.5
+    min_endpointing_delay: float = 0.4
+    max_endpointing_delay: float = 6.0
 
 
-def _b(name: str, default: bool) -> bool:
-    v = os.getenv(name)
-    return default if v is None else v.strip().lower() in ("1", "true", "yes", "on")
+# The single place to tune turn-taking/barge-in behaviour.
+TUNING = VoiceTuning()
 
 # Friendly ElevenLabs voice names → their public voice IDs. The plugin needs an
 # ID, not a name, so map the common ones and pass through anything that already
@@ -86,28 +99,20 @@ def build_vad():
     if settings.vad_provider == "silero":
         from livekit.plugins import silero
         return silero.VAD.load(
-            min_silence_duration=_f("VAD_MIN_SILENCE", 0.45),
-            min_speech_duration=_f("VAD_MIN_SPEECH", 0.05),
-            activation_threshold=_f("VAD_ACTIVATION_THRESHOLD", 0.5),
+            min_silence_duration=TUNING.vad_min_silence,
+            min_speech_duration=TUNING.vad_min_speech,
+            activation_threshold=TUNING.vad_activation_threshold,
         )
     raise ValueError(f"Unsupported VAD provider: {settings.vad_provider}")
 
 
 def session_tuning() -> dict:
-    """Barge-in + endpointing knobs for AgentSession (all env-swappable).
-
-    allow_interruptions   : guest can cut in while the agent is speaking.
-    min_interruption_duration : how long the guest must talk before it counts as
-                            an interruption — stops a short 'mm-hm' from cutting
-                            the agent off (backchannel), while a real sentence does.
-    min/max_endpointing_delay : how long to wait after speech before treating the
-                            turn as finished.
-    """
+    """Barge-in + endpointing kwargs for AgentSession, from the TUNING config."""
     return {
-        "allow_interruptions": _b("ALLOW_INTERRUPTIONS", True),
-        "min_interruption_duration": _f("MIN_INTERRUPTION_DURATION", 0.5),
-        "min_endpointing_delay": _f("MIN_ENDPOINTING_DELAY", 0.4),
-        "max_endpointing_delay": _f("MAX_ENDPOINTING_DELAY", 6.0),
+        "allow_interruptions": TUNING.allow_interruptions,
+        "min_interruption_duration": TUNING.min_interruption_duration,
+        "min_endpointing_delay": TUNING.min_endpointing_delay,
+        "max_endpointing_delay": TUNING.max_endpointing_delay,
     }
 
 
