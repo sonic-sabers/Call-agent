@@ -27,6 +27,8 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import random
+import re
 import sys
 from pathlib import Path
 
@@ -56,6 +58,23 @@ log = logging.getLogger("mehman.voice")
 log.setLevel(logging.INFO)
 
 GREETING = "Hi, thanks for calling Mehman! Where are you thinking of staying?"
+
+# Spoken to mask "dead air" while the brain runs a tool round — but ONLY if the
+# turn is actually slow (see FILLER_AFTER). Safe, fixed phrases (no money), so
+# they bypass the guardrails without risk.
+FILLERS = ["Let me check that for you.", "One moment.", "Sure, let me look.",
+           "Give me a second.", "Let me pull that up."]
+FILLER_AFTER = 0.6  # seconds; only fill if the reply isn't ready by now
+
+_SENT_RE = re.compile(r".+?(?:[.!?…](?=\s|$)|$)", re.S)
+
+
+def _sentences(text: str):
+    """Split a reply into speakable chunks so TTS can start on the first one."""
+    for m in _SENT_RE.finditer((text or "").strip()):
+        chunk = m.group(0).strip()
+        if chunk:
+            yield chunk
 
 
 def _post_event(event: dict) -> None:
@@ -111,18 +130,31 @@ class MehmanVoiceAgent(Agent):
         def sink(ev: dict) -> None:
             _post_event({**ev, "session_id": self._session_id, "channel": "voice"})
 
+        # Run the (blocking, fully gated) brain off the event loop. If it doesn't
+        # finish quickly, speak a short filler so the caller isn't left in silence
+        # during the tool round — then stream the real reply sentence-by-sentence
+        # so TTS starts on the first sentence instead of waiting for the whole text.
+        task = asyncio.create_task(
+            asyncio.to_thread(run_turn, self._session_id, user_text, voice=True, on_event=sink)
+        )
+        done, _pending = await asyncio.wait({task}, timeout=FILLER_AFTER)
+        if task not in done:
+            filler = random.choice(FILLERS)
+            log.info("llm_node: slow turn — filler %r", filler)
+            _post_event({"kind": "assistant", "payload": {"text": filler, "voice": True, "filler": True},
+                         "session_id": self._session_id, "channel": "voice"})
+            yield filler
         try:
-            result = await asyncio.to_thread(
-                run_turn, self._session_id, user_text, voice=True, on_event=sink
-            )
+            result = await task
         except Exception:
             log.exception("llm_node: orchestrator crashed")
             yield "Sorry, I hit a problem on my side. Could you say that again?"
             return
         reply = result.get("reply") or ""
-        log.info("llm_node: replying %r (stage=%s)", reply[:120], result.get("stage"))
-        if reply:
-            yield reply
+        log.info("llm_node: replying %r (stage=%s, timing=%s)",
+                 reply[:120], result.get("stage"), result.get("timing"))
+        for chunk in _sentences(reply):
+            yield chunk
 
 
 async def entrypoint(ctx: JobContext) -> None:
