@@ -151,6 +151,18 @@ def session_tuning() -> dict:
     }
 
 
+def realtime_turn_detection():
+    """OpenAI Realtime owns turn detection; explicitly let guest speech stop it."""
+    from openai.types.beta.realtime.session import TurnDetection
+
+    return TurnDetection(
+        type="semantic_vad",
+        eagerness="medium",
+        create_response=True,
+        interrupt_response=True,
+    )
+
+
 def describe() -> dict[str, str]:
     """Human-readable summary of the active stack for logs / the dashboard."""
     return {

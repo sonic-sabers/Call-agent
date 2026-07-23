@@ -30,6 +30,7 @@ import asyncio
 import datetime as dt
 import json
 import logging
+import os
 import re
 import time
 from typing import Any, AsyncIterator, Callable, Optional
@@ -173,16 +174,17 @@ def _harvest_confirmations(result: dict[str, Any], into: set[str]) -> None:
     walk(result)
 
 
+def _model_kwargs(model: str) -> dict[str, Any]:
+    if model.startswith(("gpt-5", "o")):
+        return {"reasoning_effort": os.getenv("OPENAI_REASONING_EFFORT", "low")}
+    return {"temperature": 0.4}
+
+
 def _completion(messages: list[dict], tools: list[dict]):
     """One LLM call, with gpt-5-family reasoning knobs vs legacy temperature."""
     client = _get_client()
-    kwargs: dict[str, Any] = {}
     model = settings.openai_model
-    if model.startswith("gpt-5") or model.startswith("o"):
-        import os
-        kwargs["reasoning_effort"] = os.getenv("OPENAI_REASONING_EFFORT", "minimal")
-    else:
-        kwargs["temperature"] = 0.4
+    kwargs = _model_kwargs(model)
     try:
         return client.chat.completions.create(
             model=model, messages=messages,
@@ -421,13 +423,8 @@ def _pop_sentences(buf: str) -> tuple[list[str], str]:
 
 async def _astream(messages: list[dict], schemas: list[dict]):
     client = _get_aclient()
-    kwargs: dict[str, Any] = {}
     model = settings.openai_model
-    if model.startswith("gpt-5") or model.startswith("o"):
-        import os
-        kwargs["reasoning_effort"] = os.getenv("OPENAI_REASONING_EFFORT", "minimal")
-    else:
-        kwargs["temperature"] = 0.4
+    kwargs = _model_kwargs(model)
     # include_usage: the final chunk (empty choices) carries token counts,
     # including reasoning_tokens for gpt-5/o-series — otherwise streaming never
     # reports how much "thinking" a turn cost.

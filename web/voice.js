@@ -12,6 +12,53 @@ let wsConnectedTs = 0; // drop events replayed from before this WS connect
 let agentSpeaking = false;
 const pendingBubbles = [];  // assistant stamps awaiting a real "spoken" (audio) time
 let pendingSpeakTs = null;  // a speak-start that arrived before its bubble
+let interimUserTurn = null;
+let ambience = null;
+
+function startAmbience() {
+  if (ambience) return;
+  const AudioContext = window.AudioContext || window.webkitAudioContext;
+  if (!AudioContext) return;
+  const context = new AudioContext();
+  const output = context.createGain();
+  output.gain.value = 0.035;
+  output.connect(context.destination);
+
+  // Steady filtered noise sounds like distant office ventilation.
+  const buffer = context.createBuffer(1, context.sampleRate * 8, context.sampleRate);
+  const samples = buffer.getChannelData(0);
+  let level = 0;
+  for (let i = 0; i < samples.length; i += 1) {
+    level = level * 0.985 + (Math.random() * 2 - 1) * 0.015;
+    samples[i] = level;
+  }
+  const airflow = context.createBufferSource();
+  const filter = context.createBiquadFilter();
+  airflow.buffer = buffer;
+  airflow.loop = true;
+  filter.type = "lowpass";
+  filter.frequency.value = 650;
+  airflow.connect(filter).connect(output);
+
+  // Barely audible mains hum keeps the room from feeling digitally silent.
+  const hum = context.createOscillator();
+  const humGain = context.createGain();
+  hum.type = "sine";
+  hum.frequency.value = 50;
+  humGain.gain.value = 0.015;
+  hum.connect(humGain).connect(output);
+
+  airflow.start();
+  hum.start();
+  ambience = { context, sources: [airflow, hum] };
+}
+
+function stopAmbience() {
+  if (!ambience) return;
+  ambience.sources.forEach((source) => source.stop());
+  ambience.context.close();
+  ambience = null;
+}
 
 /* ---------------- transcript ---------------- */
 // Format a Unix-ms instant as HH:MM:SS.mmm.
@@ -23,6 +70,10 @@ function fmtTime(ms) {
 
 function stampSpoken(stamp, gen, spk) {
   const d = spk - gen;
+  if (d < 0) {
+    stamp.textContent = `spoken ${fmtTime(spk)}  ·  transcript ${fmtTime(gen)}`;
+    return;
+  }
   const delta = d >= 0 && d < 120000 ? ` · +${d}ms` : "";
   stamp.textContent = `generated ${fmtTime(gen)}  ·  spoken ${fmtTime(spk)}${delta}`;
 }
@@ -59,6 +110,26 @@ function addMsg(role, text, genTsSec) {
   t.scrollTop = t.scrollHeight;
 }
 
+function updateUserTranscript(text, isFinal) {
+  const t = $("transcript");
+  if (!interimUserTurn) {
+    t.querySelector(".empty")?.remove();
+    const turn = el("div", "turn user interim");
+    const msg = el("div", "msg user");
+    const stamp = el("div", "stamp");
+    turn.append(msg, stamp);
+    t.appendChild(turn);
+    interimUserTurn = { turn, msg, stamp };
+  }
+  interimUserTurn.msg.textContent = text;
+  interimUserTurn.stamp.textContent = fmtTime(Date.now());
+  t.scrollTop = t.scrollHeight;
+  if (isFinal) {
+    interimUserTurn.turn.classList.remove("interim");
+    interimUserTurn = null;
+  }
+}
+
 /* ---------------- status ---------------- */
 function setBadge(text, ready) {
   $("badge").textContent = text;
@@ -76,14 +147,15 @@ function connectBus() {
     const p = ev.payload || {};
     // Drop transcript events replayed from before this connection (stale bubbles,
     // e.g. a duplicate greeting on reconnect). 1s grace for clock/ordering.
-    if ((ev.kind === "user" || ev.kind === "assistant") &&
+    if ((ev.kind === "user" || ev.kind === "user_interim" || ev.kind === "assistant") &&
         ev.ts && wsConnectedTs && ev.ts < wsConnectedTs - 1) return;
     switch (ev.kind) {
       case "hello":
         voiceReady = !!p.voice_ready;
         setBadge(voiceReady ? "Voice ready" : "Text-only (voice not configured)", voiceReady);
         break;
-      case "user": addMsg("user", p.text, ev.ts); break;
+      case "user_interim": updateUserTranscript(p.text, false); break;
+      case "user": updateUserTranscript(p.text, true); break;
       // gen_ms = server time the reply text was produced (preferred over the
       // event emit time, which for streaming lands at the END of the reply).
       case "assistant": addMsg("assistant", p.text, p.gen_ms ? p.gen_ms / 1000 : ev.ts); break;
@@ -96,6 +168,7 @@ async function toggleCall() {
   const btn = $("callBtn");
   if (room) {
     await room.disconnect();
+    stopAmbience();
     room = null;
     btn.classList.remove("live");
     setModeEnabled(true);
@@ -154,8 +227,10 @@ async function toggleCall() {
     });
 
     room.on(LK.RoomEvent.Disconnected, () => {
+      stopAmbience();
       room = null; btn.classList.remove("live"); setModeEnabled(true);
       agentSpeaking = false; pendingBubbles.length = 0; pendingSpeakTs = null;
+      interimUserTurn = null;
       $("statusLine").textContent = "Tap to start a call";
     });
 
@@ -163,10 +238,12 @@ async function toggleCall() {
     await room.localParticipant.setMicrophoneEnabled(true);
     // Satisfy browser autoplay policy using the click gesture that got us here.
     try { await room.startAudio(); } catch (_) {}
+    startAmbience();
     btn.classList.add("live");
     setModeEnabled(false);
     $("statusLine").textContent = `On call (${callMode}) — connecting agent…`;
   } catch (e) {
+    stopAmbience();
     $("statusLine").textContent = "Call failed: " + (e && e.message ? e.message : e);
     room = null;
   }

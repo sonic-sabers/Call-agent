@@ -8,9 +8,9 @@ psycopg[binary]>=3.1
 pytest>=8.0
 
 # --- voice stack (only the worker process needs these) ---
-livekit-agents>=1.0
-livekit-plugins-deepgram
-livekit-plugins-elevenlabs
-livekit-plugins-openai
-livekit-plugins-silero
-livekit-plugins-noise-cancellation
+livekit-agents~=1.6.0
+livekit-plugins-deepgram~=1.6.0
+livekit-plugins-elevenlabs~=1.6.0
+livekit-plugins-openai~=1.6.0
+livekit-plugins-silero~=1.6.0
+livekit-plugins-noise-cancellation~=0.3.0

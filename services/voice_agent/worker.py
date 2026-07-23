@@ -67,23 +67,23 @@ log.setLevel(logging.INFO)
 
 VOICE_MODE = os.getenv("VOICE_MODE", "cascade").strip().lower()
 REALTIME_MODEL = os.getenv("REALTIME_MODEL", "gpt-realtime")
-REALTIME_VOICE = os.getenv("REALTIME_VOICE", "sage")  # warm/calm; try coral, ballad, marin
+REALTIME_VOICE = os.getenv("REALTIME_VOICE", "sage")
 
 # Discloses the AI in the opening line (satisfies the prompt's disclosure rule)
-# and is seeded into orchestrator history so Mira doesn't re-introduce herself.
-GREETING = ("Namaste, thanks for calling Mehman. I'm Mira, your virtual "
-            "booking assistant. Looking for a stay in Agartala, Cherrapunji, "
-            "or Coorg? Tell me your dates and how many guests.")
+# and is seeded into orchestrator history so Mehman doesn't re-introduce itself.
+GREETING = ("Thank you for calling Polo Villas, We look after several properties, like Agartala and Cherrapunji. Which one are you interested in?")
 
 # Realtime speaks directly, so instruct it to lean on tools for anything factual.
-# The DELIVERY block shapes tone — realtime follows spoken-style instructions, so
-# this is how you get an ElevenLabs-"Zara"-like calm/warm feel without ElevenLabs.
+# Realtime follows concrete spoken-delivery instructions more reliably than
+# subjective personality labels.
 REALTIME_SUFFIX = (
     "\n\n## Voice delivery (how you sound)\n"
-    "Speak in a calm, warm, reassuring tone — like a gentle, unhurried front-desk "
-    "host. Keep the pace relaxed and slightly slow, with natural soft pauses. Low, "
-    "steady energy; never rushed, chirpy, or salesy. Let sentences settle. Smile "
-    "in your voice.\n\n"
+    "Sound like an experienced hotel reservations professional: confident, clear, "
+    "and efficient. Speak at a brisk, controlled pace with concise sentences and "
+    "minimal pauses. Lead with the answer and articulate dates, room names, prices, "
+    "and confirmations clearly. Be courteous without sounding intimate, breathy, "
+    "playful, theatrical, sleepy, hesitant, aggressive, or salesy. Avoid filler "
+    "words, repeated greetings, and unnecessary reassurance.\n\n"
     "## Voice (realtime) rules\n"
     "You are on a live phone call. Keep replies to one or two short sentences. "
     "NEVER state a price, total, availability, or confirmation from memory — "
@@ -168,6 +168,15 @@ def _post_event(event: dict) -> None:
     _dispatcher.post(event)
 
 
+def _user_transcript_event(text: str, is_final: bool, session_id: str) -> dict:
+    return {
+        "kind": "user" if is_final else "user_interim",
+        "payload": {"text": text, "voice": True, "is_final": is_final},
+        "session_id": session_id,
+        "channel": "voice",
+    }
+
+
 def _sink_for(session_id: str):
     def sink(ev: dict) -> None:
         _post_event({**ev, "session_id": session_id, "channel": "voice"})
@@ -203,32 +212,65 @@ def _attach_metrics(session: AgentSession, session_id: str) -> None:
 
 
 def _attach_transcript(session: AgentSession, session_id: str, *, assistant: bool) -> None:
+    user_final_at: float | None = None
+    turn_index = 0
+
     @session.on("user_input_transcribed")
     def _on_stt(ev) -> None:
+        nonlocal user_final_at, turn_index
         txt = getattr(ev, "transcript", "")
         final = getattr(ev, "is_final", True)
         log.info("STT[%s] transcript: %r (final=%s)", session_id, txt, final)
-        if assistant and final and txt:  # realtime: also surface the guest turn
-            _post_event({"kind": "user", "payload": {"text": txt, "voice": True},
-                         "session_id": session_id, "channel": "voice"})
+        if assistant and txt:  # realtime: surface interim and final guest text
+            if final:
+                user_final_at = time.perf_counter()
+                turn_index += 1
+            _post_event(_user_transcript_event(txt, final, session_id))
 
     if assistant:
         @session.on("conversation_item_added")
         def _on_item(ev) -> None:
+            nonlocal user_final_at
             item = getattr(ev, "item", None)
             if item is not None and getattr(item, "role", None) == "assistant":
                 text = getattr(item, "text_content", None) or ""
                 if text:
+                    if user_final_at is not None:
+                        latency_ms = round((time.perf_counter() - user_final_at) * 1000)
+                        log.info(
+                            "realtime_turn_latency session=%s turn=%d "
+                            "user_final_to_first_response_ms=%d",
+                            session_id, turn_index, latency_ms,
+                        )
+                        _post_event({
+                            "kind": "latency",
+                            "payload": {
+                                "source": "realtime_turn",
+                                "turn": turn_index,
+                                "user_final_to_first_response_ms": latency_ms,
+                            },
+                            "session_id": session_id,
+                            "channel": "voice",
+                        })
+                        user_final_at = None
                     _post_event({"kind": "assistant", "payload": {"text": text, "voice": True},
                                  "session_id": session_id, "channel": "voice"})
 
 
 def _nc_start_kwargs(agent: Agent, room) -> dict:
-    kw = {"agent": agent, "room": room}
-    if noise_cancellation is not None:
-        kw["room_input_options"] = RoomInputOptions(noise_cancellation=noise_cancellation.BVC())
-        log.info("noise cancellation (Krisp BVC) enabled")
-    return kw
+    if noise_cancellation is None:
+        raise RuntimeError(
+            "Noise cancellation is unavailable. Install "
+            "livekit-plugins-noise-cancellation before starting the voice worker."
+        )
+    log.info("noise cancellation (Krisp BVC) enabled")
+    return {
+        "agent": agent,
+        "room": room,
+        "room_input_options": RoomInputOptions(
+            noise_cancellation=noise_cancellation.BVC()
+        ),
+    }
 
 
 # ---------------------------------------------------------------------------
@@ -341,7 +383,29 @@ def build_domain_tools(session_id: str) -> list:
                 sink({"kind": "gate", "payload": {"gate": "veto", "tool": name, "reason": veto}})
                 return json.dumps({"ok": False, "vetoed": True, "reason": veto})
             sink({"kind": "tool_call", "payload": {"name": name, "args": raw_arguments}})
-            result = await asyncio.to_thread(REGISTRY.dispatch, name, raw_arguments, ctx)
+            started = time.perf_counter()
+            try:
+                result = await asyncio.to_thread(REGISTRY.dispatch, name, raw_arguments, ctx)
+            except Exception:
+                latency_ms = round((time.perf_counter() - started) * 1000)
+                log.exception(
+                    "realtime_tool_latency session=%s tool=%s latency_ms=%d ok=false",
+                    session_id, name, latency_ms,
+                )
+                sink({"kind": "latency", "payload": {
+                    "source": "realtime_tool", "tool": name,
+                    "latency_ms": latency_ms, "ok": False,
+                }})
+                raise
+            latency_ms = round((time.perf_counter() - started) * 1000)
+            log.info(
+                "realtime_tool_latency session=%s tool=%s latency_ms=%d ok=%s",
+                session_id, name, latency_ms, bool(result.get("ok")),
+            )
+            sink({"kind": "latency", "payload": {
+                "source": "realtime_tool", "tool": name,
+                "latency_ms": latency_ms, "ok": bool(result.get("ok")),
+            }})
             sink({"kind": "tool_result", "payload": {"name": name, "ok": result.get("ok")}})
             for ev in ctx.drain_events():
                 sink({"kind": "card", "payload": ev})
@@ -357,7 +421,13 @@ async def _run_realtime(ctx: JobContext, session_id: str) -> None:
     log.info("realtime[%s]: joining (model=%s voice=%s)", session_id, REALTIME_MODEL, REALTIME_VOICE)
     agent = Agent(instructions=voice_system_prompt() + REALTIME_SUFFIX,
                   tools=build_domain_tools(session_id))
-    rt_kwargs = {"model": REALTIME_MODEL, "voice": REALTIME_VOICE}
+    rt_kwargs = {
+        "model": REALTIME_MODEL,
+        "voice": REALTIME_VOICE,
+        "speed": 1.2,
+        "temperature": 0.7,
+        "turn_detection": voice_config.realtime_turn_detection(),
+    }
     # Pin the input transcription to English, else the displayed transcript
     # mis-detects languages ("Bu kadar", "виртуально") even when the model
     # understands the audio fine.
@@ -434,4 +504,10 @@ if __name__ == "__main__":
         print("[worker] WARNING: voice stack not fully configured. Need LIVEKIT_URL/KEY/SECRET, "
               "DEEPGRAM_API_KEY, ELEVENLABS_API_KEY, OPENAI_API_KEY. See .env.example.")
     print(f"[worker] VOICE_MODE={VOICE_MODE}")
-    cli.run_app(WorkerOptions(entrypoint_fnc=entrypoint, prewarm_fnc=prewarm))
+    cli.run_app(WorkerOptions(
+        entrypoint_fnc=entrypoint,
+        prewarm_fnc=prewarm,
+        # LiveKit defaults to zero idle processes in `dev`, which puts process
+        # spawn plus prewarm on the caller's connection path.
+        num_idle_processes=1,
+    ))
