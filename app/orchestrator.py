@@ -26,10 +26,12 @@ collects; this loop only governs legality, grounding, and truthfulness.
 
 from __future__ import annotations
 
+import asyncio
 import datetime as dt
 import json
+import re
 import time
-from typing import Any, Callable, Optional
+from typing import Any, AsyncIterator, Callable, Optional
 
 import app.tools  # noqa: F401  (registers all tools onto REGISTRY)
 from app import conversation_fsm as fsm
@@ -321,3 +323,223 @@ def run_turn(
         return {"reply": fallback, "events": events, "tool_trace": tool_trace, "gate_log": gate_log,
                 "stage": str(st["stage"]), "phase": fsm.phase_bucket(st["stage"]),
                 "cart": cart.snapshot(), "error": str(exc)}
+
+
+# ===========================================================================
+# Streaming turn — token-level, sentence-gated (voice latency path)
+# ===========================================================================
+# Same hard gate as run_turn, but the FINAL reply is streamed from the LLM and
+# validated one complete sentence at a time, so TTS can begin on sentence 1
+# instead of waiting for the whole reply. Each sentence must clear the
+# guardrails BEFORE it is yielded (and spoken) — the gate is preserved.
+
+_aclient = None
+
+
+def _get_aclient():
+    global _aclient
+    if _aclient is None:
+        from openai import AsyncOpenAI
+        _aclient = AsyncOpenAI(api_key=settings.openai_api_key)
+    return _aclient
+
+
+# Sentence boundary: [.!?…] followed by whitespace, but NOT when the next
+# non-space char is a digit (so "Rs. 18,240" is never split — critical: a bare
+# "18,240" would slip past the money guard, which keys on the Rs/₹/INR prefix).
+def _pop_sentences(buf: str) -> tuple[list[str], str]:
+    out: list[str] = []
+    idx = 0
+    while True:
+        m = re.search(r"[.!?…]", buf[idx:])
+        if not m:
+            break
+        p = idx + m.start()
+        after = buf[p + 1:]
+        stripped = after.lstrip()
+        if after and after[0] in " \n\t\r" and stripped and not stripped[0].isdigit():
+            out.append(buf[:p + 1].strip())
+            buf = stripped
+            idx = 0
+        else:
+            idx = p + 1
+    return out, buf
+
+
+async def _astream(messages: list[dict], schemas: list[dict]):
+    client = _get_aclient()
+    kwargs: dict[str, Any] = {}
+    model = settings.openai_model
+    if model.startswith("gpt-5") or model.startswith("o"):
+        import os
+        kwargs["reasoning_effort"] = os.getenv("OPENAI_REASONING_EFFORT", "minimal")
+    else:
+        kwargs["temperature"] = 0.4
+    try:
+        return await client.chat.completions.create(
+            model=model, messages=messages, tools=schemas or None,
+            tool_choice="auto" if schemas else None, stream=True, **kwargs)
+    except TypeError:
+        return await client.chat.completions.create(
+            model=model, messages=messages, tools=schemas or None,
+            tool_choice="auto" if schemas else None, stream=True)
+
+
+async def stream_turn(
+    session_id: str,
+    user_message: str,
+    *,
+    voice: bool = True,
+    on_event: Optional[EventSink] = None,
+) -> AsyncIterator[str]:
+    """Async generator yielding gate-cleared reply sentences as they stream.
+
+    Tool rounds run first (no speakable output); the final reply is streamed and
+    each complete sentence is validated by the guardrails before it is yielded."""
+    ctx = SESSIONS.get_or_create(session_id)
+    st = _vstate(session_id)
+    cart: BookingCart = st["cart"]
+    confirmations: set[str] = st["confirmations"]
+
+    if guardrails.contains_card_data(user_message):
+        user_message = guardrails.redact_card_data(user_message)
+        _emit(on_event, "gate", {"gate": "guard", "guard": "card",
+                                 "reason": "card data redacted from guest input"})
+    _emit(on_event, "user", {"text": user_message, "voice": voice})
+
+    if not settings.openai_ready:
+        _emit(on_event, "assistant", {"text": MISSING_KEY_MESSAGE, "voice": voice})
+        yield MISSING_KEY_MESSAGE
+        return
+
+    _rehydrate(ctx)
+    _ensure_system(ctx)
+    ctx.messages.append({"role": "user", "content": user_message})
+    st["stage"] = fsm.turn_floor(st["stage"])
+
+    t_turn = time.perf_counter()
+    timing = {"llm_ms": 0, "llm_calls": 0, "tool_ms": 0}
+    vetoes = 0
+    spoke_anything = False
+
+    def emit_stage() -> None:
+        _emit(on_event, "phase", {"phase": fsm.phase_bucket(st["stage"]), "stage": str(st["stage"])})
+
+    try:
+        for _ in range(MAX_TOOL_ROUNDS):
+            offered = fsm.offered_tools(st["stage"])
+            schemas = [s for s in REGISTRY.tool_schemas() if s["function"]["name"] in offered]
+
+            t = time.perf_counter()
+            stream = await _astream(ctx.messages, schemas)
+            timing["llm_calls"] += 1
+
+            tool_acc: dict[int, dict] = {}
+            buffer = ""
+            content_parts: list[str] = []
+            blocked = False
+
+            async for chunk in stream:
+                if not chunk.choices:
+                    continue
+                delta = chunk.choices[0].delta
+                # accumulate any tool-call deltas
+                for tcd in (getattr(delta, "tool_calls", None) or []):
+                    acc = tool_acc.setdefault(tcd.index, {"id": "", "name": "", "arguments": ""})
+                    if tcd.id:
+                        acc["id"] = tcd.id
+                    if tcd.function and tcd.function.name:
+                        acc["name"] = tcd.function.name
+                    if tcd.function and tcd.function.arguments:
+                        acc["arguments"] += tcd.function.arguments
+                # stream content -> sentence-gate -> yield
+                if getattr(delta, "content", None):
+                    content_parts.append(delta.content)
+                    buffer += delta.content
+                    sents, buffer = _pop_sentences(buffer)
+                    for s in sents:
+                        v = guardrails.check(s, ctx, voice=voice, known_confirmations=confirmations)
+                        if not v.ok:
+                            _emit(on_event, "gate", {"gate": "guard", "guard": v.guard, "reason": v.correction})
+                            blocked = True
+                            break
+                        spoke_anything = True
+                        yield s
+                    if blocked:
+                        break
+
+            timing["llm_ms"] += round((time.perf_counter() - t) * 1000)
+
+            # --- this was a TOOL round: dispatch and loop ---
+            if tool_acc and not blocked:
+                ctx.messages.append({"role": "assistant", "content": "", "tool_calls": [
+                    {"id": a["id"], "type": "function",
+                     "function": {"name": a["name"], "arguments": a["arguments"]}}
+                    for a in tool_acc.values()]})
+                for a in tool_acc.values():
+                    name = a["name"]
+                    try:
+                        args = json.loads(a["arguments"] or "{}")
+                    except json.JSONDecodeError:
+                        args = {}
+                    mv = fsm.money_veto(name, ctx)
+                    stage_use, allowed = fsm.resolve_call(st["stage"], name)
+                    if mv or not allowed:
+                        reason = mv or (f"VETO: '{name}' not available at stage {st['stage']}.")
+                        if vetoes < MAX_VETO_PER_TURN:
+                            vetoes += 1
+                            _emit(on_event, "gate", {"gate": "veto", "tool": name, "reason": reason})
+                        ctx.messages.append({"role": "tool", "tool_call_id": a["id"], "name": name,
+                                             "content": json.dumps({"ok": False, "vetoed": True, "reason": reason})})
+                        continue
+                    st["stage"] = stage_use
+                    harvest_args(cart, name, args)
+                    _emit(on_event, "tool_call", {"name": name, "args": args})
+                    t0 = time.perf_counter()
+                    result = await asyncio.to_thread(REGISTRY.dispatch, name, args, ctx)
+                    timing["tool_ms"] += round((time.perf_counter() - t0) * 1000)
+                    result_json = json.dumps(result, default=str)
+                    ctx.money_seen |= guardrails.money_figures(result_json)
+                    _harvest_confirmations(result, confirmations)
+                    harvest_result(cart, name, result)
+                    st["stage"] = fsm.advance_from_result(st["stage"], name, result)
+                    ctx.messages.append({"role": "tool", "tool_call_id": a["id"], "name": name,
+                                         "content": result_json})
+                    _emit(on_event, "tool_result", {"name": name, "ok": result.get("ok"),
+                                                    "ms": round(timing["tool_ms"])})
+                    for ev in ctx.drain_events():
+                        _emit(on_event, "card", ev)
+                    emit_stage()
+                    _emit(on_event, "cart", cart.snapshot())
+                continue  # next round
+
+            # --- this was the FINAL reply (content streamed) ---
+            full = "".join(content_parts)
+            if not blocked and buffer.strip():
+                v = guardrails.check(buffer.strip(), ctx, voice=voice, known_confirmations=confirmations)
+                if v.ok:
+                    spoke_anything = True
+                    yield buffer.strip()
+                else:
+                    _emit(on_event, "gate", {"gate": "guard", "guard": v.guard, "reason": v.correction})
+                    blocked = True
+            ctx.messages.append({"role": "assistant", "content": full})
+            if blocked or not spoke_anything:
+                safe = "Let me pull the exact details for you — one moment."
+                _emit(on_event, "assistant", {"text": safe, "voice": voice})
+                yield safe
+            else:
+                _emit(on_event, "assistant", {"text": full, "voice": voice})
+            break
+        else:
+            safe = "Let me get that sorted for you — one moment."
+            _emit(on_event, "assistant", {"text": safe, "voice": voice})
+            yield safe
+
+        timing["total_ms"] = round((time.perf_counter() - t_turn) * 1000)
+        _emit(on_event, "latency", {**timing, "stage": str(st["stage"]), "streamed": True})
+
+    except Exception as exc:  # never leave the caller hanging
+        _emit(on_event, "gate", {"gate": "error", "reason": str(exc)})
+        _emit(on_event, "assistant", {"text": "Sorry, I hit a snag — could you say that again?", "voice": voice})
+        yield "Sorry, I hit a snag — could you say that again?"

@@ -130,31 +130,36 @@ class MehmanVoiceAgent(Agent):
         def sink(ev: dict) -> None:
             _post_event({**ev, "session_id": self._session_id, "channel": "voice"})
 
-        # Run the (blocking, fully gated) brain off the event loop. If it doesn't
-        # finish quickly, speak a short filler so the caller isn't left in silence
-        # during the tool round — then stream the real reply sentence-by-sentence
-        # so TTS starts on the first sentence instead of waiting for the whole text.
-        task = asyncio.create_task(
-            asyncio.to_thread(run_turn, self._session_id, user_text, voice=True, on_event=sink)
-        )
-        done, _pending = await asyncio.wait({task}, timeout=FILLER_AFTER)
-        if task not in done:
+        # Stream the gate-cleared reply sentence-by-sentence (tool rounds first,
+        # then each validated sentence). Race the FIRST sentence against a short
+        # timer: if the brain is still in a tool round, speak a filler so there's
+        # no dead air, then continue streaming the real reply.
+        agen = stream_turn(self._session_id, user_text, voice=True, on_event=sink).__aiter__()
+        first = None
+        try:
+            first = await asyncio.wait_for(agen.__anext__(), timeout=FILLER_AFTER)
+        except asyncio.TimeoutError:
             filler = random.choice(FILLERS)
             log.info("llm_node: slow turn — filler %r", filler)
             _post_event({"kind": "assistant", "payload": {"text": filler, "voice": True, "filler": True},
                          "session_id": self._session_id, "channel": "voice"})
             yield filler
-        try:
-            result = await task
+            try:
+                first = await agen.__anext__()
+            except StopAsyncIteration:
+                first = None
+        except StopAsyncIteration:
+            first = None
         except Exception:
-            log.exception("llm_node: orchestrator crashed")
+            log.exception("llm_node: stream_turn crashed")
             yield "Sorry, I hit a problem on my side. Could you say that again?"
             return
-        reply = result.get("reply") or ""
-        log.info("llm_node: replying %r (stage=%s, timing=%s)",
-                 reply[:120], result.get("stage"), result.get("timing"))
-        for chunk in _sentences(reply):
-            yield chunk
+
+        if first is not None:
+            log.info("llm_node: first sentence %r", first[:80])
+            yield first
+            async for chunk in agen:
+                yield chunk
 
 
 async def entrypoint(ctx: JobContext) -> None:
