@@ -38,8 +38,19 @@ class VoiceTuning:
     vad_activation_threshold: float = 0.5
     allow_interruptions: bool = True
     min_interruption_duration: float = 0.5
-    min_endpointing_delay: float = 0.4
-    max_endpointing_delay: float = 6.0
+    min_endpointing_delay: float = 0.3
+    # When the turn-detector model isn't confident the guest has finished
+    # (end_of_turn_probability under threshold — common with a trailing short
+    # phrase or filler word), it falls all the way back to this ceiling before
+    # committing the turn and letting the agent speak — measured at a full 6s
+    # of dead air even though our own reply was already generated in ~2s.
+    # Real calls show this "not confident" branch is the COMMON case here
+    # (observed probabilities 0.36 and 0.56 vs a 0.56 threshold), so this
+    # value dominates perceived latency far more than min_endpointing_delay.
+    # 0.8s trades more tolerance for a slow/pausing speaker for a snappier
+    # reply in that common case — if guests start getting cut off mid-thought,
+    # raise this back up before pushing it any lower.
+    max_endpointing_delay: float = 0.8
 
 
 # The single place to tune turn-taking/barge-in behaviour.
@@ -73,9 +84,22 @@ def build_stt():
 
 
 def build_tts():
-    """Text-to-speech. ElevenLabs eleven_turbo_v2_5 by default."""
+    """Text-to-speech. ElevenLabs, tuned for a natural conversational voice
+    (default settings sound flat/robotic).
+
+    voice_settings — stability ~0.45 keeps intonation lively without wobble;
+    similarity_boost 0.8 stays true to the voice; a little style adds warmth;
+    speaker_boost for clarity. auto_mode synthesizes each COMPLETE sentence we
+    stream immediately (lower latency + clean per-sentence prosody, so the
+    sentence-by-sentence streaming doesn't come out choppy)."""
     from livekit.plugins import elevenlabs
-    kw = {"model": settings.tts_model, "voice_id": _resolve_voice_id(settings.tts_voice_id)}
+    kw = {
+        "model": settings.tts_model,
+        "voice_id": _resolve_voice_id(settings.tts_voice_id),
+        "voice_settings": elevenlabs.VoiceSettings(
+            stability=0.45, similarity_boost=0.8, style=0.15, use_speaker_boost=True),
+        "auto_mode": True,
+    }
     if settings.elevenlabs_api_key:
         kw["api_key"] = settings.elevenlabs_api_key
     return elevenlabs.TTS(**kw)
