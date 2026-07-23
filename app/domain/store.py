@@ -333,8 +333,11 @@ class PostgresBookingStore:
     """Durable booking store backed by Postgres (Neon/Supabase).
 
     Same interface as BookingStore. Bookings survive restarts and deploys, so
-    the dashboard reflects real history. Uses a short-lived connection per
-    operation (robust against pooled/idle-timed-out connections on Render).
+    the dashboard reflects real history. Keeps ONE persistent connection and
+    reuses it across calls, reconnecting only if it turns out to be dead
+    (idle-timed-out by Neon/Render). A fresh connection per call was costing
+    ~2.5s per write (TCP+TLS+auth handshake, plus Neon's serverless wake-up)
+    — on a voice call every one of those seconds is heard as dead air.
     """
 
     def __init__(self, dsn: str) -> None:
@@ -342,31 +345,47 @@ class PostgresBookingStore:
 
         self._psycopg = psycopg
         self.dsn = dsn
+        self._conn = None
         self._init_schema()
 
     def _connect(self):
-        return self._psycopg.connect(self.dsn)
+        if self._conn is None or self._conn.closed:
+            self._conn = self._psycopg.connect(self.dsn)
+        return self._conn
+
+    def _run(self, fn):
+        """Run fn(conn) on the persistent connection; reconnect once and
+        retry if it turned out to be dead."""
+        try:
+            return fn(self._connect())
+        except self._psycopg.OperationalError:
+            self._conn = None
+            return fn(self._connect())
 
     def _init_schema(self) -> None:
-        with self._connect() as conn, conn.cursor() as cur:
-            cur.execute(
-                """
-                CREATE TABLE IF NOT EXISTS bookings (
-                    id TEXT PRIMARY KEY,
-                    booking_key TEXT UNIQUE NOT NULL,
-                    state TEXT NOT NULL,
-                    data JSONB NOT NULL,
-                    created_at TEXT,
-                    updated_at TEXT
+        def op(conn):
+            with conn.cursor() as cur:
+                cur.execute(
+                    """
+                    CREATE TABLE IF NOT EXISTS bookings (
+                        id TEXT PRIMARY KEY,
+                        booking_key TEXT UNIQUE NOT NULL,
+                        state TEXT NOT NULL,
+                        data JSONB NOT NULL,
+                        created_at TEXT,
+                        updated_at TEXT
+                    )
+                    """
                 )
-                """
-            )
             conn.commit()
+        self._run(op)
 
     def _one(self, sql: str, params: tuple) -> Optional[Booking]:
-        with self._connect() as conn, conn.cursor() as cur:
-            cur.execute(sql, params)
-            row = cur.fetchone()
+        def op(conn):
+            with conn.cursor() as cur:
+                cur.execute(sql, params)
+                return cur.fetchone()
+        row = self._run(op)
         # jsonb comes back as a dict already.
         return Booking.from_dict(row[0]) if row else None
 
@@ -379,39 +398,47 @@ class PostgresBookingStore:
     def upsert(self, booking: Booking) -> Booking:
         from psycopg.types.json import Json
 
-        with self._connect() as conn, conn.cursor() as cur:
-            cur.execute(
-                """
-                INSERT INTO bookings (id, booking_key, state, data, created_at, updated_at)
-                VALUES (%s, %s, %s, %s, %s, %s)
-                ON CONFLICT (id) DO UPDATE SET
-                    state = EXCLUDED.state,
-                    data = EXCLUDED.data,
-                    updated_at = EXCLUDED.updated_at
-                """,
-                (
-                    booking.id, booking.booking_key, booking.state,
-                    Json(booking.to_dict()),
-                    booking.created_at or booking.updated_at or "",
-                    booking.updated_at or "",
-                ),
-            )
+        def op(conn):
+            with conn.cursor() as cur:
+                cur.execute(
+                    """
+                    INSERT INTO bookings (id, booking_key, state, data, created_at, updated_at)
+                    VALUES (%s, %s, %s, %s, %s, %s)
+                    ON CONFLICT (id) DO UPDATE SET
+                        state = EXCLUDED.state,
+                        data = EXCLUDED.data,
+                        updated_at = EXCLUDED.updated_at
+                    """,
+                    (
+                        booking.id, booking.booking_key, booking.state,
+                        Json(booking.to_dict()),
+                        booking.created_at or booking.updated_at or "",
+                        booking.updated_at or "",
+                    ),
+                )
             conn.commit()
+        self._run(op)
         return booking
 
     def list(self) -> list[Booking]:
-        with self._connect() as conn, conn.cursor() as cur:
-            cur.execute("SELECT data FROM bookings ORDER BY created_at")
-            rows = cur.fetchall()
+        def op(conn):
+            with conn.cursor() as cur:
+                cur.execute("SELECT data FROM bookings ORDER BY created_at")
+                return cur.fetchall()
+        rows = self._run(op)
         return [Booking.from_dict(r[0]) for r in rows]
 
     def clear(self) -> None:
-        with self._connect() as conn, conn.cursor() as cur:
-            cur.execute("DELETE FROM bookings")
+        def op(conn):
+            with conn.cursor() as cur:
+                cur.execute("DELETE FROM bookings")
             conn.commit()
+        self._run(op)
 
     def close(self) -> None:
-        pass  # connections are per-operation
+        if self._conn is not None and not self._conn.closed:
+            self._conn.close()
+        self._conn = None
 
 
 def make_booking_store():
@@ -477,7 +504,9 @@ class SqliteDocStore:
 
 
 class PostgresDocStore:
-    """id -> JSONB document table in Postgres/Neon, per-operation connections."""
+    """id -> JSONB document table in Postgres/Neon. Keeps one persistent
+    connection (see PostgresBookingStore for why per-call connections were
+    costing seconds each)."""
 
     def __init__(self, table: str, dsn: str) -> None:
         assert table in _ALLOWED_TABLES, table
@@ -486,44 +515,65 @@ class PostgresDocStore:
         self._psycopg = psycopg
         self.table = table
         self.dsn = dsn
-        with self._connect() as conn, conn.cursor() as cur:
-            cur.execute(
-                f"CREATE TABLE IF NOT EXISTS {table} "
-                "(id TEXT PRIMARY KEY, data JSONB NOT NULL, created_at TEXT, updated_at TEXT)"
-            )
+        self._conn = None
+
+        def op(conn):
+            with conn.cursor() as cur:
+                cur.execute(
+                    f"CREATE TABLE IF NOT EXISTS {table} "
+                    "(id TEXT PRIMARY KEY, data JSONB NOT NULL, created_at TEXT, updated_at TEXT)"
+                )
             conn.commit()
+        self._run(op)
 
     def _connect(self):
-        return self._psycopg.connect(self.dsn)
+        if self._conn is None or self._conn.closed:
+            self._conn = self._psycopg.connect(self.dsn)
+        return self._conn
+
+    def _run(self, fn):
+        try:
+            return fn(self._connect())
+        except self._psycopg.OperationalError:
+            self._conn = None
+            return fn(self._connect())
 
     def put(self, doc_id: str, data: dict, created_at: str = "", updated_at: str = "") -> None:
         from psycopg.types.json import Json
 
-        with self._connect() as conn, conn.cursor() as cur:
-            cur.execute(
-                f"INSERT INTO {self.table} (id, data, created_at, updated_at) "
-                "VALUES (%s, %s, %s, %s) "
-                "ON CONFLICT (id) DO UPDATE SET data=EXCLUDED.data, updated_at=EXCLUDED.updated_at",
-                (doc_id, Json(data), created_at, updated_at),
-            )
+        def op(conn):
+            with conn.cursor() as cur:
+                cur.execute(
+                    f"INSERT INTO {self.table} (id, data, created_at, updated_at) "
+                    "VALUES (%s, %s, %s, %s) "
+                    "ON CONFLICT (id) DO UPDATE SET data=EXCLUDED.data, updated_at=EXCLUDED.updated_at",
+                    (doc_id, Json(data), created_at, updated_at),
+                )
             conn.commit()
+        self._run(op)
 
     def get(self, doc_id: str) -> Optional[dict]:
-        with self._connect() as conn, conn.cursor() as cur:
-            cur.execute(f"SELECT data FROM {self.table} WHERE id = %s", (doc_id,))
-            row = cur.fetchone()
+        def op(conn):
+            with conn.cursor() as cur:
+                cur.execute(f"SELECT data FROM {self.table} WHERE id = %s", (doc_id,))
+                return cur.fetchone()
+        row = self._run(op)
         return row[0] if row else None
 
     def list(self) -> list[dict]:
-        with self._connect() as conn, conn.cursor() as cur:
-            cur.execute(f"SELECT data FROM {self.table} ORDER BY updated_at")
-            rows = cur.fetchall()
+        def op(conn):
+            with conn.cursor() as cur:
+                cur.execute(f"SELECT data FROM {self.table} ORDER BY updated_at")
+                return cur.fetchall()
+        rows = self._run(op)
         return [r[0] for r in rows]
 
     def clear(self) -> None:
-        with self._connect() as conn, conn.cursor() as cur:
-            cur.execute(f"DELETE FROM {self.table}")
+        def op(conn):
+            with conn.cursor() as cur:
+                cur.execute(f"DELETE FROM {self.table}")
             conn.commit()
+        self._run(op)
 
 
 def make_doc_store(table: str):
