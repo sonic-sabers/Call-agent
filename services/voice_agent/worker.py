@@ -27,7 +27,6 @@ from __future__ import annotations
 
 import asyncio
 import logging
-import random
 import re
 import sys
 import time
@@ -62,13 +61,6 @@ log.setLevel(logging.INFO)
 # and is seeded into orchestrator history so Mira doesn't re-introduce herself.
 GREETING = ("Hi, thanks for calling Mehman — I'm Mira, your virtual booking "
             "assistant. Where are you thinking of staying?")
-
-# Spoken to mask "dead air" while the brain runs a tool round — but ONLY if the
-# turn is actually slow (see FILLER_AFTER). Safe, fixed phrases (no money), so
-# they bypass the guardrails without risk.
-FILLERS = ["Let me check that for you.", "One moment.", "Sure, let me look.",
-           "Give me a second.", "Let me pull that up."]
-FILLER_AFTER = 0.6  # seconds; only fill if the reply isn't ready by now
 
 _SENT_RE = re.compile(r".+?(?:[.!?…](?=\s|$)|$)", re.S)
 
@@ -198,31 +190,11 @@ class MehmanVoiceAgent(Agent):
             _post_event({**ev, "session_id": self._session_id, "channel": "voice"})
 
         # Stream the gate-cleared reply sentence-by-sentence (tool rounds first,
-        # then each validated sentence). Race the FIRST sentence against a short
-        # timer: if the brain is still in a tool round, speak a filler so there's
-        # no dead air, then continue streaming the real reply.
-        #
-        # IMPORTANT: use asyncio.wait (not wait_for) to do this race. wait_for
-        # CANCELS the awaitable it's timing out on — since a real LLM call
-        # almost always takes longer than FILLER_AFTER, that would cancel the
-        # in-flight stream_turn generator every time, and the next __anext__()
-        # call would just raise StopAsyncIteration on the now-dead generator —
-        # filler spoken, then silence, with no error logged. asyncio.wait
-        # leaves a still-pending task running so we can keep awaiting the SAME
-        # task after the filler instead of restarting/cancelling it.
+        # then each validated sentence) straight to TTS — no filler.
         agen = stream_turn(self._session_id, user_text, voice=True, on_event=sink).__aiter__()
-        task = asyncio.ensure_future(agen.__anext__())
         first = None
         try:
-            done, pending = await asyncio.wait({task}, timeout=FILLER_AFTER)
-            if task in pending:
-                filler = random.choice(FILLERS)
-                log.info("llm_node: +%dms slow turn (>%.1fs) — filler %r", dt(), FILLER_AFTER, filler)
-                _post_event({"kind": "assistant", "payload": {"text": filler, "voice": True, "filler": True},
-                             "session_id": self._session_id, "channel": "voice"})
-                yield filler
-                log.info("llm_node: +%dms filler yielded to TTS, now awaiting real reply", dt())
-            first = await task
+            first = await agen.__anext__()
             log.info("llm_node: +%dms first sentence ready from stream_turn", dt())
         except StopAsyncIteration:
             first = None

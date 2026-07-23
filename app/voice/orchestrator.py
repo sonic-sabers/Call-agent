@@ -172,6 +172,18 @@ def _completion(messages: list[dict], tools: list[dict]):
             tools=tools or None, tool_choice="auto" if tools else None)
 
 
+def _accumulate_usage(timing: dict[str, Any], usage: Any) -> None:
+    """Fold an OpenAI ``usage`` object's token counts into the turn's timing dict —
+    reasoning_tokens (gpt-5/o-series only) is the visible cost of the "thinking"
+    the wall-clock llm_ms can't distinguish from plain generation."""
+    if usage is None:
+        return
+    timing["prompt_tokens"] += getattr(usage, "prompt_tokens", 0) or 0
+    timing["completion_tokens"] += getattr(usage, "completion_tokens", 0) or 0
+    details = getattr(usage, "completion_tokens_details", None)
+    timing["reasoning_tokens"] += getattr(details, "reasoning_tokens", 0) or 0
+
+
 def run_turn(
     session_id: str,
     user_message: str,
@@ -213,13 +225,15 @@ def run_turn(
     vetoes = 0
     # --- latency accounting (the brain is the dominant cost of a turn) ---
     t_turn = time.perf_counter()
-    timing = {"llm_ms": 0, "llm_calls": 0, "tool_ms": 0}
+    timing = {"llm_ms": 0, "llm_calls": 0, "tool_ms": 0,
+              "prompt_tokens": 0, "completion_tokens": 0, "reasoning_tokens": 0}
 
     def timed_completion(messages, schemas):
         t = time.perf_counter()
         r = _completion(messages, schemas)
         timing["llm_ms"] += round((time.perf_counter() - t) * 1000)
         timing["llm_calls"] += 1
+        _accumulate_usage(timing, getattr(r, "usage", None))
         return r
 
     def finish(reply: str) -> dict[str, Any]:
@@ -392,14 +406,19 @@ async def _astream(messages: list[dict], schemas: list[dict]):
         kwargs["reasoning_effort"] = os.getenv("OPENAI_REASONING_EFFORT", "minimal")
     else:
         kwargs["temperature"] = 0.4
+    # include_usage: the final chunk (empty choices) carries token counts,
+    # including reasoning_tokens for gpt-5/o-series — otherwise streaming never
+    # reports how much "thinking" a turn cost.
     try:
         return await client.chat.completions.create(
             model=model, messages=messages, tools=schemas or None,
-            tool_choice="auto" if schemas else None, stream=True, **kwargs)
+            tool_choice="auto" if schemas else None, stream=True,
+            stream_options={"include_usage": True}, **kwargs)
     except TypeError:
         return await client.chat.completions.create(
             model=model, messages=messages, tools=schemas or None,
-            tool_choice="auto" if schemas else None, stream=True)
+            tool_choice="auto" if schemas else None, stream=True,
+            stream_options={"include_usage": True})
 
 
 async def stream_turn(
@@ -435,7 +454,8 @@ async def stream_turn(
     st["stage"] = fsm.turn_floor(st["stage"])
 
     t_turn = time.perf_counter()
-    timing = {"llm_ms": 0, "llm_calls": 0, "tool_ms": 0}
+    timing = {"llm_ms": 0, "llm_calls": 0, "tool_ms": 0,
+              "prompt_tokens": 0, "completion_tokens": 0, "reasoning_tokens": 0}
     vetoes = 0
     spoke_anything = False
 
@@ -478,6 +498,12 @@ async def stream_turn(
             first_chunk_logged = False
 
             async for chunk in stream:
+                if getattr(chunk, "usage", None):
+                    u = chunk.usage
+                    reasoning = getattr(getattr(u, "completion_tokens_details", None), "reasoning_tokens", 0) or 0
+                    _accumulate_usage(timing, u)
+                    log.info("stream_turn[%s]: +%dms round %d usage prompt=%d completion=%d reasoning=%d",
+                              session_id, elapsed(), round_idx, u.prompt_tokens, u.completion_tokens, reasoning)
                 if not chunk.choices:
                     continue
                 if not first_chunk_logged:
@@ -602,8 +628,10 @@ async def stream_turn(
 
         timing["total_ms"] = round((time.perf_counter() - t_turn) * 1000)
         _emit(on_event, "latency", {**timing, "stage": str(st["stage"]), "streamed": True})
-        log.info("stream_turn[%s]: DONE total=%dms llm=%dms(%d calls) tool=%dms",
-                  session_id, timing["total_ms"], timing["llm_ms"], timing["llm_calls"], timing["tool_ms"])
+        log.info("stream_turn[%s]: DONE total=%dms llm=%dms(%d calls) tool=%dms "
+                  "tokens: prompt=%d completion=%d reasoning=%d",
+                  session_id, timing["total_ms"], timing["llm_ms"], timing["llm_calls"], timing["tool_ms"],
+                  timing["prompt_tokens"], timing["completion_tokens"], timing["reasoning_tokens"])
 
     except Exception as exc:  # never leave the caller hanging
         log.exception("stream_turn[%s]: +%dms CRASHED", session_id, elapsed())

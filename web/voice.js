@@ -7,6 +7,10 @@ const el = (tag, cls) => { const e = document.createElement(tag); if (cls) e.cla
 
 let room = null;       // LiveKit room when a call is live
 let voiceReady = false;
+let wsConnectedTs = 0; // drop events replayed from before this WS connect
+let agentSpeaking = false;
+const pendingBubbles = [];  // assistant stamps awaiting a real "spoken" (audio) time
+let pendingSpeakTs = null;  // a speak-start that arrived before its bubble
 
 /* ---------------- transcript ---------------- */
 // Format a Unix-ms instant as HH:MM:SS.mmm.
@@ -16,8 +20,16 @@ function fmtTime(ms) {
   return `${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}.${p(d.getMilliseconds(), 3)}`;
 }
 
+function stampSpoken(stamp, gen, spk) {
+  const d = spk - gen;
+  const delta = d >= 0 && d < 120000 ? ` · +${d}ms` : "";
+  stamp.textContent = `generated ${fmtTime(gen)}  ·  spoken ${fmtTime(spk)}${delta}`;
+}
+
 // genTsSec = server time the reply was GENERATED (event ts, seconds float).
-// spoken time is stamped now, when it reaches the client and is spoken.
+// For a voice call, "spoken" is filled in when the agent ACTUALLY starts
+// speaking (LiveKit active-speaker) — not when the bubble renders. For text-sim
+// (no audio) we use arrival time.
 function addMsg(role, text, genTsSec) {
   const t = $("transcript");
   t.querySelector(".empty")?.remove();
@@ -27,15 +39,18 @@ function addMsg(role, text, genTsSec) {
   m.textContent = text;
   turn.appendChild(m);
 
-  const spk = Date.now();
-  const gen = genTsSec ? Math.round(genTsSec * 1000) : spk;
+  const now = Date.now();
+  const gen = genTsSec ? Math.round(genTsSec * 1000) : now;
   const stamp = el("div", "stamp");
   if (role === "assistant") {
-    const d = spk - gen;
-    const delta = d >= 0 && d < 60000 ? ` · +${d}ms` : "";
-    stamp.textContent = `generated ${fmtTime(gen)}  ·  spoken ${fmtTime(spk)}${delta}`;
+    if (room) {
+      if (pendingSpeakTs !== null) { stampSpoken(stamp, gen, pendingSpeakTs); pendingSpeakTs = null; }
+      else { stamp.textContent = `generated ${fmtTime(gen)}  ·  speaking…`; pendingBubbles.push({ stamp, gen }); }
+    } else {
+      stampSpoken(stamp, gen, now);  // text-sim: no audio, use arrival time
+    }
   } else {
-    stamp.textContent = fmtTime(spk);
+    stamp.textContent = fmtTime(now);
   }
   turn.appendChild(stamp);
 
@@ -53,10 +68,15 @@ function setBadge(text, ready) {
 function connectBus() {
   const proto = location.protocol === "https:" ? "wss" : "ws";
   const ws = new WebSocket(`${proto}://${location.host}/voice/ws`);
+  ws.onopen = () => { wsConnectedTs = Date.now() / 1000; };
   ws.onclose = () => setTimeout(connectBus, 1500);
   ws.onmessage = (msg) => {
     let ev; try { ev = JSON.parse(msg.data); } catch { return; }
     const p = ev.payload || {};
+    // Drop transcript events replayed from before this connection (stale bubbles,
+    // e.g. a duplicate greeting on reconnect). 1s grace for clock/ordering.
+    if ((ev.kind === "user" || ev.kind === "assistant") &&
+        ev.ts && wsConnectedTs && ev.ts < wsConnectedTs - 1) return;
     switch (ev.kind) {
       case "hello":
         voiceReady = !!p.voice_ready;
@@ -113,8 +133,22 @@ async function toggleCall() {
     });
     room.on(LK.RoomEvent.ParticipantConnected, (p) =>
       $("statusLine").textContent = "Agent connected — say hello");
+
+    // "spoken" timestamp = when the agent actually starts speaking (audio), not
+    // when the text bubble arrived. Stamp the pending bubble on the rising edge.
+    room.on(LK.RoomEvent.ActiveSpeakersChanged, (speakers) => {
+      const agentUp = speakers.some((pp) => pp && !pp.isLocal);
+      if (agentUp && !agentSpeaking) {
+        const now = Date.now();
+        if (pendingBubbles.length) { const it = pendingBubbles.shift(); stampSpoken(it.stamp, it.gen, now); }
+        else pendingSpeakTs = now;
+      }
+      agentSpeaking = agentUp;
+    });
+
     room.on(LK.RoomEvent.Disconnected, () => {
       room = null; btn.classList.remove("live");
+      agentSpeaking = false; pendingBubbles.length = 0; pendingSpeakTs = null;
       $("statusLine").textContent = "Tap to start a call";
     });
 
