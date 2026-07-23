@@ -13,3 +13,4 @@ livekit-plugins-deepgram
 livekit-plugins-elevenlabs
 livekit-plugins-openai
 livekit-plugins-silero
+livekit-plugins-noise-cancellation

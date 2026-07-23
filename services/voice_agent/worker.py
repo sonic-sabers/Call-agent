@@ -43,14 +43,14 @@ from livekit.agents import (  # noqa: E402
     Agent,
     AgentSession,
     JobContext,
+    RoomInputOptions,
     WorkerOptions,
     cli,
 )
-try:  # optional: rich per-stage latency metrics (STT/LLM/TTS/EOU)
-    from livekit.agents import metrics as lk_metrics  # noqa: E402
+try:  # optional: LiveKit Cloud noise cancellation (Krisp). Skipped if absent.
+    from livekit.plugins import noise_cancellation  # noqa: E402
 except Exception:  # pragma: no cover
-    lk_metrics = None
-
+    noise_cancellation = None
 from app.config import settings  # noqa: E402
 from app.voice import voice_config  # noqa: E402
 from app.voice.orchestrator import seed_greeting, stream_turn  # noqa: E402
@@ -309,26 +309,51 @@ async def entrypoint(ctx: JobContext) -> None:
         log.info("STT transcript: %r (final=%s)", getattr(ev, "transcript", ev),
                  getattr(ev, "is_final", "?"))
 
-    # Per-stage latency: LiveKit reports STT/LLM/TTS/end-of-utterance timings.
+    # Per-stage latency: LiveKit reports STT/TTS/end-of-utterance timings natively
+    # (our LLM is overridden via llm_node, so llm_metrics here isn't the brain's
+    # cost — see stream_turn's own llm_ms/tool_ms/reasoning_tokens logging for
+    # that). Log each stage type as its own clear line instead of an opaque repr,
+    # so STT/TTS cost is visible directly in the worker log, not just the
+    # dashboard — same session_id used by stream_turn's "stream_turn[%s]" lines.
     @session.on("metrics_collected")
     def _on_metrics(ev) -> None:
         m = getattr(ev, "metrics", ev)
-        if lk_metrics is not None:
-            try:
-                lk_metrics.log_metrics(m)
-            except Exception:
-                log.info("metrics: %s", m)
+        mtype = getattr(m, "type", None)
+        if mtype == "stt_metrics":
+            log.info("STT[%s]: duration=%dms audio=%.2fs streamed=%s",
+                      session_id, round(m.duration * 1000), m.audio_duration, m.streamed)
+        elif mtype == "eou_metrics":
+            log.info("EOU[%s]: end_of_utterance=%dms transcription=%dms turn_completed_cb=%dms",
+                      session_id, round(m.end_of_utterance_delay * 1000),
+                      round(m.transcription_delay * 1000), round(m.on_user_turn_completed_delay * 1000))
+        elif mtype == "tts_metrics":
+            log.info("TTS[%s]: ttfb=%dms duration=%dms audio=%.2fs chars=%d streamed=%s",
+                      session_id, round(m.ttfb * 1000), round(m.duration * 1000),
+                      m.audio_duration, m.characters_count, m.streamed)
+        elif mtype == "vad_metrics":
+            log.info("VAD[%s]: idle=%.2fs inferences=%d total=%.2fs",
+                      session_id, m.idle_time, m.inference_count, m.inference_duration_total)
         else:
-            log.info("metrics: %s", m)
-        _post_event({"kind": "latency", "payload": {"source": "livekit",
-                     "summary": str(m)[:400]}, "session_id": session_id, "channel": "voice"})
+            # llm_metrics (unused — bypassed by llm_node) and any future types.
+            log.info("metrics[%s]: %s", session_id, m)
+        payload = m.model_dump(exclude_defaults=True) if hasattr(m, "model_dump") else {"summary": str(m)[:400]}
+        _post_event({"kind": "latency", "payload": {"source": "livekit", "type": mtype, **payload},
+                     "session_id": session_id, "channel": "voice"})
 
     _post_event({"kind": "call_started", "payload": {"room": session_id,
                                                       "stack": voice_config.describe()},
                  "session_id": session_id, "channel": "voice"})
 
+    # Filter background noise/other voices from the guest's mic before STT
+    # (Krisp, runs on LiveKit Cloud) — cleaner transcripts + fewer false barge-ins.
+    start_kwargs = {"agent": MehmanVoiceAgent(session_id), "room": ctx.room}
+    if noise_cancellation is not None:
+        start_kwargs["room_input_options"] = RoomInputOptions(
+            noise_cancellation=noise_cancellation.BVC())
+        log.info("entrypoint: noise cancellation (Krisp BVC) enabled")
+
     _t0 = time.perf_counter()
-    await session.start(agent=MehmanVoiceAgent(session_id), room=ctx.room)
+    await session.start(**start_kwargs)
     log.info("entrypoint: session.start took %dms", round((time.perf_counter() - _t0) * 1000))
     # Greet immediately so the caller hears a warm human-style open, AND seed it
     # into the orchestrator history so Mira continues instead of re-introducing.
