@@ -425,18 +425,20 @@ async def _run_realtime(ctx: JobContext, session_id: str) -> None:
         "model": REALTIME_MODEL,
         "voice": REALTIME_VOICE,
         "speed": 1.2,
-        "temperature": 0.7,
+        "input_audio_noise_reduction": "near_field",
         "turn_detection": voice_config.realtime_turn_detection(),
     }
     # Pin the input transcription to English, else the displayed transcript
     # mis-detects languages ("Bu kadar", "виртуально") even when the model
     # understands the audio fine.
     try:
-        from livekit.plugins.openai.realtime.realtime_model import AudioTranscription
+        from openai.types.realtime import AudioTranscription, RealtimeReasoning
         rt_kwargs["input_audio_transcription"] = AudioTranscription(
             model="gpt-4o-mini-transcribe", language="en")
+        if REALTIME_MODEL.startswith("gpt-realtime-2"):
+            rt_kwargs["reasoning"] = RealtimeReasoning(effort="low")
     except Exception as exc:
-        log.warning("realtime[%s]: could not pin transcription language (%s)", session_id, exc)
+        log.warning("realtime[%s]: could not configure realtime audio (%s)", session_id, exc)
     session = AgentSession(llm=lkopenai.realtime.RealtimeModel(**rt_kwargs))
     _attach_transcript(session, session_id, assistant=True)
     _attach_metrics(session, session_id)
