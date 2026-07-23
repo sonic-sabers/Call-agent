@@ -30,6 +30,7 @@ import logging
 import random
 import re
 import sys
+import time
 from pathlib import Path
 
 _ROOT = Path(__file__).resolve().parents[2]
@@ -52,12 +53,15 @@ except Exception:  # pragma: no cover
 
 from app import voice_config  # noqa: E402
 from app.config import settings  # noqa: E402
-from app.orchestrator import stream_turn  # noqa: E402
+from app.orchestrator import seed_greeting, stream_turn  # noqa: E402
 
 log = logging.getLogger("mehman.voice")
 log.setLevel(logging.INFO)
 
-GREETING = "Hi, thanks for calling Mehman! Where are you thinking of staying?"
+# Discloses the AI in the opening line (satisfies the prompt's disclosure rule)
+# and is seeded into orchestrator history so Mira doesn't re-introduce herself.
+GREETING = ("Hi, thanks for calling Mehman — I'm Mira, your virtual booking "
+            "assistant. Where are you thinking of staying?")
 
 # Spoken to mask "dead air" while the brain runs a tool round — but ONLY if the
 # turn is actually slow (see FILLER_AFTER). Safe, fixed phrases (no money), so
@@ -120,12 +124,17 @@ class MehmanVoiceAgent(Agent):
         run it off the event loop. Its per-step events are streamed to the
         dashboard via the sink. Only the final gate-cleared text is yielded to
         TTS."""
+        t0 = time.perf_counter()
+
+        def dt() -> int:
+            return round((time.perf_counter() - t0) * 1000)
+
         user_text = self._last_user_text(chat_ctx)
         if not user_text:
             roles = [getattr(i, "role", "?") for i in getattr(chat_ctx, "items", []) or []]
             log.warning("llm_node: no user text extracted; chat_ctx roles=%s", roles)
             return
-        log.info("llm_node: user said %r", user_text)
+        log.info("llm_node: +0ms user said %r", user_text)
 
         def sink(ev: dict) -> None:
             _post_event({**ev, "session_id": self._session_id, "channel": "voice"})
@@ -134,20 +143,27 @@ class MehmanVoiceAgent(Agent):
         # then each validated sentence). Race the FIRST sentence against a short
         # timer: if the brain is still in a tool round, speak a filler so there's
         # no dead air, then continue streaming the real reply.
+        #
+        # IMPORTANT: use asyncio.wait (not wait_for) to do this race. wait_for
+        # CANCELS the awaitable it's timing out on — since a real LLM call
+        # almost always takes longer than FILLER_AFTER, that would cancel the
+        # in-flight stream_turn generator every time, and the next __anext__()
+        # call would just raise StopAsyncIteration on the now-dead generator —
+        # filler spoken, then silence, with no error logged. asyncio.wait
+        # leaves a still-pending task running so we can keep awaiting the SAME
+        # task after the filler instead of restarting/cancelling it.
         agen = stream_turn(self._session_id, user_text, voice=True, on_event=sink).__aiter__()
+        task = asyncio.ensure_future(agen.__anext__())
         first = None
         try:
-            first = await asyncio.wait_for(agen.__anext__(), timeout=FILLER_AFTER)
-        except asyncio.TimeoutError:
-            filler = random.choice(FILLERS)
-            log.info("llm_node: slow turn — filler %r", filler)
-            _post_event({"kind": "assistant", "payload": {"text": filler, "voice": True, "filler": True},
-                         "session_id": self._session_id, "channel": "voice"})
-            yield filler
-            try:
-                first = await agen.__anext__()
-            except StopAsyncIteration:
-                first = None
+            done, pending = await asyncio.wait({task}, timeout=FILLER_AFTER)
+            if task in pending:
+                filler = random.choice(FILLERS)
+                log.info("llm_node: slow turn — filler %r", filler)
+                _post_event({"kind": "assistant", "payload": {"text": filler, "voice": True, "filler": True},
+                             "session_id": self._session_id, "channel": "voice"})
+                yield filler
+            first = await task
         except StopAsyncIteration:
             first = None
         except Exception:
@@ -157,9 +173,22 @@ class MehmanVoiceAgent(Agent):
 
         if first is not None:
             log.info("llm_node: first sentence %r", first[:80])
-            yield first
-            async for chunk in agen:
-                yield chunk
+            try:
+                yield first
+                async for chunk in agen:
+                    yield chunk
+            finally:
+                # On barge-in the consumer closes us here; close the inner
+                # generator too so stream_turn's cleanup (tool-call backfill +
+                # spoken-only history) runs now, keeping the next turn valid.
+                # If the interruption landed while we were awaiting the next
+                # sentence, agen is mid-__anext__ and aclose() would raise
+                # "already running" — swallow it; GC will finalize it and the
+                # cleanup still runs.
+                try:
+                    await agen.aclose()
+                except RuntimeError:
+                    pass
 
 
 async def entrypoint(ctx: JobContext) -> None:
@@ -205,7 +234,9 @@ async def entrypoint(ctx: JobContext) -> None:
 
     await session.start(agent=MehmanVoiceAgent(session_id), room=ctx.room)
     log.info("entrypoint: session started; greeting")
-    # Greet immediately so the caller hears a warm human-style open.
+    # Greet immediately so the caller hears a warm human-style open, AND seed it
+    # into the orchestrator history so Mira continues instead of re-introducing.
+    seed_greeting(session_id, GREETING)
     await session.say(GREETING)
     _post_event({"kind": "assistant", "payload": {"text": GREETING, "voice": True},
                  "session_id": session_id, "channel": "voice"})

@@ -29,6 +29,7 @@ from __future__ import annotations
 import asyncio
 import datetime as dt
 import json
+import logging
 import re
 import time
 from typing import Any, AsyncIterator, Callable, Optional
@@ -42,6 +43,11 @@ from app.conversation_fsm import ConvStage
 from app.prompts.system_prompt import voice_system_prompt
 from app.registry import REGISTRY
 from app.session import SESSIONS, SessionContext
+
+# Per-step timing, visible directly in the worker's own log (not just the
+# dashboard's "latency" event) — turn on for real-time "where did the time
+# go" debugging: logging.getLogger("mehman.orchestrator").setLevel(INFO).
+log = logging.getLogger("mehman.orchestrator")
 
 MAX_TOOL_ROUNDS = 6
 MAX_GUARD_RETRIES = 1
@@ -73,6 +79,17 @@ def _vstate(session_id: str) -> dict[str, Any]:
 
 def reset_state(session_id: str) -> None:
     _VSTATE.pop(session_id, None)
+
+
+def seed_greeting(session_id: str, text: str) -> None:
+    """Record a greeting the worker already SPOKE (via session.say) into the
+    orchestrator's history, so the model continues the conversation instead of
+    re-introducing itself on the first real turn (no double greeting)."""
+    ctx = SESSIONS.get_or_create(session_id)
+    _vstate(session_id)
+    if not ctx.messages:
+        ctx.messages.append({"role": "system", "content": voice_system_prompt()})
+    ctx.messages.append({"role": "assistant", "content": text})
 
 
 def _assistant_to_dict(msg: Any) -> dict[str, Any]:
@@ -421,33 +438,52 @@ async def stream_turn(
     timing = {"llm_ms": 0, "llm_calls": 0, "tool_ms": 0}
     vetoes = 0
     spoke_anything = False
+
+    def elapsed() -> float:
+        return round((time.perf_counter() - t_turn) * 1000)
+
+    log.info("stream_turn[%s]: turn start — %r", session_id, user_message[:80])
     # Barge-in bookkeeping: `spoken` is what actually reached TTS. If the guest
     # interrupts mid-reply the generator is closed (GeneratorExit) — the finally
     # records only what was spoken, so the agent's memory matches what was heard.
     spoken: list[str] = []
     entered_final = False
     final_recorded = False
+    # Tool-call ids awaiting a tool response. If the guest barges in mid tool
+    # round, the finally backfills these so ctx.messages never ends with a
+    # dangling assistant(tool_calls) — which would make the NEXT OpenAI call
+    # reject the history and trap the agent in a fallback loop.
+    pending_tool_ids: set[str] = set()
 
     def emit_stage() -> None:
         _emit(on_event, "phase", {"phase": fsm.phase_bucket(st["stage"]), "stage": str(st["stage"])})
 
     try:
-        for _ in range(MAX_TOOL_ROUNDS):
+        for round_idx in range(MAX_TOOL_ROUNDS):
             offered = fsm.offered_tools(st["stage"])
             schemas = [s for s in REGISTRY.tool_schemas() if s["function"]["name"] in offered]
+            log.info("stream_turn[%s]: +%dms round %d — stage=%s, %d schemas offered",
+                      session_id, elapsed(), round_idx, st["stage"], len(schemas))
 
             t = time.perf_counter()
             stream = await _astream(ctx.messages, schemas)
             timing["llm_calls"] += 1
+            log.info("stream_turn[%s]: +%dms LLM request sent (round %d)",
+                      session_id, elapsed(), round_idx)
 
             tool_acc: dict[int, dict] = {}
             buffer = ""
             content_parts: list[str] = []
             blocked = False
+            first_chunk_logged = False
 
             async for chunk in stream:
                 if not chunk.choices:
                     continue
+                if not first_chunk_logged:
+                    first_chunk_logged = True
+                    log.info("stream_turn[%s]: +%dms first LLM token (round %d, %dms since request)",
+                              session_id, elapsed(), round_idx, round((time.perf_counter() - t) * 1000))
                 delta = chunk.choices[0].delta
                 # accumulate any tool-call deltas
                 for tcd in (getattr(delta, "tool_calls", None) or []):
@@ -467,16 +503,23 @@ async def stream_turn(
                     for s in sents:
                         v = guardrails.check(s, ctx, voice=voice, known_confirmations=confirmations)
                         if not v.ok:
+                            log.info("stream_turn[%s]: +%dms sentence BLOCKED by %s guard — %r",
+                                      session_id, elapsed(), v.guard, s[:80])
                             _emit(on_event, "gate", {"gate": "guard", "guard": v.guard, "reason": v.correction})
                             blocked = True
                             break
                         spoke_anything = True
                         spoken.append(s)
+                        log.info("stream_turn[%s]: +%dms sentence cleared -> yielding %r",
+                                  session_id, elapsed(), s[:80])
                         yield s
                     if blocked:
                         break
 
-            timing["llm_ms"] += round((time.perf_counter() - t) * 1000)
+            round_llm_ms = round((time.perf_counter() - t) * 1000)
+            timing["llm_ms"] += round_llm_ms
+            log.info("stream_turn[%s]: +%dms round %d LLM stream done (%dms, tool_calls=%d)",
+                      session_id, elapsed(), round_idx, round_llm_ms, len(tool_acc))
 
             # --- this was a TOOL round: dispatch and loop ---
             if tool_acc and not blocked:
@@ -484,6 +527,7 @@ async def stream_turn(
                     {"id": a["id"], "type": "function",
                      "function": {"name": a["name"], "arguments": a["arguments"]}}
                     for a in tool_acc.values()]})
+                pending_tool_ids = {a["id"] for a in tool_acc.values() if a["id"]}
                 for a in tool_acc.values():
                     name = a["name"]
                     try:
@@ -499,13 +543,19 @@ async def stream_turn(
                             _emit(on_event, "gate", {"gate": "veto", "tool": name, "reason": reason})
                         ctx.messages.append({"role": "tool", "tool_call_id": a["id"], "name": name,
                                              "content": json.dumps({"ok": False, "vetoed": True, "reason": reason})})
+                        pending_tool_ids.discard(a["id"])
                         continue
                     st["stage"] = stage_use
                     harvest_args(cart, name, args)
                     _emit(on_event, "tool_call", {"name": name, "args": args})
+                    log.info("stream_turn[%s]: +%dms tool_call %s(%s)",
+                              session_id, elapsed(), name, json.dumps(args, default=str)[:120])
                     t0 = time.perf_counter()
                     result = await asyncio.to_thread(REGISTRY.dispatch, name, args, ctx)
-                    timing["tool_ms"] += round((time.perf_counter() - t0) * 1000)
+                    tool_dt_ms = round((time.perf_counter() - t0) * 1000)
+                    timing["tool_ms"] += tool_dt_ms
+                    log.info("stream_turn[%s]: +%dms tool_result %s took %dms ok=%s",
+                              session_id, elapsed(), name, tool_dt_ms, result.get("ok"))
                     result_json = json.dumps(result, default=str)
                     ctx.money_seen |= guardrails.money_figures(result_json)
                     _harvest_confirmations(result, confirmations)
@@ -513,6 +563,7 @@ async def stream_turn(
                     st["stage"] = fsm.advance_from_result(st["stage"], name, result)
                     ctx.messages.append({"role": "tool", "tool_call_id": a["id"], "name": name,
                                          "content": result_json})
+                    pending_tool_ids.discard(a["id"])
                     _emit(on_event, "tool_result", {"name": name, "ok": result.get("ok"),
                                                     "ms": round(timing["tool_ms"])})
                     for ev in ctx.drain_events():
@@ -544,19 +595,33 @@ async def stream_turn(
             break
         else:
             safe = "Let me get that sorted for you — one moment."
+            log.info("stream_turn[%s]: +%dms MAX_TOOL_ROUNDS (%d) exhausted — safe wrap-up",
+                      session_id, elapsed(), MAX_TOOL_ROUNDS)
             _emit(on_event, "assistant", {"text": safe, "voice": voice})
             yield safe
 
         timing["total_ms"] = round((time.perf_counter() - t_turn) * 1000)
         _emit(on_event, "latency", {**timing, "stage": str(st["stage"]), "streamed": True})
+        log.info("stream_turn[%s]: DONE total=%dms llm=%dms(%d calls) tool=%dms",
+                  session_id, timing["total_ms"], timing["llm_ms"], timing["llm_calls"], timing["tool_ms"])
 
     except Exception as exc:  # never leave the caller hanging
+        log.exception("stream_turn[%s]: +%dms CRASHED", session_id, elapsed())
         _emit(on_event, "gate", {"gate": "error", "reason": str(exc)})
         _emit(on_event, "assistant", {"text": "Sorry, I hit a snag — could you say that again?", "voice": voice})
         yield "Sorry, I hit a snag — could you say that again?"
     finally:
-        # Barge-in: if the guest interrupted before the reply was recorded, log
-        # ONLY what was actually spoken so the transcript/history match reality.
+        # Barge-in cleanup — keep ctx.messages valid so the NEXT turn proceeds
+        # instead of erroring in a loop.
+        # 1. Backfill any tool_calls that never got a response (interrupted mid
+        #    tool round) — otherwise OpenAI rejects the history next turn.
+        for tcid in pending_tool_ids:
+            ctx.messages.append({"role": "tool", "tool_call_id": tcid, "name": "interrupted",
+                                 "content": json.dumps({"ok": False, "interrupted": True,
+                                                         "reason": "guest interrupted"})})
+        pending_tool_ids.clear()
+        # 2. If interrupted mid-reply, record ONLY the sentences actually spoken
+        #    so the agent's memory matches what the guest heard.
         if entered_final and not final_recorded and spoken:
             ctx.messages.append({"role": "assistant", "content": " ".join(spoken)})
             _emit(on_event, "gate", {"gate": "barge_in",
