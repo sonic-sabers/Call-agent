@@ -35,14 +35,14 @@ import time
 from typing import Any, AsyncIterator, Callable, Optional
 
 import app.tools  # noqa: F401  (registers all tools onto REGISTRY)
-from app import conversation_fsm as fsm
-from app import guardrails
-from app.cart import BookingCart, harvest_args, harvest_result
 from app.config import MISSING_KEY_MESSAGE, settings
-from app.conversation_fsm import ConvStage
-from app.prompts.system_prompt import voice_system_prompt
 from app.registry import REGISTRY
 from app.session import SESSIONS, SessionContext
+from app.voice import conversation_fsm as fsm
+from app.voice import guardrails
+from app.voice.cart import BookingCart, harvest_args, harvest_result
+from app.voice.conversation_fsm import ConvStage
+from app.voice.system_prompt import voice_system_prompt
 
 # Per-step timing, visible directly in the worker's own log (not just the
 # dashboard's "latency" event) — real-time "where did the time go" debugging.

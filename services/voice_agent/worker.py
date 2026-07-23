@@ -12,7 +12,7 @@ We override ``Agent.llm_node`` so that every user turn is handled by our
 means the conversation FSM veto and the output guardrails sit *between* STT and
 TTS: nothing is ever spoken until it clears both gates.
 
-The STT / TTS / VAD components are built by ``app.voice_config`` from .env, so
+The STT / TTS / VAD components are built by ``app.voice.voice_config`` from .env, so
 the entire speech stack is swappable without touching this file.
 
 Every step (user transcript, tool call, veto, guard, UI card, agent reply) is
@@ -51,9 +51,9 @@ try:  # optional: rich per-stage latency metrics (STT/LLM/TTS/EOU)
 except Exception:  # pragma: no cover
     lk_metrics = None
 
-from app import voice_config  # noqa: E402
 from app.config import settings  # noqa: E402
-from app.orchestrator import seed_greeting, stream_turn  # noqa: E402
+from app.voice import voice_config  # noqa: E402
+from app.voice.orchestrator import seed_greeting, stream_turn  # noqa: E402
 
 log = logging.getLogger("mehman.voice")
 log.setLevel(logging.INFO)
@@ -272,7 +272,7 @@ def prewarm(proc) -> None:
     except Exception as exc:
         log.warning("prewarm: store warmup skipped (%s)", exc)
     try:
-        from app.orchestrator import _get_aclient
+        from app.voice.orchestrator import _get_aclient
         _get_aclient()                                        # warm OpenAI client
     except Exception:
         pass

@@ -38,13 +38,13 @@ from fastapi.responses import FileResponse, JSONResponse  # noqa: E402
 from fastapi.staticfiles import StaticFiles  # noqa: E402
 from pydantic import BaseModel  # noqa: E402
 
-from app import voice_config  # noqa: E402
 from app.config import settings  # noqa: E402
 from app.domain.mocks import controls  # noqa: E402
 from app.domain.models import format_inr  # noqa: E402
 from app.domain.store import booking_store, catalog, conversation_store  # noqa: E402
-from app.orchestrator import run_turn  # noqa: E402
 from app.session import SESSIONS, SessionContext  # noqa: E402
+from app.voice import voice_config  # noqa: E402
+from app.voice.orchestrator import run_turn  # noqa: E402
 
 WEB_DIR = _ROOT / "web"
 _PAID_STATES = {"DepositPaid", "BalanceScheduled", "BalancePaid", "FullySettled"}
@@ -245,7 +245,7 @@ class ResetIn(BaseModel):
 
 @app.post("/reset")
 def reset(body: ResetIn) -> JSONResponse:
-    from app.orchestrator import reset_state
+    from app.voice.orchestrator import reset_state
     SESSIONS.reset(body.session_id)
     reset_state(body.session_id)  # clear stage + cart + grounded confirmations
     return JSONResponse({"ok": True, "session_id": body.session_id})
