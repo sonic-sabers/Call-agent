@@ -52,7 +52,7 @@ except Exception:  # pragma: no cover
 
 from app import voice_config  # noqa: E402
 from app.config import settings  # noqa: E402
-from app.orchestrator import run_turn  # noqa: E402
+from app.orchestrator import stream_turn  # noqa: E402
 
 log = logging.getLogger("mehman.voice")
 log.setLevel(logging.INFO)
@@ -173,7 +173,11 @@ async def entrypoint(ctx: JobContext) -> None:
         vad=voice_config.build_vad(),
         # llm is required by some pipelines; our llm_node override is the brain.
         llm=voice_config.build_llm(),
+        # Barge-in + endpointing (env-swappable): the guest can interrupt the
+        # agent mid-sentence, and a short backchannel won't cut it off.
+        **voice_config.session_tuning(),
     )
+    log.info("entrypoint: barge-in/endpointing tuning=%s", voice_config.session_tuning())
 
     # STT visibility: log every transcript so we can see if the mic is heard.
     @session.on("user_input_transcribed")

@@ -16,7 +16,21 @@ installed. Only the worker process needs the plugins.
 
 from __future__ import annotations
 
+import os
+
 from app.config import settings
+
+
+def _f(name: str, default: float) -> float:
+    try:
+        return float(os.getenv(name, default))
+    except (TypeError, ValueError):
+        return default
+
+
+def _b(name: str, default: bool) -> bool:
+    v = os.getenv(name)
+    return default if v is None else v.strip().lower() in ("1", "true", "yes", "on")
 
 # Friendly ElevenLabs voice names → their public voice IDs. The plugin needs an
 # ID, not a name, so map the common ones and pass through anything that already
@@ -66,11 +80,35 @@ def build_llm():
 
 
 def build_vad():
-    """Voice-activity detection. Silero by default; loaded once per worker."""
+    """Voice-activity detection. Silero, tuned from env for snappy-but-safe
+    turn-taking. Lower VAD_MIN_SILENCE = the agent responds sooner after you
+    stop (default 0.45s vs Silero's 0.55) at the risk of clipping slow talkers."""
     if settings.vad_provider == "silero":
         from livekit.plugins import silero
-        return silero.VAD.load()
+        return silero.VAD.load(
+            min_silence_duration=_f("VAD_MIN_SILENCE", 0.45),
+            min_speech_duration=_f("VAD_MIN_SPEECH", 0.05),
+            activation_threshold=_f("VAD_ACTIVATION_THRESHOLD", 0.5),
+        )
     raise ValueError(f"Unsupported VAD provider: {settings.vad_provider}")
+
+
+def session_tuning() -> dict:
+    """Barge-in + endpointing knobs for AgentSession (all env-swappable).
+
+    allow_interruptions   : guest can cut in while the agent is speaking.
+    min_interruption_duration : how long the guest must talk before it counts as
+                            an interruption — stops a short 'mm-hm' from cutting
+                            the agent off (backchannel), while a real sentence does.
+    min/max_endpointing_delay : how long to wait after speech before treating the
+                            turn as finished.
+    """
+    return {
+        "allow_interruptions": _b("ALLOW_INTERRUPTIONS", True),
+        "min_interruption_duration": _f("MIN_INTERRUPTION_DURATION", 0.5),
+        "min_endpointing_delay": _f("MIN_ENDPOINTING_DELAY", 0.4),
+        "max_endpointing_delay": _f("MAX_ENDPOINTING_DELAY", 6.0),
+    }
 
 
 def describe() -> dict[str, str]:

@@ -421,6 +421,12 @@ async def stream_turn(
     timing = {"llm_ms": 0, "llm_calls": 0, "tool_ms": 0}
     vetoes = 0
     spoke_anything = False
+    # Barge-in bookkeeping: `spoken` is what actually reached TTS. If the guest
+    # interrupts mid-reply the generator is closed (GeneratorExit) — the finally
+    # records only what was spoken, so the agent's memory matches what was heard.
+    spoken: list[str] = []
+    entered_final = False
+    final_recorded = False
 
     def emit_stage() -> None:
         _emit(on_event, "phase", {"phase": fsm.phase_bucket(st["stage"]), "stage": str(st["stage"])})
@@ -454,6 +460,7 @@ async def stream_turn(
                         acc["arguments"] += tcd.function.arguments
                 # stream content -> sentence-gate -> yield
                 if getattr(delta, "content", None):
+                    entered_final = True
                     content_parts.append(delta.content)
                     buffer += delta.content
                     sents, buffer = _pop_sentences(buffer)
@@ -464,6 +471,7 @@ async def stream_turn(
                             blocked = True
                             break
                         spoke_anything = True
+                        spoken.append(s)
                         yield s
                     if blocked:
                         break
@@ -514,22 +522,25 @@ async def stream_turn(
                 continue  # next round
 
             # --- this was the FINAL reply (content streamed) ---
-            full = "".join(content_parts)
+            entered_final = True
             if not blocked and buffer.strip():
                 v = guardrails.check(buffer.strip(), ctx, voice=voice, known_confirmations=confirmations)
                 if v.ok:
                     spoke_anything = True
+                    spoken.append(buffer.strip())
                     yield buffer.strip()
                 else:
                     _emit(on_event, "gate", {"gate": "guard", "guard": v.guard, "reason": v.correction})
                     blocked = True
-            ctx.messages.append({"role": "assistant", "content": full})
             if blocked or not spoke_anything:
                 safe = "Let me pull the exact details for you — one moment."
+                spoken.append(safe)
                 _emit(on_event, "assistant", {"text": safe, "voice": voice})
                 yield safe
             else:
-                _emit(on_event, "assistant", {"text": full, "voice": voice})
+                _emit(on_event, "assistant", {"text": " ".join(spoken), "voice": voice})
+            ctx.messages.append({"role": "assistant", "content": " ".join(spoken)})
+            final_recorded = True
             break
         else:
             safe = "Let me get that sorted for you — one moment."
@@ -543,3 +554,10 @@ async def stream_turn(
         _emit(on_event, "gate", {"gate": "error", "reason": str(exc)})
         _emit(on_event, "assistant", {"text": "Sorry, I hit a snag — could you say that again?", "voice": voice})
         yield "Sorry, I hit a snag — could you say that again?"
+    finally:
+        # Barge-in: if the guest interrupted before the reply was recorded, log
+        # ONLY what was actually spoken so the transcript/history match reality.
+        if entered_final and not final_recorded and spoken:
+            ctx.messages.append({"role": "assistant", "content": " ".join(spoken)})
+            _emit(on_event, "gate", {"gate": "barge_in",
+                                     "reason": f"interrupted after {len(spoken)} sentence(s)"})
