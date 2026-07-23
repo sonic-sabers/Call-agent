@@ -43,6 +43,10 @@ from livekit.agents import (  # noqa: E402
     WorkerOptions,
     cli,
 )
+try:  # optional: rich per-stage latency metrics (STT/LLM/TTS/EOU)
+    from livekit.agents import metrics as lk_metrics  # noqa: E402
+except Exception:  # pragma: no cover
+    lk_metrics = None
 
 from app import voice_config  # noqa: E402
 from app.config import settings  # noqa: E402
@@ -139,6 +143,20 @@ async def entrypoint(ctx: JobContext) -> None:
     def _on_stt(ev) -> None:
         log.info("STT transcript: %r (final=%s)", getattr(ev, "transcript", ev),
                  getattr(ev, "is_final", "?"))
+
+    # Per-stage latency: LiveKit reports STT/LLM/TTS/end-of-utterance timings.
+    @session.on("metrics_collected")
+    def _on_metrics(ev) -> None:
+        m = getattr(ev, "metrics", ev)
+        if lk_metrics is not None:
+            try:
+                lk_metrics.log_metrics(m)
+            except Exception:
+                log.info("metrics: %s", m)
+        else:
+            log.info("metrics: %s", m)
+        _post_event({"kind": "latency", "payload": {"source": "livekit",
+                     "summary": str(m)[:400]}, "session_id": session_id, "channel": "voice"})
 
     _post_event({"kind": "call_started", "payload": {"room": session_id,
                                                       "stack": voice_config.describe()},

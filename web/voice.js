@@ -66,17 +66,26 @@ async function toggleCall() {
     room = new LK.Room();
 
     // CRITICAL: play the agent's audio. Remote tracks are NOT auto-played by the
-    // browser — we must attach each subscribed audio track to an <audio> element.
-    room.on(LK.RoomEvent.TrackSubscribed, (track) => {
-      if (track.kind === "audio") {
-        const audioEl = track.attach();      // creates an autoplaying <audio>
-        audioEl.autoplay = true;
-        audioEl.id = "agent-audio";
-        document.body.appendChild(audioEl);
-        $("statusLine").textContent = "On call — speak now";
-      }
+    // browser — attach each subscribed audio track to an <audio> element.
+    // Dedupe: attach a given track once, and keep exactly ONE audio element on
+    // the page, so a re-subscribe (or a stray second agent) can't double the audio.
+    const attached = new Set();
+    room.on(LK.RoomEvent.TrackSubscribed, (track, pub) => {
+      if (track.kind !== "audio") return;
+      const sid = (pub && pub.trackSid) || track.sid;
+      if (attached.has(sid)) return;                       // same track twice → skip
+      attached.add(sid);
+      document.querySelectorAll("audio.agent-audio").forEach((e) => e.remove());
+      const audioEl = track.attach();
+      audioEl.autoplay = true;
+      audioEl.className = "agent-audio";
+      document.body.appendChild(audioEl);
+      $("statusLine").textContent = "On call — speak now";
     });
-    room.on(LK.RoomEvent.TrackUnsubscribed, (track) => track.detach().forEach((e) => e.remove()));
+    room.on(LK.RoomEvent.TrackUnsubscribed, (track, pub) => {
+      attached.delete((pub && pub.trackSid) || track.sid);
+      track.detach().forEach((e) => e.remove());
+    });
     room.on(LK.RoomEvent.ParticipantConnected, (p) =>
       $("statusLine").textContent = "Agent connected — say hello");
     room.on(LK.RoomEvent.Disconnected, () => {

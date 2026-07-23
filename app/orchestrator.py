@@ -192,6 +192,24 @@ def run_turn(
     events: list[dict[str, Any]] = []
     guard_retries = 0
     vetoes = 0
+    # --- latency accounting (the brain is the dominant cost of a turn) ---
+    t_turn = time.perf_counter()
+    timing = {"llm_ms": 0, "llm_calls": 0, "tool_ms": 0}
+
+    def timed_completion(messages, schemas):
+        t = time.perf_counter()
+        r = _completion(messages, schemas)
+        timing["llm_ms"] += round((time.perf_counter() - t) * 1000)
+        timing["llm_calls"] += 1
+        return r
+
+    def finish(reply: str) -> dict[str, Any]:
+        timing["total_ms"] = round((time.perf_counter() - t_turn) * 1000)
+        _emit(on_event, "latency", {**timing, "stage": str(st["stage"])})
+        return {"reply": reply, "events": events, "tool_trace": tool_trace,
+                "gate_log": gate_log, "stage": str(st["stage"]),
+                "phase": fsm.phase_bucket(st["stage"]), "cart": cart.snapshot(),
+                "timing": timing}
 
     def note_gate(kind: str, tool_or_guard: str, reason: str) -> None:
         entry = {"gate": kind, ("tool" if kind == "veto" else "guard"): tool_or_guard,
@@ -211,7 +229,7 @@ def run_turn(
         for _ in range(MAX_TOOL_ROUNDS + MAX_GUARD_RETRIES):
             offered = fsm.offered_tools(st["stage"])
             schemas = [s for s in REGISTRY.tool_schemas() if s["function"]["name"] in offered]
-            resp = _completion(ctx.messages, schemas)
+            resp = timed_completion(ctx.messages, schemas)
             msg = resp.choices[0].message
             ctx.messages.append(_assistant_to_dict(msg))
 
@@ -228,10 +246,7 @@ def run_turn(
                 emit_stage()
                 _emit(on_event, "assistant", {"text": reply, "voice": voice})
                 _emit(on_event, "cart", cart.snapshot())
-                return {"reply": reply, "events": events, "tool_trace": tool_trace,
-                        "gate_log": gate_log, "stage": str(st["stage"]),
-                        "phase": fsm.phase_bucket(st["stage"]), "cart": cart.snapshot(),
-                        "unverified_amounts": sorted(guardrails.money_figures(reply) - ctx.money_seen)}
+                return finish(reply)
 
             # ---- tool calls proposed: money veto -> FSM veto -> dispatch ----
             for tc in msg.tool_calls:
@@ -241,19 +256,26 @@ def run_turn(
                 except json.JSONDecodeError:
                     args = {}
 
-                mv = fsm.money_veto(name, ctx) if vetoes < MAX_VETO_PER_TURN else None
+                # Money preconditions and stage legality are ALWAYS enforced —
+                # MAX_VETO_PER_TURN only caps how many veto events we log/emit
+                # to the dashboard per turn, it must never disable the checks
+                # themselves (that would let a tool dispatch unchecked after a
+                # few illegal attempts in one turn).
+                mv = fsm.money_veto(name, ctx)
                 stage_use, allowed = fsm.resolve_call(st["stage"], name)
                 if mv:
-                    vetoes += 1
-                    note_gate("veto", name, mv)
+                    if vetoes < MAX_VETO_PER_TURN:
+                        vetoes += 1
+                        note_gate("veto", name, mv)
                     ctx.messages.append({"role": "tool", "tool_call_id": tc.id, "name": name,
                                          "content": json.dumps({"ok": False, "vetoed": True, "reason": mv})})
                     continue
-                if not allowed and vetoes < MAX_VETO_PER_TURN:
-                    vetoes += 1
+                if not allowed:
                     reason = (f"VETO: '{name}' is not available at stage {st['stage']}. "
                               f"Allowed now: {sorted(fsm.offered_tools(st['stage']))}.")
-                    note_gate("veto", name, reason)
+                    if vetoes < MAX_VETO_PER_TURN:
+                        vetoes += 1
+                        note_gate("veto", name, reason)
                     ctx.messages.append({"role": "tool", "tool_call_id": tc.id, "name": name,
                                          "content": json.dumps({"ok": False, "vetoed": True, "reason": reason})})
                     continue
@@ -264,6 +286,7 @@ def run_turn(
                 t0 = time.perf_counter()
                 result = REGISTRY.dispatch(name, args, ctx)
                 ms = round((time.perf_counter() - t0) * 1000)
+                timing["tool_ms"] += ms
                 tool_trace.append(name)
                 result_json = json.dumps(result, default=str)
                 ctx.money_seen |= guardrails.money_figures(result_json)
@@ -278,7 +301,7 @@ def run_turn(
                 _emit(on_event, "cart", cart.snapshot())
 
         # Round/guard budget exhausted — force a short plain wrap-up.
-        resp = _completion(ctx.messages + [{"role": "system",
+        resp = timed_completion(ctx.messages + [{"role": "system",
             "content": "Round limit reached. Reply to the guest now in one short plain-text message."}], [])
         reply = resp.choices[0].message.content or ""
         if guardrails.money_figures(reply) - ctx.money_seen:
@@ -289,9 +312,7 @@ def run_turn(
         emit_stage()
         _emit(on_event, "assistant", {"text": reply, "voice": voice})
         _emit(on_event, "cart", cart.snapshot())
-        return {"reply": reply, "events": events, "tool_trace": tool_trace, "gate_log": gate_log,
-                "stage": str(st["stage"]), "phase": fsm.phase_bucket(st["stage"]),
-                "cart": cart.snapshot()}
+        return finish(reply)
 
     except Exception as exc:
         drain_cards()
