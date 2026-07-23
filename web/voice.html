@@ -16,6 +16,11 @@
     </div>
     <p class="badge" id="badge">Connecting…</p>
 
+    <div class="mode-toggle" id="modeToggle" role="group" aria-label="Call mode">
+      <button data-mode="realtime" class="on" title="OpenAI speech-to-speech, sub-second">Realtime</button>
+      <button data-mode="cascade" title="Fully text-gated STT→gate→TTS">Cascade</button>
+    </div>
+
     <button id="callBtn" class="call-btn" aria-label="Start voice call">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
            stroke-linecap="round" stroke-linejoin="round">

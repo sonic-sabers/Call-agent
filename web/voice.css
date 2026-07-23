@@ -75,6 +75,30 @@ h1 {
   margin-bottom: 20px;
 }
 
+.mode-toggle {
+  display: inline-flex;
+  border: 1px solid hsl(var(--border));
+  border-radius: 999px;
+  padding: 3px;
+  margin-bottom: 16px;
+  gap: 2px;
+}
+.mode-toggle button {
+  border: none;
+  background: transparent;
+  color: hsl(var(--muted-foreground));
+  font-size: 12px;
+  padding: 5px 14px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+.mode-toggle button.on {
+  background: hsl(var(--primary));
+  color: hsl(var(--primary-foreground));
+}
+.mode-toggle button:disabled { opacity: 0.5; cursor: default; }
+
 .call-btn {
   width: 72px;
   height: 72px;

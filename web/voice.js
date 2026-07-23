@@ -7,6 +7,7 @@ const el = (tag, cls) => { const e = document.createElement(tag); if (cls) e.cla
 
 let room = null;       // LiveKit room when a call is live
 let voiceReady = false;
+let callMode = "realtime";  // per-call: 'realtime' (rt-) or 'cascade' (cs-)
 let wsConnectedTs = 0; // drop events replayed from before this WS connect
 let agentSpeaking = false;
 const pendingBubbles = [];  // assistant stamps awaiting a real "spoken" (audio) time
@@ -97,12 +98,15 @@ async function toggleCall() {
     await room.disconnect();
     room = null;
     btn.classList.remove("live");
+    setModeEnabled(true);
     $("statusLine").textContent = "Tap to start a call";
     return;
   }
   try {
     $("statusLine").textContent = "Connecting…";
-    const roomName = "voice-" + Math.random().toString(36).slice(2, 8);
+    // Room-name prefix routes the worker to the mode (rt- = realtime, cs- = cascade).
+    const prefix = callMode === "cascade" ? "cs-" : "rt-";
+    const roomName = prefix + "voice-" + Math.random().toString(36).slice(2, 8);
     const r = await fetch(`/voice/token?identity=guest&room=${roomName}`);
     const data = await r.json();
     if (!data.ok) {
@@ -150,7 +154,7 @@ async function toggleCall() {
     });
 
     room.on(LK.RoomEvent.Disconnected, () => {
-      room = null; btn.classList.remove("live");
+      room = null; btn.classList.remove("live"); setModeEnabled(true);
       agentSpeaking = false; pendingBubbles.length = 0; pendingSpeakTs = null;
       $("statusLine").textContent = "Tap to start a call";
     });
@@ -160,7 +164,8 @@ async function toggleCall() {
     // Satisfy browser autoplay policy using the click gesture that got us here.
     try { await room.startAudio(); } catch (_) {}
     btn.classList.add("live");
-    $("statusLine").textContent = "On call — connecting agent…";
+    setModeEnabled(false);
+    $("statusLine").textContent = `On call (${callMode}) — connecting agent…`;
   } catch (e) {
     $("statusLine").textContent = "Call failed: " + (e && e.message ? e.message : e);
     room = null;
@@ -168,4 +173,17 @@ async function toggleCall() {
 }
 
 $("callBtn").onclick = toggleCall;
+
+// Mode toggle (disabled while a call is live).
+document.querySelectorAll("#modeToggle button").forEach((b) => {
+  b.onclick = () => {
+    if (room) return;  // can't switch mid-call
+    callMode = b.dataset.mode;
+    document.querySelectorAll("#modeToggle button").forEach((x) => x.classList.toggle("on", x === b));
+  };
+});
+function setModeEnabled(on) {
+  document.querySelectorAll("#modeToggle button").forEach((b) => (b.disabled = !on));
+}
+
 connectBus();

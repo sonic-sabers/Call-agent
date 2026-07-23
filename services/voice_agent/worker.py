@@ -388,11 +388,25 @@ def prewarm(proc) -> None:
     log.info("prewarm: warm in %dms (mode=%s)", round((_t.perf_counter() - t0) * 1000), VOICE_MODE)
 
 
+def _mode_for(room_name: str | None) -> str:
+    """Pick the mode PER CALL from the room name, so a single worker serves both
+    at once: 'rt-'/'realtime' prefix -> realtime, 'cs-'/'cascade' -> cascade,
+    anything else -> the VOICE_MODE env default."""
+    n = (room_name or "").lower()
+    if n.startswith(("rt-", "realtime")):
+        return "realtime"
+    if n.startswith(("cs-", "cascade")):
+        return "cascade"
+    return VOICE_MODE
+
+
 async def entrypoint(ctx: JobContext) -> None:
     await ctx.connect()
     _dispatcher.start()
     session_id = ctx.room.name or "voice"
-    if VOICE_MODE == "realtime":
+    mode = _mode_for(ctx.room.name)
+    log.info("entrypoint[%s]: mode=%s (room=%s)", session_id, mode, ctx.room.name)
+    if mode == "realtime":
         await _run_realtime(ctx, session_id)
     else:
         await _run_cascade(ctx, session_id)
