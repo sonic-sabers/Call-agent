@@ -51,6 +51,10 @@ class VoiceTuning:
     # reply in that common case — if guests start getting cut off mid-thought,
     # raise this back up before pushing it any lower.
     max_endpointing_delay: float = 0.8
+    # Pin STT to one language. nova-3 is multilingual and, left to auto-detect on
+    # unclear/noisy audio, will mis-decode into random languages ("Bu kadar",
+    # "виртуально", "Bottle of there"). Forcing en-US stops that.
+    stt_language: str = "en-US"
 
 
 # The single place to tune turn-taking/barge-in behaviour.
@@ -74,10 +78,17 @@ def _resolve_voice_id(value: str) -> str:
 
 
 def build_stt():
-    """Speech-to-text. Deepgram nova-3 by default. api_key omitted when unset so
-    the plugin can read DEEPGRAM_API_KEY from the environment itself."""
+    """Speech-to-text. Deepgram nova-3, PINNED to English (see stt_language) with
+    language auto-detect OFF — otherwise unclear audio gets decoded into random
+    languages. smart_format cleans up dates/numbers. api_key omitted when unset so
+    the plugin reads DEEPGRAM_API_KEY from the environment itself."""
     from livekit.plugins import deepgram
-    kw = {"model": settings.stt_model}
+    kw = {
+        "model": settings.stt_model,
+        "language": TUNING.stt_language,
+        "detect_language": False,
+        "smart_format": True,
+    }
     if settings.deepgram_api_key:
         kw["api_key"] = settings.deepgram_api_key
     return deepgram.STT(**kw)
