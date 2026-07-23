@@ -43,12 +43,12 @@ function addMsg(role, text, genTsSec) {
   const gen = genTsSec ? Math.round(genTsSec * 1000) : now;
   const stamp = el("div", "stamp");
   if (role === "assistant") {
-    if (room) {
-      if (pendingSpeakTs !== null) { stampSpoken(stamp, gen, pendingSpeakTs); pendingSpeakTs = null; }
-      else { stamp.textContent = `generated ${fmtTime(gen)}  ·  speaking…`; pendingBubbles.push({ stamp, gen }); }
-    } else {
-      stampSpoken(stamp, gen, now);  // text-sim: no audio, use arrival time
-    }
+    // Show arrival time immediately, then CORRECT "spoken" to the real audio
+    // onset when the agent actually starts speaking (active-speaker event).
+    stampSpoken(stamp, gen, now);
+    const item = { stamp, gen, done: false };
+    if (pendingSpeakTs !== null) { stampSpoken(stamp, gen, pendingSpeakTs); item.done = true; pendingSpeakTs = null; }
+    else pendingBubbles.push(item);
   } else {
     stamp.textContent = fmtTime(now);
   }
@@ -83,7 +83,9 @@ function connectBus() {
         setBadge(voiceReady ? "Voice ready" : "Text-only (voice not configured)", voiceReady);
         break;
       case "user": addMsg("user", p.text, ev.ts); break;
-      case "assistant": addMsg("assistant", p.text, ev.ts); break;
+      // gen_ms = server time the reply text was produced (preferred over the
+      // event emit time, which for streaming lands at the END of the reply).
+      case "assistant": addMsg("assistant", p.text, p.gen_ms ? p.gen_ms / 1000 : ev.ts); break;
     }
   };
 }
@@ -140,8 +142,9 @@ async function toggleCall() {
       const agentUp = speakers.some((pp) => pp && !pp.isLocal);
       if (agentUp && !agentSpeaking) {
         const now = Date.now();
-        if (pendingBubbles.length) { const it = pendingBubbles.shift(); stampSpoken(it.stamp, it.gen, now); }
-        else pendingSpeakTs = now;
+        const it = pendingBubbles.find((b) => !b.done);
+        if (it) { it.done = true; pendingBubbles.splice(pendingBubbles.indexOf(it), 1); stampSpoken(it.stamp, it.gen, now); }
+        else pendingSpeakTs = now;   // agent spoke before its bubble arrived
       }
       agentSpeaking = agentUp;
     });

@@ -458,6 +458,7 @@ async def stream_turn(
               "prompt_tokens": 0, "completion_tokens": 0, "reasoning_tokens": 0}
     vetoes = 0
     spoke_anything = False
+    first_gen_ms: float | None = None  # wall-clock (ms) the reply text was ready
 
     def elapsed() -> float:
         return round((time.perf_counter() - t_turn) * 1000)
@@ -535,6 +536,8 @@ async def stream_turn(
                             blocked = True
                             break
                         spoke_anything = True
+                        if first_gen_ms is None:
+                            first_gen_ms = time.time() * 1000
                         spoken.append(s)
                         log.info("stream_turn[%s]: +%dms sentence cleared -> yielding %r",
                                   session_id, elapsed(), s[:80])
@@ -604,6 +607,8 @@ async def stream_turn(
                 v = guardrails.check(buffer.strip(), ctx, voice=voice, known_confirmations=confirmations)
                 if v.ok:
                     spoke_anything = True
+                    if first_gen_ms is None:
+                        first_gen_ms = time.time() * 1000
                     spoken.append(buffer.strip())
                     yield buffer.strip()
                 else:
@@ -612,10 +617,12 @@ async def stream_turn(
             if blocked or not spoke_anything:
                 safe = "Let me pull the exact details for you — one moment."
                 spoken.append(safe)
-                _emit(on_event, "assistant", {"text": safe, "voice": voice})
+                _emit(on_event, "assistant", {"text": safe, "voice": voice,
+                                              "gen_ms": first_gen_ms or time.time() * 1000})
                 yield safe
             else:
-                _emit(on_event, "assistant", {"text": " ".join(spoken), "voice": voice})
+                _emit(on_event, "assistant", {"text": " ".join(spoken), "voice": voice,
+                                              "gen_ms": first_gen_ms})
             ctx.messages.append({"role": "assistant", "content": " ".join(spoken)})
             final_recorded = True
             break
