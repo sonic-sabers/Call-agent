@@ -68,12 +68,18 @@ _STAGE_TOOLS: dict[ConvStage, set[str]] = {
     ConvStage.CHECKING_AVAILABILITY: {"discover_availability", "modify_search"},
     ConvStage.PRESENTING_OPTIONS: {"discover_availability", "modify_search", "recommend_room",
                                    "quote_price", "apply_offer", "negotiate"},
+    # A quote already exists once ROOM_SELECTED is reached, so create_booking is
+    # legal from here through AWAITING_CONFIRMATION — money_veto (needs a live
+    # quote) and the tool's own guest-detail check are the real gates, not the
+    # dialogue stage; see money_veto's docstring. Without this, nothing ever
+    # sets the stage to CREATING_HOLD and a hold could never be placed.
     ConvStage.ROOM_SELECTED: {"quote_price", "apply_offer", "negotiate", "recommend_room",
-                              "upsell_ancillary"},
-    ConvStage.OFFERING_UPSELL: {"upsell_ancillary", "quote_price", "apply_offer", "negotiate"},
-    ConvStage.COLLECTING_GUEST_DETAILS: {"quote_price"},
-    ConvStage.REVIEWING_BOOKING: {"quote_price", "apply_offer"},
-    ConvStage.AWAITING_CONFIRMATION: set(),
+                              "upsell_ancillary", "create_booking"},
+    ConvStage.OFFERING_UPSELL: {"upsell_ancillary", "quote_price", "apply_offer", "negotiate",
+                                "create_booking"},
+    ConvStage.COLLECTING_GUEST_DETAILS: {"quote_price", "create_booking"},
+    ConvStage.REVIEWING_BOOKING: {"quote_price", "apply_offer", "create_booking"},
+    ConvStage.AWAITING_CONFIRMATION: {"create_booking"},
     ConvStage.CREATING_HOLD: {"create_booking"},
     ConvStage.AWAITING_PAYMENT: {"take_payment", "pay_balance", "retry_confirmation"},
     ConvStage.PAYMENT_CONFIRMED: {"retry_confirmation"},
