@@ -159,24 +159,31 @@ class MehmanVoiceAgent(Agent):
             done, pending = await asyncio.wait({task}, timeout=FILLER_AFTER)
             if task in pending:
                 filler = random.choice(FILLERS)
-                log.info("llm_node: slow turn — filler %r", filler)
+                log.info("llm_node: +%dms slow turn (>%.1fs) — filler %r", dt(), FILLER_AFTER, filler)
                 _post_event({"kind": "assistant", "payload": {"text": filler, "voice": True, "filler": True},
                              "session_id": self._session_id, "channel": "voice"})
                 yield filler
+                log.info("llm_node: +%dms filler yielded to TTS, now awaiting real reply", dt())
             first = await task
+            log.info("llm_node: +%dms first sentence ready from stream_turn", dt())
         except StopAsyncIteration:
             first = None
+            log.info("llm_node: +%dms stream_turn produced nothing (StopAsyncIteration)", dt())
         except Exception:
-            log.exception("llm_node: stream_turn crashed")
+            log.exception("llm_node: +%dms stream_turn crashed", dt())
             yield "Sorry, I hit a problem on my side. Could you say that again?"
             return
 
         if first is not None:
-            log.info("llm_node: first sentence %r", first[:80])
+            log.info("llm_node: +%dms yielding first sentence to TTS %r", dt(), first[:80])
             try:
                 yield first
+                n = 1
                 async for chunk in agen:
+                    n += 1
+                    log.info("llm_node: +%dms yielding sentence #%d to TTS %r", dt(), n, chunk[:80])
                     yield chunk
+                log.info("llm_node: +%dms turn complete (%d sentence(s) spoken)", dt(), n)
             finally:
                 # On barge-in the consumer closes us here; close the inner
                 # generator too so stream_turn's cleanup (tool-call backfill +
@@ -191,15 +198,44 @@ class MehmanVoiceAgent(Agent):
                     pass
 
 
+def prewarm(proc) -> None:
+    """Runs ONCE when the worker process starts, BEFORE a call is routed to it.
+    Setting prewarm_fnc makes livekit keep a warm idle process ready, so the
+    expensive one-time costs — Silero VAD load, the Neon/Postgres connection
+    (imported via the orchestrator), the OpenAI client — happen ahead of time
+    instead of on the connect path. That per-call cold start was the ~10s to
+    connect."""
+    import time as _t
+    t0 = _t.perf_counter()
+    proc.userdata["vad"] = voice_config.build_vad()          # ~1s ONNX init
+    try:
+        from app.domain.store import booking_store           # warms the DB conn
+        booking_store.list()
+    except Exception as exc:
+        log.warning("prewarm: store warmup skipped (%s)", exc)
+    try:
+        from app.orchestrator import _get_aclient
+        _get_aclient()                                        # warm OpenAI client
+    except Exception:
+        pass
+    log.info("prewarm: warm in %dms (VAD + DB + LLM client cached)",
+             round((_t.perf_counter() - t0) * 1000))
+
+
 async def entrypoint(ctx: JobContext) -> None:
     await ctx.connect()
     session_id = ctx.room.name or "voice"
     log.info("entrypoint: agent joining room %s | stack=%s", session_id, voice_config.describe())
 
+    # Reuse the prewarmed VAD (loaded once at worker start); fall back to building
+    # it if prewarm didn't run (e.g. some test paths).
+    vad = (ctx.proc.userdata.get("vad") if getattr(ctx, "proc", None) else None) \
+        or voice_config.build_vad()
+
     session = AgentSession(
         stt=voice_config.build_stt(),
         tts=voice_config.build_tts(),
-        vad=voice_config.build_vad(),
+        vad=vad,
         # llm is required by some pipelines; our llm_node override is the brain.
         llm=voice_config.build_llm(),
         # Barge-in + endpointing (env-swappable): the guest can interrupt the
@@ -232,12 +268,15 @@ async def entrypoint(ctx: JobContext) -> None:
                                                       "stack": voice_config.describe()},
                  "session_id": session_id, "channel": "voice"})
 
+    _t0 = time.perf_counter()
     await session.start(agent=MehmanVoiceAgent(session_id), room=ctx.room)
-    log.info("entrypoint: session started; greeting")
+    log.info("entrypoint: session.start took %dms", round((time.perf_counter() - _t0) * 1000))
     # Greet immediately so the caller hears a warm human-style open, AND seed it
     # into the orchestrator history so Mira continues instead of re-introducing.
     seed_greeting(session_id, GREETING)
+    _t1 = time.perf_counter()
     await session.say(GREETING)
+    log.info("entrypoint: first say() (TTS cold start) took %dms", round((time.perf_counter() - _t1) * 1000))
     _post_event({"kind": "assistant", "payload": {"text": GREETING, "voice": True},
                  "session_id": session_id, "channel": "voice"})
 
@@ -246,4 +285,4 @@ if __name__ == "__main__":
     if not settings.voice_ready:
         print("[worker] WARNING: voice stack not fully configured. Need LIVEKIT_URL/KEY/SECRET, "
               "DEEPGRAM_API_KEY, ELEVENLABS_API_KEY, OPENAI_API_KEY. See .env.example.")
-    cli.run_app(WorkerOptions(entrypoint_fnc=entrypoint))
+    cli.run_app(WorkerOptions(entrypoint_fnc=entrypoint, prewarm_fnc=prewarm))
