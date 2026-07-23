@@ -60,7 +60,7 @@ from app.session import SESSIONS  # noqa: E402
 from app.voice import conversation_fsm as fsm  # noqa: E402
 from app.voice import voice_config  # noqa: E402
 from app.voice.orchestrator import reset_state, seed_greeting, stream_turn  # noqa: E402
-from app.voice.system_prompt import voice_system_prompt  # noqa: E402
+from app.voice.voice_prompt import voice_system_prompt  # noqa: E402
 
 log = logging.getLogger("mehman.voice")
 log.setLevel(logging.INFO)

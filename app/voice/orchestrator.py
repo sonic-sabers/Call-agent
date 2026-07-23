@@ -42,7 +42,7 @@ from app.voice import conversation_fsm as fsm
 from app.voice import guardrails
 from app.voice.cart import BookingCart, harvest_args, harvest_result
 from app.voice.conversation_fsm import ConvStage
-from app.voice.system_prompt import voice_system_prompt
+from app.voice.voice_prompt import voice_system_prompt
 
 # Per-step timing, visible directly in the worker's own log (not just the
 # dashboard's "latency" event) — real-time "where did the time go" debugging.
@@ -136,6 +136,28 @@ def _emit(sink: Optional[EventSink], kind: str, payload: dict[str, Any]) -> None
             pass
 
 
+def _schema_grower() -> Callable[[ConvStage], list[dict]]:
+    """Per-turn tool-schema accumulator: once a tool is offered in a turn, it
+    stays offered (and keeps its position) for the rest of the turn, instead of
+    the offered set being recomputed (and reordered) from scratch every round.
+    A stage advance mid-turn (e.g. search -> quote) still ADDS the newly-legal
+    tools; nothing already offered is ever dropped. This keeps the `tools`
+    payload a stable, growing prefix across a turn's LLM calls so OpenAI's
+    prompt cache can reuse it, instead of invalidating on every stage change."""
+    all_schemas = {s["function"]["name"]: s for s in REGISTRY.tool_schemas()}
+    seen: set[str] = set()
+    order: list[str] = []
+
+    def grow(stage: ConvStage) -> list[dict]:
+        for name in fsm.offered_tools(stage):
+            if name not in seen and name in all_schemas:
+                seen.add(name)
+                order.append(name)
+        return [all_schemas[name] for name in order]
+
+    return grow
+
+
 def _harvest_confirmations(result: dict[str, Any], into: set[str]) -> None:
     """Collect tool-grounded references so the grounding guard can trust them."""
     def walk(node: Any) -> None:
@@ -217,6 +239,7 @@ def run_turn(
 
     # Lift GREETING off the floor so discovery tools are available immediately.
     st["stage"] = fsm.turn_floor(st["stage"])
+    grow_schemas = _schema_grower()
 
     tool_trace: list[str] = []
     gate_log: list[dict[str, Any]] = []
@@ -260,8 +283,7 @@ def run_turn(
 
     try:
         for _ in range(MAX_TOOL_ROUNDS + MAX_GUARD_RETRIES):
-            offered = fsm.offered_tools(st["stage"])
-            schemas = [s for s in REGISTRY.tool_schemas() if s["function"]["name"] in offered]
+            schemas = grow_schemas(st["stage"])
             resp = timed_completion(ctx.messages, schemas)
             msg = resp.choices[0].message
             ctx.messages.append(_assistant_to_dict(msg))
@@ -452,6 +474,7 @@ async def stream_turn(
     _ensure_system(ctx)
     ctx.messages.append({"role": "user", "content": user_message})
     st["stage"] = fsm.turn_floor(st["stage"])
+    grow_schemas = _schema_grower()
 
     t_turn = time.perf_counter()
     timing = {"llm_ms": 0, "llm_calls": 0, "tool_ms": 0,
@@ -481,8 +504,7 @@ async def stream_turn(
 
     try:
         for round_idx in range(MAX_TOOL_ROUNDS):
-            offered = fsm.offered_tools(st["stage"])
-            schemas = [s for s in REGISTRY.tool_schemas() if s["function"]["name"] in offered]
+            schemas = grow_schemas(st["stage"])
             log.info("stream_turn[%s]: +%dms round %d — stage=%s, %d schemas offered",
                       session_id, elapsed(), round_idx, st["stage"], len(schemas))
 
