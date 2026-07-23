@@ -67,20 +67,23 @@ class MehmanVoiceAgent(Agent):
 
     @staticmethod
     def _last_user_text(chat_ctx) -> str:
-        """Pull the most recent user utterance out of the LiveKit chat context."""
+        """Pull the most recent user utterance out of the LiveKit chat context
+        (livekit-agents 1.6: ChatMessage.role / .text_content / .content list)."""
         try:
             items = list(getattr(chat_ctx, "items", []) or [])
         except Exception:
             items = []
         for item in reversed(items):
-            if getattr(item, "role", None) == "user":
-                text = getattr(item, "text_content", None)
-                if callable(text):
-                    text = text()
-                if text is None:
-                    content = getattr(item, "content", "")
-                    text = " ".join(c for c in content if isinstance(c, str)) if isinstance(content, list) else str(content)
-                return (text or "").strip()
+            if getattr(item, "role", None) != "user":
+                continue
+            text = getattr(item, "text_content", None) or getattr(item, "raw_text_content", None)
+            if not text:
+                content = getattr(item, "content", None)
+                if isinstance(content, list):
+                    text = " ".join(c for c in content if isinstance(c, str))
+                elif isinstance(content, str):
+                    text = content
+            return (text or "").strip()
         return ""
 
     async def llm_node(self, chat_ctx, tools, model_settings):

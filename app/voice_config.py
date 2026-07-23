@@ -18,21 +18,40 @@ from __future__ import annotations
 
 from app.config import settings
 
+# Friendly ElevenLabs voice names → their public voice IDs. The plugin needs an
+# ID, not a name, so map the common ones and pass through anything that already
+# looks like an ID (~20-char token).
+_VOICE_IDS = {
+    "rachel": "21m00Tcm4TlvDq8ikWAM", "adam": "pNInz6obpgDQGcFmaJgB",
+    "bella": "EXAVITQu4vr4xnSDxMaL", "antoni": "ErXwobaYiN019PkySvjV",
+    "domi": "AZnzlk1XvdvUeBnXmlld", "elli": "MF3mGyEYCl7XYWbV9V6O",
+}
+
+
+def _resolve_voice_id(value: str) -> str:
+    v = (value or "").strip()
+    if v.lower() in _VOICE_IDS:
+        return _VOICE_IDS[v.lower()]
+    return v  # assume it's already an ElevenLabs voice ID
+
 
 def build_stt():
-    """Speech-to-text. Deepgram nova-3 by default."""
+    """Speech-to-text. Deepgram nova-3 by default. api_key omitted when unset so
+    the plugin can read DEEPGRAM_API_KEY from the environment itself."""
     from livekit.plugins import deepgram
-    return deepgram.STT(model=settings.stt_model, api_key=settings.deepgram_api_key)
+    kw = {"model": settings.stt_model}
+    if settings.deepgram_api_key:
+        kw["api_key"] = settings.deepgram_api_key
+    return deepgram.STT(**kw)
 
 
 def build_tts():
     """Text-to-speech. ElevenLabs eleven_turbo_v2_5 by default."""
     from livekit.plugins import elevenlabs
-    return elevenlabs.TTS(
-        model=settings.tts_model,
-        voice_id=settings.tts_voice_id,
-        api_key=settings.elevenlabs_api_key,
-    )
+    kw = {"model": settings.tts_model, "voice_id": _resolve_voice_id(settings.tts_voice_id)}
+    if settings.elevenlabs_api_key:
+        kw["api_key"] = settings.elevenlabs_api_key
+    return elevenlabs.TTS(**kw)
 
 
 def build_llm():
@@ -40,7 +59,10 @@ def build_llm():
     the real brain via the custom llm_node in the worker. Kept swappable so a
     fallback pipeline could use it directly."""
     from livekit.plugins import openai
-    return openai.LLM(model=settings.openai_model, api_key=settings.openai_api_key)
+    kw = {"model": settings.openai_model}
+    if settings.openai_api_key:
+        kw["api_key"] = settings.openai_api_key
+    return openai.LLM(**kw)
 
 
 def build_vad():
