@@ -127,23 +127,38 @@ h1 {
   margin: 0 auto;
 }
 
-.msg {
+.turn {
+  display: flex;
+  flex-direction: column;
   max-width: 85%;
+}
+.turn.user { align-self: flex-end; align-items: flex-end; }
+.turn.assistant { align-self: flex-start; align-items: flex-start; }
+
+.msg {
   padding: 8px 12px;
   border-radius: calc(var(--radius) - 2px);
   font-size: 13px;
   line-height: 1.4;
 }
 .msg.user {
-  align-self: flex-end;
   background: hsl(var(--primary));
   color: hsl(var(--primary-foreground));
 }
 .msg.assistant {
-  align-self: flex-start;
   background: hsl(var(--muted));
   color: hsl(var(--card-foreground));
   border: 1px solid hsl(var(--border));
+}
+
+/* generation / speaking timestamps under each bubble */
+.stamp {
+  margin-top: 3px;
+  padding: 0 2px;
+  font-size: 10px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  color: hsl(var(--muted-foreground));
+  letter-spacing: -0.02em;
 }
 
 .transcript::-webkit-scrollbar { width: 6px; }

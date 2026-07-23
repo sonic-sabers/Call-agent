@@ -9,12 +9,37 @@ let room = null;       // LiveKit room when a call is live
 let voiceReady = false;
 
 /* ---------------- transcript ---------------- */
-function addMsg(role, text) {
+// Format a Unix-ms instant as HH:MM:SS.mmm.
+function fmtTime(ms) {
+  const d = new Date(ms);
+  const p = (n, l = 2) => String(n).padStart(l, "0");
+  return `${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}.${p(d.getMilliseconds(), 3)}`;
+}
+
+// genTsSec = server time the reply was GENERATED (event ts, seconds float).
+// spoken time is stamped now, when it reaches the client and is spoken.
+function addMsg(role, text, genTsSec) {
   const t = $("transcript");
   t.querySelector(".empty")?.remove();
+
+  const turn = el("div", `turn ${role}`);
   const m = el("div", `msg ${role}`);
   m.textContent = text;
-  t.appendChild(m);
+  turn.appendChild(m);
+
+  const spk = Date.now();
+  const gen = genTsSec ? Math.round(genTsSec * 1000) : spk;
+  const stamp = el("div", "stamp");
+  if (role === "assistant") {
+    const d = spk - gen;
+    const delta = d >= 0 && d < 60000 ? ` · +${d}ms` : "";
+    stamp.textContent = `generated ${fmtTime(gen)}  ·  spoken ${fmtTime(spk)}${delta}`;
+  } else {
+    stamp.textContent = fmtTime(spk);
+  }
+  turn.appendChild(stamp);
+
+  t.appendChild(turn);
   t.scrollTop = t.scrollHeight;
 }
 
@@ -37,8 +62,8 @@ function connectBus() {
         voiceReady = !!p.voice_ready;
         setBadge(voiceReady ? "Voice ready" : "Text-only (voice not configured)", voiceReady);
         break;
-      case "user": addMsg("user", p.text); break;
-      case "assistant": addMsg("assistant", p.text); break;
+      case "user": addMsg("user", p.text, ev.ts); break;
+      case "assistant": addMsg("assistant", p.text, ev.ts); break;
     }
   };
 }
