@@ -18,6 +18,11 @@ Guardrails here (all deterministic, no LLM):
                           reads fine on WhatsApp is unbearable over voice, so we
                           flag over-long replies back to the model to re-say
                           briefly. Only active in voice mode.
+  * grounding_guard    — a confirmation/booking reference may only be spoken if a
+                          tool actually returned it (no invented PMS refs).
+  * card_guard         — never accept, store, log, or speak raw card data. Detects
+                          a PAN / CVV / expiry and redacts it (guest input) or
+                          rejects the reply (agent output).
 
 A guardrail result is (ok, text, correction). ok=False means: do not speak;
 feed ``correction`` back to the model as a system turn and let it retry.
@@ -67,6 +72,47 @@ _LENGTH_CORRECTION = (
     "lists and detail; the guest is on a voice call, not reading a screen."
 )
 
+# --- grounding: confirmation / booking references ---------------------------
+_CONF_REF_RE = re.compile(
+    r"\b(?:confirmation|booking|reference|invoice)\s+(?:number|code|no\.?|id|ref)?\s*"
+    r"(?:is\s+)?([A-Z]{2,}[-A-Z0-9]{3,})\b", re.I)
+_GROUNDING_CORRECTION = (
+    "STOP: you stated a confirmation/booking reference that no tool returned. "
+    "Only speak a reference a tool actually produced (e.g. the pms_ref from a "
+    "successful payment). Remove it or take the step that generates it."
+)
+
+# --- card-data (PCI): PAN / CVV / expiry ------------------------------------
+_PAN_RE = re.compile(r"\b(?:\d[ -]?){13,19}\b")
+_CVV_RE = re.compile(r"\bcvv\b\s*(?:is\s*)?\d{3,4}", re.I)
+_EXP_RE = re.compile(r"\bexpiry\b.*?\d{1,2}\s*/\s*\d{2,4}", re.I)
+_CARD_CORRECTION = (
+    "STOP: never speak or request raw card numbers. Offer the secure payment "
+    "link instead and never read card digits aloud."
+)
+
+
+def ungrounded_confirmations(text: str, known: set[str]) -> list[str]:
+    """Confirmation/booking refs in the text that no tool produced."""
+    out = []
+    for m in _CONF_REF_RE.finditer(text or ""):
+        ref = m.group(1)
+        if ref not in known and not any(ref in k or k in ref for k in known):
+            out.append(ref)
+    return out
+
+
+def contains_card_data(text: str) -> bool:
+    return bool(_PAN_RE.search(text or "") or _CVV_RE.search(text or "")
+                or _EXP_RE.search(text or ""))
+
+
+def redact_card_data(text: str) -> str:
+    text = _PAN_RE.sub("[REDACTED-PAN]", text or "")
+    text = _CVV_RE.sub("[REDACTED-CVV]", text)
+    text = _EXP_RE.sub("[REDACTED-EXPIRY]", text)
+    return text
+
 
 @dataclass
 class GuardResult:
@@ -91,7 +137,8 @@ def _active_booking(ctx: Any):
     return booking_store.get(ctx.active_booking_id)
 
 
-def check(text: str, ctx: Any, *, voice: bool) -> GuardResult:
+def check(text: str, ctx: Any, *, voice: bool,
+          known_confirmations: Optional[set[str]] = None) -> GuardResult:
     """Run every guardrail in order. First failure short-circuits with the
     correction to feed back to the model."""
     # 1. Money guard (Law 1) — hardest rule, checked first.
@@ -106,7 +153,15 @@ def check(text: str, ctx: Any, *, voice: bool) -> GuardResult:
         if not paid:
             return GuardResult(False, text, _CONFIRM_CORRECTION, guard="confirmation")
 
-    # 3. Voice length guard — spoken output only.
+    # 3. Grounding guard — a spoken reference must have come from a tool.
+    if ungrounded_confirmations(text, known_confirmations or set()):
+        return GuardResult(False, text, _GROUNDING_CORRECTION, guard="grounding")
+
+    # 4. Card-data guard — never read card digits aloud.
+    if contains_card_data(text):
+        return GuardResult(False, text, _CARD_CORRECTION, guard="card")
+
+    # 5. Voice length guard — spoken output only.
     if voice and len(text or "") > VOICE_MAX_CHARS:
         return GuardResult(False, text, _LENGTH_CORRECTION, guard="length")
 

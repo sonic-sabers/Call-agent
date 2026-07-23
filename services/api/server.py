@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import asyncio
 import sys
+from collections import deque
 from pathlib import Path
 
 # Repo root on path so `app.*` imports resolve when run as services.api.server.
@@ -56,10 +57,14 @@ app = FastAPI(title="Mehman Voice API", version="1.0.0")
 
 class EventBus:
     """Fans out live events (transcript, tool calls, gate decisions, cards,
-    phase changes) to every connected dashboard socket."""
+    phase changes) to every connected dashboard socket, and keeps a short replay
+    buffer so a socket that connects mid-call still sees recent context."""
+
+    REPLAY = 200
 
     def __init__(self) -> None:
         self._clients: set[WebSocket] = set()
+        self._recent: deque[dict] = deque(maxlen=self.REPLAY)
 
     async def register(self, ws: WebSocket) -> None:
         await ws.accept()
@@ -68,7 +73,15 @@ class EventBus:
     def unregister(self, ws: WebSocket) -> None:
         self._clients.discard(ws)
 
+    async def replay_to(self, ws: WebSocket) -> None:
+        for msg in list(self._recent):
+            try:
+                await ws.send_json(msg)
+            except Exception:
+                return
+
     async def broadcast(self, message: dict) -> None:
+        self._recent.append(message)
         dead: list[WebSocket] = []
         for ws in list(self._clients):
             try:
@@ -92,6 +105,7 @@ async def ws_events(ws: WebSocket) -> None:
     try:
         await ws.send_json({"kind": "hello", "payload": {"voice_ready": settings.voice_ready,
                                                           "stack": voice_config.describe()}})
+        await bus.replay_to(ws)  # recent context for a socket joining mid-call
         while True:
             await ws.receive_text()  # client keep-alive; we ignore contents
     except WebSocketDisconnect:
@@ -108,8 +122,10 @@ class IngestIn(BaseModel):
 
 
 @app.post("/ingest")
+@app.post("/internal/events")
 async def ingest(body: IngestIn) -> JSONResponse:
-    """The voice worker posts each live event here; we fan it out to dashboards."""
+    """The voice worker posts each live event here; we fan it out to dashboards.
+    Available as /voice/ingest and /voice/internal/events (mounted under /voice)."""
     await bus.broadcast(body.model_dump())
     return JSONResponse({"ok": True, "subscribers": bus.count})
 
@@ -228,8 +244,71 @@ class ResetIn(BaseModel):
 
 @app.post("/reset")
 def reset(body: ResetIn) -> JSONResponse:
+    from app.orchestrator import reset_state
     SESSIONS.reset(body.session_id)
+    reset_state(body.session_id)  # clear stage + cart + grounded confirmations
     return JSONResponse({"ok": True, "session_id": body.session_id})
+
+
+# ---------------------------------------------------------------------------
+# Payment sim: a stand-in hosted-checkout page + webhook that drives the saga
+# ---------------------------------------------------------------------------
+
+_PAY_PAGE = """<!doctype html><html><head><meta charset=utf-8>
+<meta name=viewport content="width=device-width,initial-scale=1">
+<title>Mehman — Secure Payment</title>
+<style>body{{font-family:-apple-system,system-ui,sans-serif;background:#0e1116;color:#e6edf3;
+display:flex;min-height:100vh;margin:0;align-items:center;justify-content:center}}
+.card{{background:#161b22;border:1px solid #2a323d;border-radius:14px;padding:28px;max-width:340px;width:100%;text-align:center}}
+h1{{font-size:16px}}.amt{{font-size:28px;font-weight:700;color:#f0883e;margin:12px 0}}
+button{{width:100%;padding:12px;border:0;border-radius:8px;font-size:15px;font-weight:600;cursor:pointer;margin-top:8px}}
+.pay{{background:#3fb950;color:#04260f}}.fail{{background:#21262d;color:#8b98a5}}
+#msg{{margin-top:14px;font-size:13px;color:#8b98a5}}</style></head>
+<body><div class=card><h1>Mehman · Secure Payment</h1>
+<div class=amt>{amount}</div><div>Booking {booking_id}</div>
+<button class=pay onclick="pay('success')">Pay now (simulate success)</button>
+<button class=fail onclick="pay('failure')">Simulate failure</button>
+<div id=msg></div></div>
+<script>async function pay(outcome){{document.getElementById('msg').textContent='Processing…';
+const r=await fetch(location.pathname+'/complete',{{method:'POST',headers:{{'Content-Type':'application/json'}},
+body:JSON.stringify({{outcome}})}});const d=await r.json();
+document.getElementById('msg').textContent=d.ok?('✅ '+(d.payment_status||'done')+' — you can return to your call.'):('⚠️ '+(d.detail||'error'));}}</script>
+</body></html>"""
+
+
+@app.get("/pay/{booking_id}")
+def pay_page(booking_id: str):
+    from fastapi.responses import HTMLResponse
+    b = booking_store.get(booking_id)
+    amount = _booking_row(b)["grand_total"] if b else "—"
+    return HTMLResponse(_PAY_PAGE.format(booking_id=booking_id, amount=amount))
+
+
+class PayCompleteIn(BaseModel):
+    outcome: str = "success"  # success | failure
+
+
+@app.post("/pay/{booking_id}/complete")
+async def pay_complete(booking_id: str, body: PayCompleteIn) -> JSONResponse:
+    """Simulated hosted-checkout callback. Drives the same money->PMS saga the
+    voice/text agent uses, then broadcasts the outcome to the dashboard."""
+    from app.domain.mocks import controls
+    from app.tools.payment import reconcile_paid
+    b = booking_store.get(booking_id)
+    if b is None:
+        return JSONResponse({"ok": False, "detail": "unknown booking"}, status_code=404)
+    if body.outcome == "failure":
+        await bus.broadcast({"kind": "card", "payload": {"kind": "payment_failed",
+                            "payload": {"booking_id": booking_id}}, "session_id": booking_id})
+        return JSONResponse({"ok": True, "payment_status": "failed"})
+    controls.payment_outcome = "success"  # type: ignore[assignment]
+    ok = reconcile_paid(booking_id)
+    b2 = booking_store.get(booking_id)
+    await bus.broadcast({"kind": "card", "payload": {"kind": "booking_confirmed",
+                        "payload": {"booking_id": booking_id, "state": b2.state if b2 else None}},
+                        "session_id": booking_id})
+    return JSONResponse({"ok": True, "payment_status": "success", "reconciled": ok,
+                         "state": b2.state if b2 else None})
 
 
 # ---------------------------------------------------------------------------
