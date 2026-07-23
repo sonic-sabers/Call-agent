@@ -1,7 +1,15 @@
+# --- core API + domain (text-sim runs on just these) ---
 fastapi>=0.110
 uvicorn[standard]>=0.29
 openai>=1.30
 python-dotenv>=1.0
-psycopg[binary]>=3.1
 httpx>=0.27
+psycopg[binary]>=3.1
 pytest>=8.0
+
+# --- voice stack (only the worker process needs these) ---
+livekit-agents>=1.0
+livekit-plugins-deepgram
+livekit-plugins-elevenlabs
+livekit-plugins-openai
+livekit-plugins-silero

@@ -1,0 +1,135 @@
+"""Mehman Voice — LiveKit agent worker (speech-to-speech).
+
+This is the voice front-end. The pipeline is:
+
+    mic  ->  Deepgram STT  ->  [HARD-GATE ORCHESTRATOR]  ->  ElevenLabs TTS  ->  speaker
+                                       ^
+                              Silero VAD decides turns
+
+The crucial design choice: we do NOT let LiveKit run its own LLM + tool loop.
+We override ``Agent.llm_node`` so that every user turn is handled by our
+``orchestrator.run_turn`` — the same hard-gated brain the text-sim uses. That
+means the conversation FSM veto and the output guardrails sit *between* STT and
+TTS: nothing is ever spoken until it clears both gates.
+
+The STT / TTS / VAD components are built by ``app.voice_config`` from .env, so
+the entire speech stack is swappable without touching this file.
+
+Every step (user transcript, tool call, veto, guard, UI card, agent reply) is
+POSTed to the API's /ingest endpoint so the operator dashboard shows the call
+live.
+
+Run (after the API is up), from the repo root:
+    python services/voice_agent/worker.py dev
+"""
+
+from __future__ import annotations
+
+import asyncio
+import sys
+from pathlib import Path
+
+_ROOT = Path(__file__).resolve().parents[2]
+if str(_ROOT) not in sys.path:
+    sys.path.insert(0, str(_ROOT))
+
+import httpx  # noqa: E402
+
+from livekit.agents import (  # noqa: E402
+    Agent,
+    AgentSession,
+    JobContext,
+    WorkerOptions,
+    cli,
+)
+
+from app import voice_config  # noqa: E402
+from app.config import settings  # noqa: E402
+from app.orchestrator import run_turn  # noqa: E402
+
+GREETING = "Hi, thanks for calling Mehman! Where are you thinking of staying?"
+
+
+def _post_event(event: dict) -> None:
+    """Fire an event to the dashboard bus. Best-effort; never blocks the call."""
+    try:
+        httpx.post(settings.api_ingest_url, json=event, timeout=2.0)
+    except Exception:
+        pass
+
+
+class MehmanVoiceAgent(Agent):
+    """A LiveKit Agent whose 'LLM' is our hard-gated orchestrator."""
+
+    def __init__(self, session_id: str) -> None:
+        super().__init__(instructions="Mehman reservation agent (orchestrator-driven).")
+        self._session_id = session_id
+
+    @staticmethod
+    def _last_user_text(chat_ctx) -> str:
+        """Pull the most recent user utterance out of the LiveKit chat context."""
+        try:
+            items = list(getattr(chat_ctx, "items", []) or [])
+        except Exception:
+            items = []
+        for item in reversed(items):
+            if getattr(item, "role", None) == "user":
+                text = getattr(item, "text_content", None)
+                if callable(text):
+                    text = text()
+                if text is None:
+                    content = getattr(item, "content", "")
+                    text = " ".join(c for c in content if isinstance(c, str)) if isinstance(content, list) else str(content)
+                return (text or "").strip()
+        return ""
+
+    async def llm_node(self, chat_ctx, tools, model_settings):
+        """Handle one turn: run the orchestrator, then yield its vetted reply.
+
+        The orchestrator is synchronous (blocking OpenAI + tool calls), so we
+        run it off the event loop. Its per-step events are streamed to the
+        dashboard via the sink. Only the final gate-cleared text is yielded to
+        TTS."""
+        user_text = self._last_user_text(chat_ctx)
+        if not user_text:
+            return
+
+        def sink(ev: dict) -> None:
+            _post_event({**ev, "session_id": self._session_id, "channel": "voice"})
+
+        result = await asyncio.to_thread(
+            run_turn, self._session_id, user_text, voice=True, on_event=sink
+        )
+        reply = result.get("reply") or ""
+        if reply:
+            yield reply
+
+
+async def entrypoint(ctx: JobContext) -> None:
+    await ctx.connect()
+    session_id = ctx.room.name or "voice"
+
+    session = AgentSession(
+        stt=voice_config.build_stt(),
+        tts=voice_config.build_tts(),
+        vad=voice_config.build_vad(),
+        # llm is required by some pipelines; our llm_node override is the brain.
+        llm=voice_config.build_llm(),
+    )
+
+    _post_event({"kind": "call_started", "payload": {"room": session_id,
+                                                      "stack": voice_config.describe()},
+                 "session_id": session_id, "channel": "voice"})
+
+    await session.start(agent=MehmanVoiceAgent(session_id), room=ctx.room)
+    # Greet immediately so the caller hears a warm human-style open.
+    await session.say(GREETING)
+    _post_event({"kind": "assistant", "payload": {"text": GREETING, "voice": True},
+                 "session_id": session_id, "channel": "voice"})
+
+
+if __name__ == "__main__":
+    if not settings.voice_ready:
+        print("[worker] WARNING: voice stack not fully configured. Need LIVEKIT_URL/KEY/SECRET, "
+              "DEEPGRAM_API_KEY, ELEVENLABS_API_KEY, OPENAI_API_KEY. See .env.example.")
+    cli.run_app(WorkerOptions(entrypoint_fnc=entrypoint))
