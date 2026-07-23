@@ -26,6 +26,7 @@ Run (after the API is up), from the repo root:
 from __future__ import annotations
 
 import asyncio
+import logging
 import sys
 from pathlib import Path
 
@@ -46,6 +47,9 @@ from livekit.agents import (  # noqa: E402
 from app import voice_config  # noqa: E402
 from app.config import settings  # noqa: E402
 from app.orchestrator import run_turn  # noqa: E402
+
+log = logging.getLogger("mehman.voice")
+log.setLevel(logging.INFO)
 
 GREETING = "Hi, thanks for calling Mehman! Where are you thinking of staying?"
 
@@ -95,15 +99,24 @@ class MehmanVoiceAgent(Agent):
         TTS."""
         user_text = self._last_user_text(chat_ctx)
         if not user_text:
+            roles = [getattr(i, "role", "?") for i in getattr(chat_ctx, "items", []) or []]
+            log.warning("llm_node: no user text extracted; chat_ctx roles=%s", roles)
             return
+        log.info("llm_node: user said %r", user_text)
 
         def sink(ev: dict) -> None:
             _post_event({**ev, "session_id": self._session_id, "channel": "voice"})
 
-        result = await asyncio.to_thread(
-            run_turn, self._session_id, user_text, voice=True, on_event=sink
-        )
+        try:
+            result = await asyncio.to_thread(
+                run_turn, self._session_id, user_text, voice=True, on_event=sink
+            )
+        except Exception:
+            log.exception("llm_node: orchestrator crashed")
+            yield "Sorry, I hit a problem on my side. Could you say that again?"
+            return
         reply = result.get("reply") or ""
+        log.info("llm_node: replying %r (stage=%s)", reply[:120], result.get("stage"))
         if reply:
             yield reply
 
@@ -111,6 +124,7 @@ class MehmanVoiceAgent(Agent):
 async def entrypoint(ctx: JobContext) -> None:
     await ctx.connect()
     session_id = ctx.room.name or "voice"
+    log.info("entrypoint: agent joining room %s | stack=%s", session_id, voice_config.describe())
 
     session = AgentSession(
         stt=voice_config.build_stt(),
@@ -120,11 +134,18 @@ async def entrypoint(ctx: JobContext) -> None:
         llm=voice_config.build_llm(),
     )
 
+    # STT visibility: log every transcript so we can see if the mic is heard.
+    @session.on("user_input_transcribed")
+    def _on_stt(ev) -> None:
+        log.info("STT transcript: %r (final=%s)", getattr(ev, "transcript", ev),
+                 getattr(ev, "is_final", "?"))
+
     _post_event({"kind": "call_started", "payload": {"room": session_id,
                                                       "stack": voice_config.describe()},
                  "session_id": session_id, "channel": "voice"})
 
     await session.start(agent=MehmanVoiceAgent(session_id), room=ctx.room)
+    log.info("entrypoint: session started; greeting")
     # Greet immediately so the caller hears a warm human-style open.
     await session.say(GREETING)
     _post_event({"kind": "assistant", "payload": {"text": GREETING, "voice": True},
