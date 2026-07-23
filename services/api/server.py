@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import asyncio
 import sys
+import time
 from collections import deque
 from pathlib import Path
 
@@ -303,6 +304,7 @@ async def pay_complete(booking_id: str, body: PayCompleteIn) -> JSONResponse:
         return JSONResponse({"ok": True, "payment_status": "failed"})
     controls.payment_outcome = "success"  # type: ignore[assignment]
     ok = reconcile_paid(booking_id)
+    _invalidate_bookings_cache()  # reflect the confirmed booking immediately
     b2 = booking_store.get(booking_id)
     await bus.broadcast({"kind": "card", "payload": {"kind": "booking_confirmed",
                         "payload": {"booking_id": booking_id, "state": b2.state if b2 else None}},
@@ -358,8 +360,22 @@ def _booking_row(b) -> dict:
     }
 
 
+# Short TTL cache: the dashboard polls /bookings every few seconds (and there may
+# be several tabs). Coalesce bursts into one DB read so Neon isn't hammered / rate
+# limited. 2s staleness is fine for an ops view; a payment webhook busts it.
+_BOOKINGS_TTL = 2.0
+_bookings_cache: dict = {"at": 0.0, "data": None}
+
+
+def _invalidate_bookings_cache() -> None:
+    _bookings_cache["data"] = None
+
+
 @app.get("/bookings")
 def bookings() -> JSONResponse:
+    now = time.monotonic()
+    if _bookings_cache["data"] is not None and now - _bookings_cache["at"] < _BOOKINGS_TTL:
+        return JSONResponse(_bookings_cache["data"])
     rows = [_booking_row(b) for b in booking_store.list()]
     rows.sort(key=lambda r: r.get("created_at") or "", reverse=True)
     confirmed = [r for r in rows if r["is_confirmed"]]
@@ -373,7 +389,9 @@ def bookings() -> JSONResponse:
         "upsell_revenue": format_inr(upsell_rev),
         "upsell_attach_rate_pct": round(with_upsell / len(confirmed) * 100) if confirmed else 0,
     }
-    return JSONResponse({"summary": summary, "bookings": rows})
+    payload = {"summary": summary, "bookings": rows}
+    _bookings_cache.update(at=now, data=payload)
+    return JSONResponse(payload)
 
 
 @app.get("/bookings/{booking_id}")

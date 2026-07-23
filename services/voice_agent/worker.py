@@ -81,12 +81,70 @@ def _sentences(text: str):
             yield chunk
 
 
+# High-frequency events where only the LATEST matters — the dispatcher collapses
+# a burst of these into one POST so the dashboard bus (and DB behind /bookings)
+# isn't hammered. Transcript/tool/gate events are always sent in order.
+_COALESCE = {"cart", "phase", "latency"}
+
+
+class _EventDispatcher:
+    """Non-blocking, batched, throttled sink for dashboard events.
+
+    CRITICAL: posting must NEVER block the audio event loop. Callers only
+    enqueue (instant); a single background task drains the queue, coalesces the
+    high-frequency kinds, and POSTs them over a shared AsyncClient with a small
+    throttle. Under load, events are dropped rather than blocking the call.
+    """
+
+    def __init__(self, url: str) -> None:
+        self.url = url
+        self._q: asyncio.Queue = asyncio.Queue(maxsize=256)
+        self._client: httpx.AsyncClient | None = None
+        self._task: asyncio.Task | None = None
+        self._dropped = 0
+
+    def start(self) -> None:
+        if self._task is None or self._task.done():
+            self._client = httpx.AsyncClient(timeout=3.0)
+            self._task = asyncio.create_task(self._run())
+
+    def post(self, event: dict) -> None:
+        try:
+            self._q.put_nowait(event)
+        except asyncio.QueueFull:
+            self._dropped += 1  # never block the call to talk to the dashboard
+
+    async def _run(self) -> None:
+        while True:
+            first = await self._q.get()
+            batch = [first]
+            while not self._q.empty() and len(batch) < 100:
+                batch.append(self._q.get_nowait())
+            # Coalesce: keep only the last of each high-frequency kind; preserve
+            # order of the rest.
+            latest: dict[str, dict] = {}
+            ordered: list[dict] = []
+            for e in batch:
+                if e.get("kind") in _COALESCE:
+                    latest[e["kind"]] = e
+                else:
+                    ordered.append(e)
+            ordered.extend(latest.values())
+            for e in ordered:
+                try:
+                    await self._client.post(self.url, json=e)
+                except Exception:
+                    pass
+            await asyncio.sleep(0.05)  # throttle: at most ~20 flushes/sec
+
+
+_dispatcher = _EventDispatcher(settings.api_ingest_url)
+
+
 def _post_event(event: dict) -> None:
-    """Fire an event to the dashboard bus. Best-effort; never blocks the call."""
-    try:
-        httpx.post(settings.api_ingest_url, json=event, timeout=2.0)
-    except Exception:
-        pass
+    """Enqueue a dashboard event. Instant + non-blocking; the background
+    dispatcher batches/throttles the actual HTTP POSTs off the audio path."""
+    _dispatcher.post(event)
 
 
 class MehmanVoiceAgent(Agent):
@@ -224,6 +282,7 @@ def prewarm(proc) -> None:
 
 async def entrypoint(ctx: JobContext) -> None:
     await ctx.connect()
+    _dispatcher.start()  # background, non-blocking dashboard event posting
     session_id = ctx.room.name or "voice"
     log.info("entrypoint: agent joining room %s | stack=%s", session_id, voice_config.describe())
 
