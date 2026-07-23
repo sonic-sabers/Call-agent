@@ -298,8 +298,13 @@ async def _run_cascade(ctx: JobContext, session_id: str) -> None:
     log.info("cascade[%s]: joining | stack=%s", session_id, voice_config.describe())
     vad = (ctx.proc.userdata.get("vad") if getattr(ctx, "proc", None) else None) \
         or voice_config.build_vad()
+    # Reuse the prewarmed TTS instance so its ElevenLabs websocket connection
+    # (opened during prewarm, before any call arrived) is already up — a cold
+    # connection here cost 4-5s on the very first "say()" of a fresh process.
+    tts = (ctx.proc.userdata.get("tts") if getattr(ctx, "proc", None) else None) \
+        or voice_config.build_tts()
     session = AgentSession(
-        stt=voice_config.build_stt(), tts=voice_config.build_tts(), vad=vad,
+        stt=voice_config.build_stt(), tts=tts, vad=vad,
         llm=voice_config.build_llm(), **voice_config.session_tuning(),
     )
     _attach_transcript(session, session_id, assistant=False)
@@ -350,7 +355,17 @@ async def _run_realtime(ctx: JobContext, session_id: str) -> None:
     log.info("realtime[%s]: joining (model=%s voice=%s)", session_id, REALTIME_MODEL, REALTIME_VOICE)
     agent = Agent(instructions=voice_system_prompt() + REALTIME_SUFFIX,
                   tools=build_domain_tools(session_id))
-    session = AgentSession(llm=lkopenai.realtime.RealtimeModel(model=REALTIME_MODEL, voice=REALTIME_VOICE))
+    rt_kwargs = {"model": REALTIME_MODEL, "voice": REALTIME_VOICE}
+    # Pin the input transcription to English, else the displayed transcript
+    # mis-detects languages ("Bu kadar", "виртуально") even when the model
+    # understands the audio fine.
+    try:
+        from livekit.plugins.openai.realtime.realtime_model import AudioTranscription
+        rt_kwargs["input_audio_transcription"] = AudioTranscription(
+            model="gpt-4o-mini-transcribe", language="en")
+    except Exception as exc:
+        log.warning("realtime[%s]: could not pin transcription language (%s)", session_id, exc)
+    session = AgentSession(llm=lkopenai.realtime.RealtimeModel(**rt_kwargs))
     _attach_transcript(session, session_id, assistant=True)
     _attach_metrics(session, session_id)
     _post_event({"kind": "call_started", "payload": {"room": session_id, "mode": "realtime",
@@ -368,7 +383,8 @@ async def _run_realtime(ctx: JobContext, session_id: str) -> None:
 
 def prewarm(proc) -> None:
     """Runs ONCE per worker process, before a call is routed to it, so VAD load,
-    the DB connection, and the OpenAI client don't cold-start on connect."""
+    the DB connection, the OpenAI client, and the ElevenLabs TTS websocket don't
+    cold-start on connect."""
     import time as _t
     t0 = _t.perf_counter()
     try:
@@ -385,6 +401,16 @@ def prewarm(proc) -> None:
         _get_aclient()
     except Exception:
         pass
+    # The ElevenLabs plugin opens its websocket lazily on first synthesize —
+    # that handshake alone measured 4-5s on a call's first "say()". Firing a
+    # throwaway synth here (off any room, audio discarded) pays that cost
+    # before a real call arrives instead of during the greeting.
+    try:
+        tts = voice_config.build_tts()
+        asyncio.run(tts.synthesize("hi").collect())
+        proc.userdata["tts"] = tts
+    except Exception as exc:
+        log.warning("prewarm: TTS warmup skipped (%s)", exc)
     log.info("prewarm: warm in %dms (mode=%s)", round((_t.perf_counter() - t0) * 1000), VOICE_MODE)
 
 
