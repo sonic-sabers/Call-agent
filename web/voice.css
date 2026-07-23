@@ -12,23 +12,7 @@
   --destructive-foreground: 0 0% 98%;
   --success: 142 71% 45%;
   --radius: 0.75rem;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: 240 10% 4%;
-    --foreground: 0 0% 98%;
-    --card: 240 6% 8%;
-    --card-foreground: 0 0% 98%;
-    --border: 240 4% 16%;
-    --muted: 240 4% 14%;
-    --muted-foreground: 240 5% 65%;
-    --primary: 0 0% 98%;
-    --primary-foreground: 240 5.9% 10%;
-    --destructive: 0 63% 55%;
-    --destructive-foreground: 0 0% 98%;
-    --success: 142 60% 50%;
-  }
+  color-scheme: light;
 }
 
 * { box-sizing: border-box; }
