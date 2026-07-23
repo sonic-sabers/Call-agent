@@ -45,9 +45,9 @@ from app.registry import REGISTRY
 from app.session import SESSIONS, SessionContext
 
 # Per-step timing, visible directly in the worker's own log (not just the
-# dashboard's "latency" event) — turn on for real-time "where did the time
-# go" debugging: logging.getLogger("mehman.orchestrator").setLevel(INFO).
+# dashboard's "latency" event) — real-time "where did the time go" debugging.
 log = logging.getLogger("mehman.orchestrator")
+log.setLevel(logging.INFO)
 
 MAX_TOOL_ROUNDS = 6
 MAX_GUARD_RETRIES = 1
