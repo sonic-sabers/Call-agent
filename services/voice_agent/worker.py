@@ -67,7 +67,7 @@ log.setLevel(logging.INFO)
 
 VOICE_MODE = os.getenv("VOICE_MODE", "cascade").strip().lower()
 REALTIME_MODEL = os.getenv("REALTIME_MODEL", "gpt-realtime")
-REALTIME_VOICE = os.getenv("REALTIME_VOICE", "marin")
+REALTIME_VOICE = os.getenv("REALTIME_VOICE", "sage")  # warm/calm; try coral, ballad, marin
 
 # Discloses the AI in the opening line (satisfies the prompt's disclosure rule)
 # and is seeded into orchestrator history so Mira doesn't re-introduce herself.
@@ -76,8 +76,15 @@ GREETING = ("Namaste, thanks for calling Mehman. I'm Mira, your virtual "
             "or Coorg? Tell me your dates and how many guests.")
 
 # Realtime speaks directly, so instruct it to lean on tools for anything factual.
+# The DELIVERY block shapes tone — realtime follows spoken-style instructions, so
+# this is how you get an ElevenLabs-"Zara"-like calm/warm feel without ElevenLabs.
 REALTIME_SUFFIX = (
-    "\n\n## Voice (realtime) rules\n"
+    "\n\n## Voice delivery (how you sound)\n"
+    "Speak in a calm, warm, reassuring tone — like a gentle, unhurried front-desk "
+    "host. Keep the pace relaxed and slightly slow, with natural soft pauses. Low, "
+    "steady energy; never rushed, chirpy, or salesy. Let sentences settle. Smile "
+    "in your voice.\n\n"
+    "## Voice (realtime) rules\n"
     "You are on a live phone call. Keep replies to one or two short sentences. "
     "NEVER state a price, total, availability, or confirmation from memory — "
     "ALWAYS call the matching tool first and say only what it returns. Place a "
@@ -298,13 +305,8 @@ async def _run_cascade(ctx: JobContext, session_id: str) -> None:
     log.info("cascade[%s]: joining | stack=%s", session_id, voice_config.describe())
     vad = (ctx.proc.userdata.get("vad") if getattr(ctx, "proc", None) else None) \
         or voice_config.build_vad()
-    # Reuse the prewarmed TTS instance so its ElevenLabs websocket connection
-    # (opened during prewarm, before any call arrived) is already up — a cold
-    # connection here cost 4-5s on the very first "say()" of a fresh process.
-    tts = (ctx.proc.userdata.get("tts") if getattr(ctx, "proc", None) else None) \
-        or voice_config.build_tts()
     session = AgentSession(
-        stt=voice_config.build_stt(), tts=tts, vad=vad,
+        stt=voice_config.build_stt(), tts=voice_config.build_tts(), vad=vad,
         llm=voice_config.build_llm(), **voice_config.session_tuning(),
     )
     _attach_transcript(session, session_id, assistant=False)
@@ -383,8 +385,7 @@ async def _run_realtime(ctx: JobContext, session_id: str) -> None:
 
 def prewarm(proc) -> None:
     """Runs ONCE per worker process, before a call is routed to it, so VAD load,
-    the DB connection, the OpenAI client, and the ElevenLabs TTS websocket don't
-    cold-start on connect."""
+    the DB connection, and the OpenAI client don't cold-start on connect."""
     import time as _t
     t0 = _t.perf_counter()
     try:
@@ -401,16 +402,6 @@ def prewarm(proc) -> None:
         _get_aclient()
     except Exception:
         pass
-    # The ElevenLabs plugin opens its websocket lazily on first synthesize —
-    # that handshake alone measured 4-5s on a call's first "say()". Firing a
-    # throwaway synth here (off any room, audio discarded) pays that cost
-    # before a real call arrives instead of during the greeting.
-    try:
-        tts = voice_config.build_tts()
-        asyncio.run(tts.synthesize("hi").collect())
-        proc.userdata["tts"] = tts
-    except Exception as exc:
-        log.warning("prewarm: TTS warmup skipped (%s)", exc)
     log.info("prewarm: warm in %dms (mode=%s)", round((_t.perf_counter() - t0) * 1000), VOICE_MODE)
 
 
