@@ -62,9 +62,13 @@ cp .env.example .env                     # add OPENAI_API_KEY (+ voice keys for 
 **2. Start the API + console:**
 
 ```bash
-uvicorn services.api.server:app --reload --port 8000
-# open http://127.0.0.1:8000  → the operator console
+uvicorn app.main:app --reload --port 8000
+# open http://127.0.0.1:8000        → the WhatsApp-style text chat
+# open http://127.0.0.1:8000/voice  → the voice operator console
 ```
+
+(`services.api.server:app` is mounted at `/voice` inside `app.main`; you can
+still run it standalone on its own port if you only want the voice product.)
 
 **3. Text-sim (no voice creds needed):** type in the console's sim box. You'll see
 the transcript, tool calls, FSM vetoes, guardrail hits, the booking lifecycle rail,

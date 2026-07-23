@@ -82,7 +82,7 @@ def load_settings() -> Settings:
         tts_model=os.getenv("TTS_MODEL", "eleven_turbo_v2_5"),
         tts_voice_id=os.getenv("TTS_VOICE_ID", "Rachel"),
         vad_provider=os.getenv("VAD_PROVIDER", "silero"),
-        api_ingest_url=os.getenv("API_INGEST_URL", "http://127.0.0.1:8000/ingest"),
+        api_ingest_url=os.getenv("API_INGEST_URL", "http://127.0.0.1:8000/voice/ingest"),
     )
 
 

@@ -78,7 +78,7 @@ function handleCard(ev) {
 /* ---------------- WS bus ---------------- */
 function connectBus() {
   const proto = location.protocol === "https:" ? "wss" : "ws";
-  const ws = new WebSocket(`${proto}://${location.host}/ws`);
+  const ws = new WebSocket(`${proto}://${location.host}/voice/ws`);
   ws.onopen = () => { $("wsState").textContent = "bus live"; $("wsState").className = "pill pill-on"; };
   ws.onclose = () => {
     $("wsState").textContent = "bus offline"; $("wsState").className = "pill pill-off";
@@ -118,7 +118,7 @@ async function sendSim() {
   if (!text) return;
   input.value = "";
   try {
-    await fetch("/sim/chat", {
+    await fetch("/voice/sim/chat", {
       method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ message: text, session_id: SESSION_ID }),
     });
@@ -132,7 +132,7 @@ async function toggleCall() {
   if (room) { await room.disconnect(); room = null; btn.textContent = "🎙 Start voice call"; btn.classList.remove("live"); return; }
   try {
     const roomName = "voice-" + Math.random().toString(36).slice(2, 8);
-    const r = await fetch(`/token?identity=guest&room=${roomName}`);
+    const r = await fetch(`/voice/token?identity=guest&room=${roomName}`);
     const data = await r.json();
     if (!data.ok) { addEvent("guard", "Voice unavailable", data.detail || "LiveKit not configured"); return; }
     const LK = window.LivekitClient || window.LiveKitClient;
@@ -146,7 +146,7 @@ async function toggleCall() {
 
 /* ---------------- ops controls ---------------- */
 async function control(body) {
-  const r = await fetch("/demo/control", {
+  const r = await fetch("/voice/demo/control", {
     method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
   });
   return r.json();
@@ -161,7 +161,7 @@ function syncControls(state) {
 /* ---------------- bookings + revenue ---------------- */
 async function refreshBookings() {
   try {
-    const data = await (await fetch("/bookings")).json();
+    const data = await (await fetch("/voice/bookings")).json();
     const s = data.summary || {};
     $("mConfirmed").textContent = s.confirmed ?? 0;
     $("mCollected").textContent = s.collected ?? "Rs. 0";
@@ -207,7 +207,7 @@ document.querySelectorAll("#segPay button").forEach((b) =>
 $("pmsFail").onclick = () => control({ pms_fail_next: !$("pmsFail").classList.contains("on") }).then(syncControls);
 $("concurrent").onclick = () => control({ concurrent_last_room: !$("concurrent").classList.contains("on") }).then(syncControls);
 $("resetBtn").onclick = async () => {
-  await fetch("/reset", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ session_id: SESSION_ID }) });
+  await fetch("/voice/reset", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ session_id: SESSION_ID }) });
   $("transcript").innerHTML = '<p class="empty">Session reset. Start again.</p>';
   currentBookingId = null; setPhase("greeting"); addEvent("card", "🔄 Session reset", SESSION_ID);
 };

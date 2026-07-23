@@ -20,6 +20,7 @@ from app.domain.models import format_inr
 from app.domain.store import booking_store, catalog, conversation_store
 from app.session import SESSIONS, SessionContext
 from app.tools.escalation import open_handoffs, resolve_handoff
+from services.api.server import app as voice_app
 
 # States that mean money has actually been collected (a real, confirmed booking).
 _PAID_STATES = {"DepositPaid", "BalanceScheduled", "BalancePaid", "FullySettled"}
@@ -356,6 +357,10 @@ def dashboard() -> FileResponse:
     """Serve the bookings/ops dashboard."""
     return FileResponse(WEB_DIR / "dashboard.html")
 
+
+# The voice product (console, LiveKit token, event bus, text-sim) lives at
+# /voice; "/" stays the WhatsApp-style text chat above.
+app.mount("/voice", voice_app)
 
 # Static assets (app.js, styles.css, images). Mounted last so "/" stays custom.
 app.mount("/static", StaticFiles(directory=WEB_DIR), name="static")
