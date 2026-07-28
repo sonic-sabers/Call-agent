@@ -14,6 +14,8 @@ load_dotenv()
 class Settings:
     openai_api_key: str | None
     openai_model: str
+    # Claude is the voice brain (cascade path). Haiku for time-to-first-token.
+    anthropic_api_key: str | None
     # Demo control: force payment outcomes without a real gateway.
     # One of "success" | "failure" | "abandon". Overridable per-request.
     payment_outcome: str
@@ -36,6 +38,7 @@ class Settings:
     stt_model: str
     tts_model: str
     tts_voice_id: str
+    tts_speed: float
     vad_provider: str
     # URL the voice worker posts live events to (the API's ingest endpoint).
     api_ingest_url: str
@@ -43,6 +46,11 @@ class Settings:
     @property
     def openai_ready(self) -> bool:
         return bool(self.openai_api_key)
+
+    @property
+    def brain_ready(self) -> bool:
+        """The voice/text brain is Claude — this is the key that gates replies."""
+        return bool(self.anthropic_api_key)
 
     @property
     def razorpay_ready(self) -> bool:
@@ -56,7 +64,7 @@ class Settings:
     def voice_ready(self) -> bool:
         """Full speech-to-speech needs LiveKit + STT + TTS + an LLM key."""
         return bool(self.livekit_ready and self.deepgram_api_key
-                    and self.elevenlabs_api_key and self.openai_ready)
+                    and self.elevenlabs_api_key and self.brain_ready)
 
     @property
     def persistence(self) -> str:
@@ -68,6 +76,7 @@ def load_settings() -> Settings:
         openai_api_key=os.getenv("OPENAI_API_KEY") or None,
         # gpt-5-mini (minimal reasoning) is the voice-latency default; swap freely.
         openai_model=os.getenv("OPENAI_MODEL", "gpt-4o"),
+        anthropic_api_key=os.getenv("ANTHROPIC_API_KEY") or None,
         payment_outcome=os.getenv("PAYMENT_OUTCOME", "success"),
         database_url=os.getenv("DATABASE_URL") or None,
         razorpay_key_id=os.getenv("RAZORPAY_KEY_ID") or None,
@@ -79,8 +88,11 @@ def load_settings() -> Settings:
         deepgram_api_key=os.getenv("DEEPGRAM_API_KEY") or None,
         elevenlabs_api_key=os.getenv("ELEVENLABS_API_KEY") or None,
         stt_model=os.getenv("STT_MODEL", "nova-3"),
-        tts_model=os.getenv("TTS_MODEL", "eleven_turbo_v2_5"),
-        tts_voice_id=os.getenv("TTS_VOICE_ID", "Rachel"),
+        # flash_v2_5 is the lowest-latency ElevenLabs model — the right trade on a
+        # live call, where first-byte beats prosody.
+        tts_model=os.getenv("TTS_MODEL", "eleven_flash_v2_5"),
+        tts_voice_id=os.getenv("TTS_VOICE_ID", "OtEfb2LVzIE45wdYe54M"),
+        tts_speed=float(os.getenv("TTS_SPEED", "1.15")),
         vad_provider=os.getenv("VAD_PROVIDER", "silero"),
         api_ingest_url=os.getenv("API_INGEST_URL", "http://127.0.0.1:8000/voice/ingest"),
     )
@@ -90,6 +102,6 @@ settings = load_settings()
 
 # Clear message the API layer can relay when the key is missing.
 MISSING_KEY_MESSAGE = (
-    "Add your OpenAI key to .env (OPENAI_API_KEY=...) and restart the server "
+    "Add your Anthropic key to .env (ANTHROPIC_API_KEY=...) and restart the server "
     "to enable the reservation agent."
 )

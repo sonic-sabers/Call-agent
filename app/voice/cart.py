@@ -67,6 +67,23 @@ class BookingCart:
     def set(self, name: str, value: Any, prov: Provenance) -> None:
         if not hasattr(self, name) or value in (None, ""):
             return
+        changed = getattr(self, name) != value
+        if changed and name in {"property_id", "property_name"}:
+            self.selected_room_id = None
+            self.selected_room_name = None
+            self.provenance.pop("selected_room_id", None)
+            self.provenance.pop("selected_room_name", None)
+        if changed and name in {
+            "property_id", "property_name", "check_in", "check_out", "adults",
+            "children", "rooms_count", "selected_room_id",
+        }:
+            for field_name in (
+                "nights", "nightly_rate_paise", "taxes_paise", "total_paise",
+                "payment_link", "payment_status", "confirmation_number",
+            ):
+                setattr(self, field_name, None)
+                self.provenance.pop(field_name, None)
+            self.upsells = []
         setattr(self, name, value)
         # Never downgrade provenance (TOOL/CONFIRMED outrank INFERRED).
         cur = self.provenance.get(name)
@@ -97,7 +114,8 @@ class BookingCart:
 _ARG_TO_FIELD = {
     "property_id": "property_id", "room_id": "selected_room_id",
     "check_in": "check_in", "check_out": "check_out", "occupancy": "adults",
-    "city": "room_preference",
+    "city": "room_preference", "adults": "adults", "children": "children",
+    "rooms_count": "rooms_count",
 }
 
 

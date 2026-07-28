@@ -9,18 +9,31 @@ from app.domain.pricing import PricingError, _validate_dates
 from app.domain.store import catalog
 from app.registry import Stage, tool
 from app.session import SessionContext
-from app.tools._common import STAY_PROPS
+from app.tools._common import STAY_PROPS, resolve_stay_party
 
 
 def _search(ctx: SessionContext, args: dict[str, Any]) -> dict[str, Any]:
     check_in = args.get("check_in") or ctx.search.get("check_in")
     check_out = args.get("check_out") or ctx.search.get("check_out")
-    occupancy = args.get("occupancy") or ctx.search.get("occupancy") or 2
+    try:
+        occupancy, adults, children, rooms_count = resolve_stay_party(args, ctx)
+    except (TypeError, ValueError) as exc:
+        return {"ok": False, "error": "invalid", "detail": str(exc)}
+    if rooms_count != 1:
+        return {"ok": False, "error": "multiple_rooms_unsupported", "needs_human": True,
+                "detail": "Multiple rooms need a duty manager to confirm together."}
     property_id = args.get("property_id") or ctx.search.get("property_id")
     city = args.get("city") or ctx.search.get("city")
 
     if not (check_in and check_out):
-        return {"ok": False, "error": "invalid", "detail": "check_in and check_out are required."}
+        return {
+            "ok": False,
+            "error": "invalid",
+            "detail": (
+                "I need both a full check-in date and a full check-out date. "
+                "Ask the guest to repeat the complete date range; do not guess."
+            ),
+        }
     if not (property_id or city):
         return {"ok": False, "error": "invalid", "detail": "Provide a city or a property_id."}
     try:
@@ -34,6 +47,7 @@ def _search(ctx: SessionContext, args: dict[str, Any]) -> dict[str, Any]:
     )
     ctx.search = {
         "check_in": check_in, "check_out": check_out, "occupancy": int(occupancy),
+        "adults": adults, "children": children, "rooms_count": rooms_count,
         "property_id": property_id, "city": city,
     }
     # Lead with the higher-value rooms (revenue-first), not the cheapest — but
@@ -69,10 +83,13 @@ def _search(ctx: SessionContext, args: dict[str, Any]) -> dict[str, Any]:
             "recommended": r["room_id"] == recommended_ids.get(r["property_id"]),
         })
     ctx.emit("availability", {"check_in": check_in, "check_out": check_out,
-                              "occupancy": int(occupancy), "rooms": results})
+                              "occupancy": int(occupancy), "adults": adults,
+                              "children": children, "rooms_count": rooms_count,
+                              "rooms": results})
     return {
         "ok": True,
         "check_in": check_in, "check_out": check_out, "occupancy": int(occupancy),
+        "adults": adults, "children": children, "rooms_count": rooms_count,
         "count": len(results), "rooms": results,
         "note": "Rooms are ordered high-value first; the 'recommended' one is the "
                 "lead to present. Don't volunteer the cheapest room — offer a "

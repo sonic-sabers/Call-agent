@@ -64,7 +64,8 @@ MONEY_GATED = {"create_booking", "take_payment", "pay_balance"}
 _STAGE_TOOLS: dict[ConvStage, set[str]] = {
     ConvStage.GREETING: set(),
     ConvStage.INTENT_DISCOVERY: {"discover_availability"},
-    ConvStage.COLLECTING_STAY_DETAILS: {"discover_availability", "modify_search"},
+    ConvStage.COLLECTING_STAY_DETAILS: {"discover_availability", "modify_search",
+                                        "recommend_room"},
     ConvStage.CHECKING_AVAILABILITY: {"discover_availability", "modify_search"},
     ConvStage.PRESENTING_OPTIONS: {"discover_availability", "modify_search", "recommend_room",
                                    "quote_price", "apply_offer", "negotiate"},

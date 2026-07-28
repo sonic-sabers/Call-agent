@@ -9,11 +9,28 @@ let room = null;       // LiveKit room when a call is live
 let voiceReady = false;
 let callMode = "realtime";  // per-call: 'realtime' (rt-) or 'cascade' (cs-)
 let wsConnectedTs = 0; // drop events replayed from before this WS connect
-let agentSpeaking = false;
 const pendingBubbles = [];  // assistant stamps awaiting a real "spoken" (audio) time
-let pendingSpeakTs = null;  // a speak-start that arrived before its bubble
+const pendingSpeakTimes = []; // per-reply audio starts that arrived before bubbles
 let interimUserTurn = null;
+let lastFinalUserText = "";
+let lastFinalUserTs = 0;
 let ambience = null;
+let agentAudio = null;
+let agentVolumeFrame = null;
+
+function fadeAgentVolume(target, duration = 150) {
+  if (!agentAudio) return;
+  if (agentVolumeFrame) cancelAnimationFrame(agentVolumeFrame);
+  const start = performance.now();
+  const initial = agentAudio.volume;
+  const step = (now) => {
+    const progress = Math.min(1, (now - start) / duration);
+    agentAudio.volume = initial + (target - initial) * progress;
+    if (progress < 1) agentVolumeFrame = requestAnimationFrame(step);
+    else agentVolumeFrame = null;
+  };
+  agentVolumeFrame = requestAnimationFrame(step);
+}
 
 function startAmbience() {
   if (ambience) return;
@@ -21,7 +38,7 @@ function startAmbience() {
   if (!AudioContext) return;
   const context = new AudioContext();
   const output = context.createGain();
-  output.gain.value = 0.035;
+  output.gain.value = 0.06;
   output.connect(context.destination);
 
   // Steady filtered noise sounds like distant office ventilation.
@@ -78,9 +95,20 @@ function stampSpoken(stamp, gen, spk) {
   stamp.textContent = `generated ${fmtTime(gen)}  ·  spoken ${fmtTime(spk)}${delta}`;
 }
 
+function markSpeechStarted(startedMs) {
+  const item = pendingBubbles.find((bubble) => !bubble.done);
+  if (item) {
+    item.done = true;
+    pendingBubbles.splice(pendingBubbles.indexOf(item), 1);
+    stampSpoken(item.stamp, item.gen, startedMs);
+  } else {
+    pendingSpeakTimes.push(startedMs);
+  }
+}
+
 // genTsSec = server time the reply was GENERATED (event ts, seconds float).
 // For a voice call, "spoken" is filled in when the agent ACTUALLY starts
-// speaking (LiveKit active-speaker) — not when the bubble renders. For text-sim
+// speaking (LiveKit first-audio-frame event) — not when the bubble renders. For text-sim
 // (no audio) we use arrival time.
 function addMsg(role, text, genTsSec) {
   const t = $("transcript");
@@ -96,10 +124,13 @@ function addMsg(role, text, genTsSec) {
   const stamp = el("div", "stamp");
   if (role === "assistant") {
     // Show arrival time immediately, then CORRECT "spoken" to the real audio
-    // onset when the agent actually starts speaking (active-speaker event).
+    // onset when the agent's first audio frame starts playing.
     stampSpoken(stamp, gen, now);
     const item = { stamp, gen, done: false };
-    if (pendingSpeakTs !== null) { stampSpoken(stamp, gen, pendingSpeakTs); item.done = true; pendingSpeakTs = null; }
+    if (pendingSpeakTimes.length) {
+      stampSpoken(stamp, gen, pendingSpeakTimes.shift());
+      item.done = true;
+    }
     else pendingBubbles.push(item);
   } else {
     stamp.textContent = fmtTime(now);
@@ -111,6 +142,10 @@ function addMsg(role, text, genTsSec) {
 }
 
 function updateUserTranscript(text, isFinal) {
+  const normalized = String(text || "").trim();
+  if (!normalized) return;
+  const now = Date.now();
+  if (isFinal && normalized === lastFinalUserText && now - lastFinalUserTs < 2000) return;
   const t = $("transcript");
   if (!interimUserTurn) {
     t.querySelector(".empty")?.remove();
@@ -121,12 +156,14 @@ function updateUserTranscript(text, isFinal) {
     t.appendChild(turn);
     interimUserTurn = { turn, msg, stamp };
   }
-  interimUserTurn.msg.textContent = text;
-  interimUserTurn.stamp.textContent = fmtTime(Date.now());
+  interimUserTurn.msg.textContent = normalized;
+  interimUserTurn.stamp.textContent = fmtTime(now);
   t.scrollTop = t.scrollHeight;
   if (isFinal) {
     interimUserTurn.turn.classList.remove("interim");
     interimUserTurn = null;
+    lastFinalUserText = normalized;
+    lastFinalUserTs = now;
   }
 }
 
@@ -156,6 +193,7 @@ function connectBus() {
         break;
       case "user_interim": updateUserTranscript(p.text, false); break;
       case "user": updateUserTranscript(p.text, true); break;
+      case "speech_started": markSpeechStarted(p.started_ms || Date.now()); break;
       // gen_ms = server time the reply text was produced (preferred over the
       // event emit time, which for streaming lands at the END of the reply).
       case "assistant": addMsg("assistant", p.text, p.gen_ms ? p.gen_ms / 1000 : ev.ts); break;
@@ -203,39 +241,40 @@ async function toggleCall() {
       const audioEl = track.attach();
       audioEl.autoplay = true;
       audioEl.className = "agent-audio";
+      audioEl.volume = 1;
+      agentAudio = audioEl;
       document.body.appendChild(audioEl);
       $("statusLine").textContent = "On call — speak now";
     });
     room.on(LK.RoomEvent.TrackUnsubscribed, (track, pub) => {
       attached.delete((pub && pub.trackSid) || track.sid);
       track.detach().forEach((e) => e.remove());
+      agentAudio = null;
     });
     room.on(LK.RoomEvent.ParticipantConnected, (p) =>
       $("statusLine").textContent = "Agent connected — say hello");
-
-    // "spoken" timestamp = when the agent actually starts speaking (audio), not
-    // when the text bubble arrived. Stamp the pending bubble on the rising edge.
     room.on(LK.RoomEvent.ActiveSpeakersChanged, (speakers) => {
-      const agentUp = speakers.some((pp) => pp && !pp.isLocal);
-      if (agentUp && !agentSpeaking) {
-        const now = Date.now();
-        const it = pendingBubbles.find((b) => !b.done);
-        if (it) { it.done = true; pendingBubbles.splice(pendingBubbles.indexOf(it), 1); stampSpoken(it.stamp, it.gen, now); }
-        else pendingSpeakTs = now;   // agent spoke before its bubble arrived
-      }
-      agentSpeaking = agentUp;
+      const callerSpeaking = speakers.some((participant) => participant?.isLocal);
+      fadeAgentVolume(callerSpeaking ? 0.12 : 1, callerSpeaking ? 120 : 180);
     });
 
     room.on(LK.RoomEvent.Disconnected, () => {
       stopAmbience();
+      if (agentVolumeFrame) cancelAnimationFrame(agentVolumeFrame);
+      agentVolumeFrame = null;
+      agentAudio = null;
       room = null; btn.classList.remove("live"); setModeEnabled(true);
-      agentSpeaking = false; pendingBubbles.length = 0; pendingSpeakTs = null;
+      pendingBubbles.length = 0; pendingSpeakTs = null;
       interimUserTurn = null;
       $("statusLine").textContent = "Tap to start a call";
     });
 
     await room.connect(data.url, data.token);
-    await room.localParticipant.setMicrophoneEnabled(true);
+    await room.localParticipant.setMicrophoneEnabled(true, {
+      echoCancellation: true,
+      noiseSuppression: true,
+      autoGainControl: true,
+    });
     // Satisfy browser autoplay policy using the click gesture that got us here.
     try { await room.startAudio(); } catch (_) {}
     startAmbience();

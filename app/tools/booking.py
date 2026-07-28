@@ -19,7 +19,7 @@ from app.domain.state import BookingState, S, transition
 from app.domain.store import booking_store, catalog
 from app.registry import Stage, tool
 from app.session import SessionContext
-from app.tools._common import STAY_PROPS, serialize_quote
+from app.tools._common import STAY_PROPS, resolve_stay_party, serialize_quote
 
 HOLD_MINUTES = 15
 
@@ -128,7 +128,14 @@ def create_booking(args: dict[str, Any], ctx: SessionContext) -> dict[str, Any]:
     property_id = args.get("property_id") or lq.get("property_id")
     check_in = args.get("check_in") or lq.get("check_in") or ctx.search.get("check_in")
     check_out = args.get("check_out") or lq.get("check_out") or ctx.search.get("check_out")
-    occupancy = int(args.get("occupancy") or lq.get("occupancy") or ctx.search.get("occupancy") or 2)
+    try:
+        party_ctx = SessionContext(ctx.session_id, search={**ctx.search, **lq})
+        occupancy, adults, children, rooms_count = resolve_stay_party(args, party_ctx)
+    except (TypeError, ValueError) as exc:
+        return {"ok": False, "error": "invalid", "detail": str(exc)}
+    if rooms_count != 1:
+        return {"ok": False, "error": "multiple_rooms_unsupported", "needs_human": True,
+                "detail": "Multiple rooms need a duty manager to confirm together."}
     offer_code = args.get("offer_code") or lq.get("offer_code")
     upsells = args.get("upsells") or [u["id"] for u in lq.get("upsell_lines", [])]
     deposit_pct = int(args.get("deposit_pct") or 100)
@@ -140,7 +147,11 @@ def create_booking(args: dict[str, Any], ctx: SessionContext) -> dict[str, Any]:
         if room and not property_id:
             property_id = room.property_id
 
-    guest = args.get("guest") or {}
+    guest = dict(args.get("guest") or {})
+    if ctx.special_requests:
+        guest["_requests"] = list(dict.fromkeys(
+            list(guest.get("_requests") or []) + ctx.special_requests
+        ))
     if not (guest.get("name") and guest.get("phone")):
         return {"ok": False, "error": "need_guest_details",
                 "detail": "I need the guest's name and phone to hold the room."}
@@ -165,6 +176,11 @@ def create_booking(args: dict[str, Any], ctx: SessionContext) -> dict[str, Any]:
     key = _booking_key(property_id, room_id, check_in, check_out, guest["phone"])
     existing = booking_store.get_by_key(key)
     if existing and existing.state not in (S.CANCELLED, S.HOLD_RELEASED, S.ABANDONED):
+        if ctx.special_requests:
+            requests = existing.guest.setdefault("_requests", [])
+            requests.extend(r for r in ctx.special_requests if r not in requests)
+            booking_store.upsert(existing)
+            ctx.special_requests = []
         ctx.active_booking_id = existing.id
         return {"ok": True, "idempotent_replay": True, "booking_id": existing.id,
                 "state": existing.state, "hold_expires_at": existing.hold_expires_at,
@@ -182,6 +198,9 @@ def create_booking(args: dict[str, Any], ctx: SessionContext) -> dict[str, Any]:
         check_in=check_in,
         check_out=check_out,
         occupancy=occupancy,
+        adults=adults,
+        children=children,
+        rooms_count=rooms_count,
         quote=q.to_dict(),
         state=S.ENQUIRED.value,
         status_history=[StatusEvent(state=S.ENQUIRED.value, at=now, reason="created")],
@@ -198,6 +217,7 @@ def create_booking(args: dict[str, Any], ctx: SessionContext) -> dict[str, Any]:
 
     booking_store.upsert(booking)
     ctx.active_booking_id = booking.id
+    ctx.special_requests = []
     if guest:
         ctx.guest = {**(ctx.guest or {}), **guest}
 
@@ -256,7 +276,18 @@ def modify_booking(args: dict[str, Any], ctx: SessionContext) -> dict[str, Any]:
     property_id = room.property_id if room else booking.property_id
     check_in = args.get("check_in") or booking.check_in
     check_out = args.get("check_out") or booking.check_out
-    occupancy = int(args.get("occupancy") or booking.occupancy)
+    try:
+        party_ctx = SessionContext(
+            ctx.session_id,
+            search={"occupancy": booking.occupancy, "adults": booking.adults,
+                    "children": booking.children, "rooms_count": booking.rooms_count},
+        )
+        occupancy, adults, children, rooms_count = resolve_stay_party(args, party_ctx)
+    except (TypeError, ValueError) as exc:
+        return {"ok": False, "error": "invalid", "detail": str(exc)}
+    if rooms_count != 1:
+        return {"ok": False, "error": "multiple_rooms_unsupported", "needs_human": True,
+                "detail": "Multiple rooms need a duty manager to confirm together."}
     # Merge existing + newly added upsells (dedup, preserve order).
     upsells = [u["id"] for u in booking.upsells]
     for uid in args.get("add_upsells") or []:
@@ -269,11 +300,22 @@ def modify_booking(args: dict[str, Any], ctx: SessionContext) -> dict[str, Any]:
     except PricingError as exc:
         return {"ok": False, "error": "pricing_error", "detail": str(exc)}
 
+    if not catalog.is_room_available(room_id, check_in, check_out):
+        return {
+            "ok": False,
+            "error": "sold_out",
+            "detail": f"{room_id} is no longer available for those dates.",
+            "hint": "Offer the nearest available room or ask for different dates.",
+        }
+
     booking.room_id = room_id
     booking.property_id = property_id
     booking.check_in = check_in
     booking.check_out = check_out
     booking.occupancy = occupancy
+    booking.adults = adults
+    booking.children = children
+    booking.rooms_count = rooms_count
     booking.quote = q.to_dict()
     booking.upsells = [
         {"id": u.id, "name": u.name, "total_paise": u.total_paise} for u in q.upsell_lines

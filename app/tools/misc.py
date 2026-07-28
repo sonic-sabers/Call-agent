@@ -82,6 +82,7 @@ def complaint(args: dict[str, Any], ctx: SessionContext) -> dict[str, Any]:
         "attached_to_booking": attached,
         "sentiment": sentiment,
         "needs_escalation": needs_escalation,
+        "needs_human": needs_escalation,
         "hint": (
             "Apologise sincerely first. If needs_escalation, call escalate_human. "
             "Never promise specific compensation yourself."
@@ -110,12 +111,16 @@ def special_request(args: dict[str, Any], ctx: SessionContext) -> dict[str, Any]
     if booking_id:
         booking = booking_store.get(booking_id)
         if booking:
-            booking.guest.setdefault("_requests", []).append(request)
+            requests = booking.guest.setdefault("_requests", [])
+            if request not in requests:
+                requests.append(request)
             booking_store.upsert(booking)
             attached = True
+    elif request and request not in ctx.special_requests:
+        ctx.special_requests.append(request)
     return {
         "ok": True,
         "logged": True,
         "attached_to_booking": attached,
-        "hint": "Confirm warmly the request is noted; flag if it's non-standard and can't be guaranteed.",
+        "hint": "Confirm warmly it is noted for the booking; flag that non-standard requests, extra beds, pets, accessibility, and early or late check-in are subject to property confirmation.",
     }

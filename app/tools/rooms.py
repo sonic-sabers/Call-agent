@@ -8,6 +8,7 @@ from app.domain.models import format_inr
 from app.domain.store import catalog
 from app.registry import Stage, tool
 from app.session import SessionContext
+from app.tools._common import resolve_stay_party
 
 # Which room features suit which trip type (keyword match on room feature/name).
 _TRIP_PREFERENCES = {
@@ -47,7 +48,13 @@ def recommend_room(args: dict[str, Any], ctx: SessionContext) -> dict[str, Any]:
     if not rooms:
         return {"ok": False, "error": "not_found", "detail": "No rooms for that property."}
 
-    occupancy = int(args.get("occupancy") or ctx.search.get("occupancy") or 2)
+    try:
+        occupancy, _adults, _children, rooms_count = resolve_stay_party(args, ctx)
+    except (TypeError, ValueError) as exc:
+        return {"ok": False, "error": "invalid", "detail": str(exc)}
+    if rooms_count != 1:
+        return {"ok": False, "error": "multiple_rooms_unsupported", "needs_human": True,
+                "detail": "Multiple rooms need a duty manager to confirm together."}
     trip_type = args.get("trip_type") or (ctx.guest or {}).get("trip_type") or "solo"
     prefs = _TRIP_PREFERENCES.get(trip_type, ())
 

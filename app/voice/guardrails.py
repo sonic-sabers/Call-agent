@@ -65,7 +65,7 @@ _CONFIRM_CORRECTION = (
 _PAID_STATES = {S.DEPOSIT_PAID, S.BALANCE_SCHEDULED, S.BALANCE_PAID, S.FULLY_SETTLED}
 
 # Voice replies longer than this (characters) are too long to speak well.
-VOICE_MAX_CHARS = 420
+VOICE_MAX_CHARS = 320
 _LENGTH_CORRECTION = (
     "Your reply is too long to speak aloud. Re-say it in at most two short "
     "sentences — the single most useful thing plus one clear next step. Drop "
@@ -80,6 +80,22 @@ _GROUNDING_CORRECTION = (
     "STOP: you stated a confirmation/booking reference that no tool returned. "
     "Only speak a reference a tool actually produced (e.g. the pms_ref from a "
     "successful payment). Remove it or take the step that generates it."
+)
+
+_QUESTION_CORRECTION = (
+    "Ask exactly one question in this reply for one missing detail. Never "
+    "combine two booking details in one question."
+)
+_CONTACT_PAIR_RE = re.compile(
+    r"\b(?:need|share|provide|give|what(?:'s| is))\b[^.!?]{0,100}\bname\b"
+    r"[^.!?]{0,100}\bphone(?: number)?\b|"
+    r"\b(?:need|share|provide|give|what(?:'s| is))\b[^.!?]{0,100}\bphone(?: number)?\b"
+    r"[^.!?]{0,100}\bname\b",
+    re.I,
+)
+_CONTACT_PAIR_CORRECTION = (
+    "Ask for only one contact detail. Ask for the guest's name first, wait for "
+    "the reply, then ask for the phone number on the next turn."
 )
 
 # --- card-data (PCI): PAN / CVV / expiry ------------------------------------
@@ -122,6 +138,10 @@ class GuardResult:
     guard: Optional[str] = None   # which guard fired (for the dashboard)
 
 
+def question_count(text: str) -> int:
+    return (text or "").count("?")
+
+
 def money_figures(text: str) -> set[str]:
     """Normalised rupee amounts in a string (digits only, commas stripped)."""
     return {
@@ -137,10 +157,62 @@ def _active_booking(ctx: Any):
     return booking_store.get(ctx.active_booking_id)
 
 
+_MD_BOLD_RE = re.compile(r"\*{1,3}(.+?)\*{1,3}", re.S)
+_MD_BULLET_RE = re.compile(r"^[ \t]*[-*•]\s+", re.M)
+_MD_HEADING_RE = re.compile(r"^[ \t]*#{1,6}\s*", re.M)
+_WS_RE = re.compile(r"[ \t]*\n+[ \t]*")
+# Em/en dashes are read aloud as an audible break or, worse, the word "dash";
+# a comma is the spoken equivalent of the parenthetical they usually mark.
+_DASH_RE = re.compile(r"\s*[—–]\s*")
+# Emoji and pictographs. TTS either voices the name ("slightly smiling face") or
+# emits a dead pause; neither belongs on a call.
+_EMOJI_RE = re.compile(
+    "[\U0001F300-\U0001FAFF\U00002600-\U000027BF\U0001F1E6-\U0001F1FF️♀♂←-⇿]+"
+)
+
+
+def speakify(text: str) -> str:
+    """Strip markdown before text reaches TTS.
+
+    The prompt forbids markdown, but models still emit it — and ElevenLabs reads
+    the punctuation out loud ("star star Check in star star"), which is jarring
+    on a call. Stripping here rather than only prompting makes it structural: no
+    formatting can reach the speaker regardless of what the model produces.
+
+    Newlines collapse to a space so a bulleted list is spoken as flowing
+    sentences instead of dictated line breaks."""
+    if not text:
+        return text
+    out = _MD_HEADING_RE.sub("", text)
+    out = _MD_BULLET_RE.sub("", out)
+    out = _MD_BOLD_RE.sub(r"\1", out)
+    out = _EMOJI_RE.sub("", out)
+    out = re.sub(r"(?<=\d)\s*[-–—]\s*(?=\d)", " to ", out)
+    out = _DASH_RE.sub(", ", out)
+    out = out.replace("-", " ")
+    out = _WS_RE.sub(" ", out)
+    # Collapse the double punctuation the substitutions above can leave behind
+    # (e.g. "falls, , the main one" or a stranded space before a comma).
+    out = re.sub(r"\s+([,.!?])", r"\1", out)
+    out = re.sub(r",(\s*,)+", ",", out)
+    out = re.sub(r"[ \t]{2,}", " ", out)
+    return out.strip()
+
+
 def check(text: str, ctx: Any, *, voice: bool,
           known_confirmations: Optional[set[str]] = None) -> GuardResult:
     """Run every guardrail in order. First failure short-circuits with the
-    correction to feed back to the model."""
+    correction to feed back to the model.
+
+    On the voice path the text is first sanitized for speech; the guards then run
+    on exactly the string that will be spoken, so nothing is checked in a form
+    different from what the guest hears."""
+    if voice:
+        text = speakify(text)
+    if question_count(text) > 1:
+        return GuardResult(False, text, _QUESTION_CORRECTION, guard="question")
+    if voice and _CONTACT_PAIR_RE.search(text or ""):
+        return GuardResult(False, text, _CONTACT_PAIR_CORRECTION, guard="question")
     # 1. Money guard (Law 1) — hardest rule, checked first.
     unverified = money_figures(text) - ctx.money_seen
     if unverified:

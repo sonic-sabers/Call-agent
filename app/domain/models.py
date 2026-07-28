@@ -237,8 +237,15 @@ class Booking:
     upsells: list[dict[str, Any]] = field(default_factory=list)
     pms_ref: Optional[str] = None
     retry_queued: bool = False
+    pending_payment_ref: Optional[str] = None
+    pending_payment_url: Optional[str] = None
+    pending_payment_amount_paise: Optional[int] = None
+    pending_payment_purpose: Optional[str] = None
     created_at: Optional[str] = None
     updated_at: Optional[str] = None
+    adults: Optional[int] = None
+    children: Optional[int] = None
+    rooms_count: int = 1
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)

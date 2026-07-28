@@ -24,6 +24,14 @@ class SessionContext:
     events: list[dict[str, Any]] = field(default_factory=list)  # UI cards to render
     messages: list[dict[str, Any]] = field(default_factory=list)  # OpenAI transcript
     money_seen: set[str] = field(default_factory=set)  # rupee figures tools have returned
+    special_requests: list[str] = field(default_factory=list)
+    payment_failures: int = 0
+
+    def invalidate_booking_context(self, *, reset_search: bool) -> None:
+        """Drop derived availability and pricing after booking inputs change."""
+        self.last_quote = None
+        if reset_search:
+            self.search = {}
 
     def emit(self, kind: str, payload: dict[str, Any]) -> None:
         """Queue a structured event for the UI to render as an inline card."""

@@ -55,6 +55,22 @@ def serialize_quote(q: Quote) -> dict[str, Any]:
     }
 
 
+def resolve_stay_party(args: dict[str, Any], ctx: SessionContext) -> tuple[int, int | None, int | None, int]:
+    """Resolve legacy total occupancy or adult/child fields."""
+    adults_raw = args.get("adults", ctx.search.get("adults"))
+    children_raw = args.get("children", ctx.search.get("children"))
+    rooms_raw = args.get("rooms_count", ctx.search.get("rooms_count", 1))
+    rooms_count = int(rooms_raw or 1)
+    if adults_raw is not None:
+        adults = int(adults_raw)
+        children = int(children_raw or 0)
+        if adults < 1 or children < 0:
+            raise ValueError("Adults must be at least 1 and children cannot be negative.")
+        return adults + children, adults, children, rooms_count
+    occupancy = int(args.get("occupancy") or ctx.search.get("occupancy") or 2)
+    return occupancy, None, None, rooms_count
+
+
 def resolve_guest(ctx: SessionContext, args: dict[str, Any]) -> Optional[dict[str, Any]]:
     """Resolve a guest from explicit id/phone or the session; cache on ctx."""
     guest = None
@@ -90,4 +106,7 @@ STAY_PROPS = {
     "check_in": {"type": "string", "description": "Check-in date, ISO YYYY-MM-DD."},
     "check_out": {"type": "string", "description": "Check-out date, ISO YYYY-MM-DD."},
     "occupancy": {"type": "integer", "description": "Number of guests.", "minimum": 1},
+    "adults": {"type": "integer", "description": "Number of adult guests; use with children.", "minimum": 1},
+    "children": {"type": "integer", "description": "Number of child guests; ask their ages before promising an extra bed.", "minimum": 0},
+    "rooms_count": {"type": "integer", "description": "Number of rooms. One room is supported; multiple rooms need a duty manager.", "minimum": 1},
 }

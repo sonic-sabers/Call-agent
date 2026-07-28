@@ -72,6 +72,8 @@ def _rehydrate(ctx: SessionContext) -> None:
         ctx.active_booking_id = doc["active_booking_id"]
     if doc.get("money_seen"):
         ctx.money_seen = set(doc["money_seen"])
+    ctx.special_requests = list(doc.get("special_requests") or ctx.special_requests)
+    ctx.payment_failures = int(doc.get("payment_failures") or ctx.payment_failures)
     ctx.upgrade_nudge_used = doc.get("upgrade_nudge_used", ctx.upgrade_nudge_used)
 
 

@@ -5,8 +5,8 @@ here, so the entire voice stack can be swapped without touching the worker or
 the orchestrator. Defaults follow the product spec:
 
     STT  : Deepgram   nova-3
-    TTS  : ElevenLabs eleven_turbo_v2_5
-    LLM  : OpenAI     (OPENAI_MODEL — gpt-5-mini minimal reasoning for latency)
+    TTS  : ElevenLabs eleven_flash_v2_5   (lowest-latency model — first-byte wins)
+    LLM  : Anthropic  claude-haiku-4-5    (fastest time-to-first-token)
     VAD  : Silero
 
 These builders import the LiveKit plugins lazily, so the rest of the app (domain,
@@ -17,8 +17,10 @@ installed. Only the worker process needs the plugins.
 from __future__ import annotations
 
 from dataclasses import dataclass
+import os
 
 from app.config import settings
+from app.voice import llm_claude
 
 
 @dataclass(frozen=True)
@@ -35,10 +37,12 @@ class VoiceTuning:
     """
     vad_min_silence: float = 0.45
     vad_min_speech: float = 0.05
-    vad_activation_threshold: float = 0.5
+    vad_activation_threshold: float = 0.35
     allow_interruptions: bool = True
-    min_interruption_duration: float = 0.5
-    min_endpointing_delay: float = 0.3
+    min_interruption_duration: float = 0.15
+    # The final STT fragment can arrive roughly 0.4s after LiveKit's EOU
+    # callback on a slow/pausing caller. Keep the turn open long enough for it.
+    min_endpointing_delay: float = 0.6
     # When the turn-detector model isn't confident the guest has finished
     # (end_of_turn_probability under threshold — common with a trailing short
     # phrase or filler word), it falls all the way back to this ceiling before
@@ -47,18 +51,21 @@ class VoiceTuning:
     # Real calls show this "not confident" branch is the COMMON case here
     # (observed probabilities 0.36 and 0.56 vs a 0.56 threshold), so this
     # value dominates perceived latency far more than min_endpointing_delay.
-    # 0.8s trades more tolerance for a slow/pausing speaker for a snappier
-    # reply in that common case — if guests start getting cut off mid-thought,
-    # raise this back up before pushing it any lower.
-    max_endpointing_delay: float = 0.8
-    # Pin STT to one language. nova-3 is multilingual and, left to auto-detect on
-    # unclear/noisy audio, will mis-decode into random languages ("Bu kadar",
-    # "виртуально", "Bottle of there"). Forcing en-US stops that.
-    stt_language: str = "en-US"
+    # 0.8s gives a caller room to think or add the second half of a date after
+    # a short pause without creating the old multi-second dead-air behaviour.
+    max_endpointing_delay: float = 1.1
+    # Keep the transcript in English; keyterms supply Indian hospitality names
+    # without changing how the guest's words are displayed.
+    stt_language: str = os.getenv("STT_LANGUAGE", "en-US")
 
 
 # The single place to tune turn-taking/barge-in behaviour.
 TUNING = VoiceTuning()
+
+TRANSCRIPTION_KEYTERMS = [
+    "Mehman", "Polo Villas", "Agartala", "Cherrapunji", "Coorg",
+    "Northeast", "North East",
+]
 
 # Friendly ElevenLabs voice names → their public voice IDs. The plugin needs an
 # ID, not a name, so map the common ones and pass through anything that already
@@ -78,16 +85,19 @@ def _resolve_voice_id(value: str) -> str:
 
 
 def build_stt():
-    """Speech-to-text. Deepgram nova-3, PINNED to English (see stt_language) with
-    language auto-detect OFF — otherwise unclear audio gets decoded into random
-    languages. smart_format cleans up dates/numbers. api_key omitted when unset so
-    the plugin reads DEEPGRAM_API_KEY from the environment itself."""
+    """Streaming Deepgram Nova-3 with fast endpointing and canonical keyterms."""
     from livekit.plugins import deepgram
     kw = {
         "model": settings.stt_model,
         "language": TUNING.stt_language,
         "detect_language": False,
+        "interim_results": True,
         "smart_format": True,
+        "numerals": True,
+        "no_delay": True,
+        # 25ms split normal micro-pauses into incomplete "final" turns.
+        "endpointing_ms": 450,
+        "keyterm": TRANSCRIPTION_KEYTERMS,
     }
     if settings.deepgram_api_key:
         kw["api_key"] = settings.deepgram_api_key
@@ -100,15 +110,22 @@ def build_tts():
 
     voice_settings — stability ~0.45 keeps intonation lively without wobble;
     similarity_boost 0.8 stays true to the voice; a little style adds warmth;
-    speaker_boost for clarity. auto_mode synthesizes each COMPLETE sentence we
-    stream immediately (lower latency + clean per-sentence prosody, so the
-    sentence-by-sentence streaming doesn't come out choppy)."""
+    speaker_boost for clarity. speed drives delivery pace — ElevenLabs only
+    honours [0.8, 1.2], so clamp before sending or the API rejects the request.
+    Auto mode flushes each completed sentence immediately. This matters for short
+    conversational acknowledgements, which otherwise sit below ElevenLabs'
+    50-character chunk minimum until the full answer arrives."""
     from livekit.plugins import elevenlabs
     kw = {
         "model": settings.tts_model,
         "voice_id": _resolve_voice_id(settings.tts_voice_id),
+        # English text with Hindi phonetics gives names, places, dates, and
+        # amenities a natural Indian English delivery.
+        "language": "hi",
+        "apply_language_text_normalization": True,
         "voice_settings": elevenlabs.VoiceSettings(
-            stability=0.45, similarity_boost=0.8, style=0.15, use_speaker_boost=True),
+            stability=0.45, similarity_boost=0.8, style=0.15,
+            speed=min(1.2, max(0.8, settings.tts_speed)), use_speaker_boost=True),
         "auto_mode": True,
     }
     if settings.elevenlabs_api_key:
@@ -117,14 +134,16 @@ def build_tts():
 
 
 def build_llm():
-    """LLM plugin — only used for LiveKit's own plumbing; our orchestrator is
-    the real brain via the custom llm_node in the worker. Kept swappable so a
-    fallback pipeline could use it directly."""
-    from livekit.plugins import openai
-    kw = {"model": settings.openai_model}
-    if settings.openai_api_key:
-        kw["api_key"] = settings.openai_api_key
-    return openai.LLM(**kw)
+    """LLM plugin for LiveKit's own plumbing. The REAL brain is the orchestrator,
+    reached via the worker's custom llm_node — but AgentSession must be handed a
+    non-None llm or it silently ignores all guest speech, so this stays wired.
+
+    Claude Haiku here too, so the plumbing and the brain never disagree."""
+    from livekit.plugins import anthropic
+    kw = {"model": llm_claude.CLAUDE_MODEL}
+    if settings.anthropic_api_key:
+        kw["api_key"] = settings.anthropic_api_key
+    return anthropic.LLM(**kw)
 
 
 def build_vad():
@@ -142,22 +161,31 @@ def build_vad():
 
 
 def session_tuning() -> dict:
-    """Barge-in + endpointing kwargs for AgentSession, from the TUNING config."""
+    """Barge-in + endpointing options for AgentSession."""
     return {
-        "allow_interruptions": TUNING.allow_interruptions,
-        "min_interruption_duration": TUNING.min_interruption_duration,
-        "min_endpointing_delay": TUNING.min_endpointing_delay,
-        "max_endpointing_delay": TUNING.max_endpointing_delay,
+        "turn_handling": {
+            "endpointing": {
+                "min_delay": TUNING.min_endpointing_delay,
+                "max_delay": TUNING.max_endpointing_delay,
+            },
+            "interruption": {
+                "enabled": TUNING.allow_interruptions,
+                "mode": "vad",
+                "min_duration": TUNING.min_interruption_duration,
+                "resume_false_interruption": True,
+                "false_interruption_timeout": 0.8,
+            },
+        },
     }
 
 
 def realtime_turn_detection():
-    """OpenAI Realtime owns turn detection; explicitly let guest speech stop it."""
+    """Give callers a little room to finish a thought before replying."""
     from openai.types.beta.realtime.session import TurnDetection
 
     return TurnDetection(
         type="semantic_vad",
-        eagerness="medium",
+        eagerness="low",
         create_response=True,
         interrupt_response=True,
     )
@@ -168,6 +196,6 @@ def describe() -> dict[str, str]:
     return {
         "stt": f"deepgram/{settings.stt_model}",
         "tts": f"elevenlabs/{settings.tts_model}:{settings.tts_voice_id}",
-        "llm": f"openai/{settings.openai_model}",
+        "llm": llm_claude.describe(),
         "vad": settings.vad_provider,
     }

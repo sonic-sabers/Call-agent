@@ -44,12 +44,23 @@ class ControlIn(BaseModel):
 
 @app.get("/health")
 def health() -> JSONResponse:
-    """Liveness + whether the OpenAI key is wired up yet."""
+    """Liveness + which brain is wired to each channel.
+
+    The two channels deliberately run different models: WhatsApp/text goes
+    through the OpenAI loop in ``app/agent.py``, while the voice path runs on
+    Claude (``app/voice/llm_claude.py``) for time-to-first-token. Both are
+    reported so a missing key is obvious per-channel rather than app-wide."""
+    from app.voice import llm_claude
+
     return JSONResponse(
         {
             "status": "ok",
+            # WhatsApp / text channel
             "openai_ready": settings.openai_ready,
             "model": settings.openai_model,
+            # Voice channel
+            "voice_brain": llm_claude.describe(),
+            "voice_brain_ready": settings.brain_ready,
             "persistence": settings.persistence,
             "razorpay": "test" if settings.razorpay_ready else "mock",
         }
@@ -80,6 +91,8 @@ def _persist_conversation(ctx: SessionContext) -> None:
         "last_message": last["content"][:280],
         "active_booking_id": ctx.active_booking_id,
         "money_seen": sorted(ctx.money_seen),      # keep the money guard consistent
+        "special_requests": ctx.special_requests,
+        "payment_failures": ctx.payment_failures,
         "upgrade_nudge_used": ctx.upgrade_nudge_used,
         "updated_at": now,
     }

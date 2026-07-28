@@ -7,7 +7,7 @@ from typing import Any
 from app.domain.pricing import PricingError, quote
 from app.registry import Stage, tool
 from app.session import SessionContext
-from app.tools._common import STAY_PROPS, serialize_quote
+from app.tools._common import STAY_PROPS, resolve_stay_party, serialize_quote
 
 
 @tool(
@@ -37,7 +37,13 @@ def quote_price(args: dict[str, Any], ctx: SessionContext) -> dict[str, Any]:
     property_id = args.get("property_id") or ctx.search.get("property_id")
     check_in = args.get("check_in") or ctx.search.get("check_in")
     check_out = args.get("check_out") or ctx.search.get("check_out")
-    occupancy = int(args.get("occupancy") or ctx.search.get("occupancy") or 2)
+    try:
+        occupancy, _adults, _children, rooms_count = resolve_stay_party(args, ctx)
+    except (TypeError, ValueError) as exc:
+        return {"ok": False, "error": "invalid", "detail": str(exc)}
+    if rooms_count != 1:
+        return {"ok": False, "error": "multiple_rooms_unsupported", "needs_human": True,
+                "detail": "Multiple rooms need a duty manager to confirm together."}
     room_id = args.get("room_id")
 
     # If property not given, infer from the room.
@@ -48,7 +54,7 @@ def quote_price(args: dict[str, Any], ctx: SessionContext) -> dict[str, Any]:
 
     if not (property_id and room_id and check_in and check_out):
         return {"ok": False, "error": "invalid",
-                "detail": "Need property_id/room_id and check_in/check_out."}
+                "detail": "Need the room and both full stay dates before quoting."}
 
     try:
         q = quote(

@@ -42,11 +42,11 @@ from livekit.agents import (  # noqa: E402
     Agent,
     AgentSession,
     JobContext,
-    RoomInputOptions,
     WorkerOptions,
     cli,
     function_tool,
 )
+from livekit.agents.voice.room_io import AudioInputOptions, RoomOptions  # noqa: E402
 from livekit.plugins import openai as lkopenai  # noqa: E402
 try:  # optional: LiveKit Cloud noise cancellation (Krisp). Skipped if absent.
     from livekit.plugins import noise_cancellation  # noqa: E402
@@ -55,11 +55,22 @@ except Exception:  # pragma: no cover
 
 import app.tools  # noqa: F401,E402  (registers all tools onto REGISTRY)
 from app.config import settings  # noqa: E402
+from app.domain.store import catalog  # noqa: E402
 from app.registry import REGISTRY  # noqa: E402
 from app.session import SESSIONS  # noqa: E402
 from app.voice import conversation_fsm as fsm  # noqa: E402
+from app.voice import guardrails  # noqa: E402
+from app.voice import llm_claude  # noqa: E402
+from app.voice.delegation import DELEGATOR  # noqa: E402
 from app.voice import voice_config  # noqa: E402
-from app.voice.orchestrator import reset_state, seed_greeting, stream_turn  # noqa: E402
+from app.voice.orchestrator import (
+    TOOL_DISPATCH_TIMEOUT_SECONDS,
+    attach_background_result,
+    record_voice_turn,
+    reset_state,
+    seed_greeting,
+    stream_turn,
+)  # noqa: E402
 from app.voice.voice_prompt import voice_system_prompt  # noqa: E402
 
 log = logging.getLogger("mehman.voice")
@@ -68,10 +79,24 @@ log.setLevel(logging.INFO)
 VOICE_MODE = os.getenv("VOICE_MODE", "cascade").strip().lower()
 REALTIME_MODEL = os.getenv("REALTIME_MODEL", "gpt-realtime")
 REALTIME_VOICE = os.getenv("REALTIME_VOICE", "sage")
+SILENCE_FOLLOWUP_SECONDS = 9.0
+PROCESSING_UPDATE_SECONDS = 4.0
+AEC_WARMUP_SECONDS = 0.0
+SILENCE_FOLLOWUPS = (
+    "Are you still there?",
+    "I haven't heard from you. Should I keep the call open?",
+)
+SILENCE_FAREWELL = (
+    "I haven't heard from you, so I'll end the call now. "
+    "Please call us again whenever you're ready."
+)
 
 # Discloses the AI in the opening line (satisfies the prompt's disclosure rule)
 # and is seeded into orchestrator history so Mehman doesn't re-introduce itself.
-GREETING = ("Thank you for calling Polo Villas, We look after several properties, like Agartala and Cherrapunji. Which one are you interested in?")
+GREETING = (
+    "Thanks for calling Polo Villas. I am Mehman, your virtual assistant. "
+    "Which city would you like: Agartala, Cherrapunji, or Coorg?"
+)
 
 # Realtime speaks directly, so instruct it to lean on tools for anything factual.
 # Realtime follows concrete spoken-delivery instructions more reliably than
@@ -90,10 +115,27 @@ REALTIME_SUFFIX = (
     "ALWAYS call the matching tool first and say only what it returns. Place a "
     "hold with create_booking before any payment, and never say a booking is "
     "confirmed until take_payment returns success. If a tool refuses (vetoed), "
-    "tell the guest the next step instead."
+    "tell the guest the next step instead. Speak English only and ask exactly "
+    "one question per turn. Never combine two missing details in one question. "
+    "If a word or detail is unclear, ask the guest to repeat it instead of "
+    "guessing. Keep catalog names pronounced naturally and spelled normally in "
+    "the transcript and speak the reply exactly as written. "
+    "For a city, property, room, or add-on choice, name the currently valid "
+    "options in that same reply using the catalog or latest tool result, with "
+    "one short grounded differentiator after each option; never give a bare "
+    "list or ask a bare 'which one?' question. After the guest chooses, "
+    "acknowledge that choice with one useful grounded detail before moving to "
+    "the next missing detail. For the stay-date question, say exactly "
+    "'What dates would you like for your stay?' Never say 'check-in and "
+    "check-out dates' or repeat 'check-in' in that question."
 )
 
 _SENT_RE = re.compile(r".+?(?:[.!?…](?=\s|$)|$)", re.S)
+_DELEGATION_INTERNAL_RE = re.compile(
+    r"\b(?:i need to )?(?:re)?write this|single, clear question|"
+    r"one missing detail|caller asked:|\bdraft:|at most \d+ words\b",
+    re.I,
+)
 
 
 def _sentences(text: str):
@@ -183,6 +225,19 @@ def _sink_for(session_id: str):
     return sink
 
 
+def _user_selected_location(ctx) -> bool:
+    user_text = " ".join(
+        str(message.get("content") or "")
+        for message in getattr(ctx, "messages", [])
+        if message.get("role") == "user"
+    ).casefold()
+    return any(
+        choice.casefold() in user_text
+        for prop in catalog.list_properties()
+        for choice in (prop.city, prop.name)
+    )
+
+
 # ---------------------------------------------------------------------------
 # Shared: metrics logging + noise-cancellation start kwargs
 # ---------------------------------------------------------------------------
@@ -214,18 +269,28 @@ def _attach_metrics(session: AgentSession, session_id: str) -> None:
 def _attach_transcript(session: AgentSession, session_id: str, *, assistant: bool) -> None:
     user_final_at: float | None = None
     turn_index = 0
+    last_final_text = ""
+    last_final_at = 0.0
 
     @session.on("user_input_transcribed")
     def _on_stt(ev) -> None:
-        nonlocal user_final_at, turn_index
+        nonlocal user_final_at, turn_index, last_final_text, last_final_at
         txt = getattr(ev, "transcript", "")
         final = getattr(ev, "is_final", True)
         log.info("STT[%s] transcript: %r (final=%s)", session_id, txt, final)
-        if assistant and txt:  # realtime: surface interim and final guest text
-            if final:
-                user_final_at = time.perf_counter()
-                turn_index += 1
-            _post_event(_user_transcript_event(txt, final, session_id))
+        # Deepgram interim hypotheses are intentionally unstable. Keep them in
+        # logs for diagnosis, but show only confirmed text in the voice chat.
+        if txt and final:
+            now = time.perf_counter()
+            normalized = " ".join(txt.casefold().split())
+            if normalized == last_final_text and now - last_final_at < 1.5:
+                log.info("STT[%s]: suppressed duplicate final transcript", session_id)
+                return
+            last_final_text = normalized
+            last_final_at = now
+            user_final_at = now
+            turn_index += 1
+            _post_event(_user_transcript_event(txt, True, session_id))
 
     if assistant:
         @session.on("conversation_item_added")
@@ -257,6 +322,92 @@ def _attach_transcript(session: AgentSession, session_id: str, *, assistant: boo
                                  "session_id": session_id, "channel": "voice"})
 
 
+def _attach_silence_followup(
+    session: AgentSession,
+    session_id: str,
+    room,
+    *,
+    delay: float = SILENCE_FOLLOWUP_SECONDS,
+) -> None:
+    timer: asyncio.Task | None = None
+    generation = 0
+    prompting = False
+
+    def cancel() -> None:
+        nonlocal timer, generation
+        generation += 1
+        if timer and timer is not asyncio.current_task() and not timer.done():
+            timer.cancel()
+        timer = None
+
+    async def wait_window(seq: int) -> bool:
+        while True:
+            await asyncio.sleep(delay)
+            if seq != generation:
+                return False
+            if not DELEGATOR.has_active(session_id):
+                return True
+
+    async def speak(text: str) -> None:
+        nonlocal prompting
+        prompting = True
+        try:
+            ctx = SESSIONS.get_or_create(session_id)
+            ctx.messages.append({"role": "assistant", "content": text})
+            _post_event({
+                "kind": "assistant",
+                "payload": {"text": text, "voice": True, "gen_ms": time.time() * 1000},
+                "session_id": session_id,
+                "channel": "voice",
+            })
+            await session.say(text, add_to_chat_ctx=False)
+        finally:
+            prompting = False
+
+    async def follow_up(seq: int) -> None:
+        try:
+            for prompt in SILENCE_FOLLOWUPS:
+                if not await wait_window(seq):
+                    return
+                await speak(prompt)
+            if not await wait_window(seq):
+                return
+            await speak(SILENCE_FAREWELL)
+            await session.aclose()
+            await room.disconnect()
+        except asyncio.CancelledError:
+            return
+
+    @session.on("agent_state_changed")
+    def _on_agent_state(ev) -> None:
+        nonlocal timer
+        if getattr(ev, "new_state", None) == "speaking":
+            if not prompting:
+                cancel()
+            return
+        if prompting:
+            return
+        if getattr(ev, "old_state", None) == "speaking" \
+                and getattr(ev, "new_state", None) in ("listening", "idle"):
+            cancel()
+            seq = generation
+            timer = asyncio.create_task(follow_up(seq))
+
+    @session.on("user_state_changed")
+    def _on_user_state(ev) -> None:
+        if getattr(ev, "new_state", None) == "speaking":
+            cancel()
+
+    @session.on("user_input_transcribed")
+    def _on_user_transcript(ev) -> None:
+        if getattr(ev, "transcript", ""):
+            cancel()
+
+    @session.on("close")
+    def _on_close(_ev) -> None:
+        cancel()
+
+
 def _nc_start_kwargs(agent: Agent, room) -> dict:
     if noise_cancellation is None:
         raise RuntimeError(
@@ -267,8 +418,10 @@ def _nc_start_kwargs(agent: Agent, room) -> dict:
     return {
         "agent": agent,
         "room": room,
-        "room_input_options": RoomInputOptions(
-            noise_cancellation=noise_cancellation.BVC()
+        "room_options": RoomOptions(
+            audio_input=AudioInputOptions(
+                noise_cancellation=noise_cancellation.BVC(),
+            )
         ),
     }
 
@@ -283,6 +436,175 @@ class MehmanVoiceAgent(Agent):
     def __init__(self, session_id: str) -> None:
         super().__init__(instructions="Mehman reservation agent (orchestrator-driven).")
         self._session_id = session_id
+        self._turn_lock = asyncio.Lock()
+        self._delegation_delivery: asyncio.Task | None = None
+        self._last_turn_text = ""
+        self._last_turn_at = 0.0
+
+    def cancel_background_delivery(self) -> None:
+        task = self._delegation_delivery
+        if task and not task.done() and task is not asyncio.current_task():
+            task.cancel()
+
+    async def wait_for_background_delivery(self) -> None:
+        task = self._delegation_delivery
+        if not task or task is asyncio.current_task():
+            return
+        self.cancel_background_delivery()
+        try:
+            await task
+        except asyncio.CancelledError:
+            pass
+
+    @staticmethod
+    def _integer_words(value: int) -> str:
+        ones = (
+            "zero", "one", "two", "three", "four", "five", "six", "seven",
+            "eight", "nine", "ten", "eleven", "twelve", "thirteen", "fourteen",
+            "fifteen", "sixteen", "seventeen", "eighteen", "nineteen",
+        )
+        tens = ("", "", "twenty", "thirty", "forty", "fifty",
+                "sixty", "seventy", "eighty", "ninety")
+        if value < 20:
+            return ones[value]
+        if value < 100:
+            return tens[value // 10] + (f" {ones[value % 10]}" if value % 10 else "")
+        if value < 1000:
+            remainder = value % 100
+            return (
+                f"{ones[value // 100]} hundred"
+                + (f" and {MehmanVoiceAgent._integer_words(remainder)}" if remainder else "")
+            )
+        for size, name in (
+            (10_000_000, "crore"),
+            (100_000, "lakh"),
+            (1_000, "thousand"),
+        ):
+            if value >= size:
+                remainder = value % size
+                return (
+                    f"{MehmanVoiceAgent._integer_words(value // size)} {name}"
+                    + (f" {MehmanVoiceAgent._integer_words(remainder)}" if remainder else "")
+                )
+        return str(value)
+
+    @staticmethod
+    def _tts_pronunciation(text: str) -> str:
+        ordinals = {
+            1: "first", 2: "second", 3: "third", 4: "fourth", 5: "fifth",
+            6: "sixth", 7: "seventh", 8: "eighth", 9: "ninth", 10: "tenth",
+            11: "eleventh", 12: "twelfth", 13: "thirteenth", 14: "fourteenth",
+            15: "fifteenth", 16: "sixteenth", 17: "seventeenth",
+            18: "eighteenth", 19: "nineteenth", 20: "twentieth",
+            21: "twenty first", 22: "twenty second", 23: "twenty third",
+            24: "twenty fourth", 25: "twenty fifth", 26: "twenty sixth",
+            27: "twenty seventh", 28: "twenty eighth", 29: "twenty ninth",
+            30: "thirtieth", 31: "thirty first",
+        }
+        counts = {
+            "0": "zero", "1": "one", "2": "two", "3": "three", "4": "four",
+            "5": "five", "6": "six", "7": "seven", "8": "eight",
+            "9": "nine", "10": "ten",
+        }
+        digit_names = {
+            "0": "zero", "1": "one", "2": "two", "3": "three", "4": "four",
+            "5": "five", "6": "six", "7": "seven", "8": "eight", "9": "nine",
+        }
+        month = (
+            r"January|February|March|April|May|June|July|August|September|"
+            r"October|November|December"
+        )
+        out = re.sub(
+            rf"\b({month})\s+(\d{{1,2}})(?:st|nd|rd|th)?\s*(?:-|–|—|to)\s*"
+            rf"(?:(?:{month})\s+)?(\d{{1,2}})(?:st|nd|rd|th)?\b",
+            lambda m: (
+                f"{m.group(1)} {ordinals.get(int(m.group(2)), m.group(2))} to "
+                f"{m.group(1)} {ordinals.get(int(m.group(3)), m.group(3))}"
+            ),
+            text,
+            flags=re.I,
+        )
+        out = re.sub(r"\s*[—–]\s*", ", ", out).replace("-", " ")
+        out = re.sub(r"\bMehman\b", "Mehmaan", out, flags=re.I)
+        out = re.sub(
+            r"(?<!\d)(?:\(?\d{3}\)?[ .]?\d{3}[ .]?\d{4}|\d{10})(?!\d)",
+            lambda m: " ".join(digit_names[d] for d in re.sub(r"\D", "", m.group(0))),
+            out,
+        )
+        out = re.sub(
+            r"\b(?:Rs\.?|INR)\s*([\d,]+(?:\.\d{1,2})?)\s*/\s*(night|day|person)\b",
+            r"\1 rupees per \2",
+            out,
+            flags=re.I,
+        )
+        out = re.sub(
+            r"\b(?:Rs\.?|INR)\s*([\d,]+(?:\.\d{1,2})?)\b",
+            r"\1 rupees",
+            out,
+            flags=re.I,
+        )
+        out = re.sub(
+            r"\b([\d,]+)\s+rupees\b",
+            lambda m: f"{MehmanVoiceAgent._integer_words(int(m.group(1).replace(',', '')))} rupees",
+            out,
+            flags=re.I,
+        )
+        out = re.sub(
+            r"\b(\d[\d,]*,\d{3})\b",
+            lambda m: MehmanVoiceAgent._integer_words(int(m.group(1).replace(",", ""))),
+            out,
+        )
+        out = re.sub(
+            r"\b(January|February|March|April|May|June|July|August|September|"
+            r"October|November|December)\s+(\d{1,2})(?:st|nd|rd|th)?\b",
+            lambda m: f"{m.group(1)} {ordinals.get(int(m.group(2)), m.group(2))}",
+            out,
+            flags=re.I,
+        )
+        out = re.sub(r"\b(\d{1,2})(?:st|nd|rd|th)\b",
+                     lambda m: ordinals.get(int(m.group(1)), m.group(0)), out, flags=re.I)
+        out = re.sub(r"\b(\d+(?:\.\d+)?)\s*%", r"\1 percent", out)
+        out = re.sub(
+            r"\b(10|[0-9])\s+(guests?|nights?|days?|rooms?|adults?|children)\b",
+            lambda m: f"{counts[m.group(1)]} {m.group(2)}",
+            out,
+            flags=re.I,
+        )
+        return out
+
+    async def tts_node(self, text, model_settings):
+        async def pronounced():
+            buffer = ""
+            async for chunk in text:
+                buffer += chunk
+                spaces = list(re.finditer(r"\s+", buffer))
+                if len(spaces) < 2:
+                    continue
+                # Keep two words buffered so split pairs such as "Rs. 24,000"
+                # and "2 nights" can be normalized together.
+                cut = spaces[-2].end()
+                ready, buffer = buffer[:cut], buffer[cut:]
+                # Keep a currency prefix with the amount that follows it.
+                pending = re.search(r"\b(?:Rs\.?|INR)\s*$", ready, flags=re.I)
+                if pending:
+                    buffer = ready[pending.start():] + buffer
+                    ready = ready[:pending.start()]
+                if ready:
+                    yield self._tts_pronunciation(ready)
+            if buffer:
+                yield self._tts_pronunciation(buffer)
+
+        first = True
+        async for frame in Agent.default.tts_node(self, pronounced(), model_settings):
+            if first:
+                first = False
+                _post_event({
+                    "kind": "speech_started",
+                    "payload": {"started_ms": round(time.time() * 1000)},
+                    "session_id": self._session_id,
+                    "channel": "voice",
+                })
+            yield frame
 
     @staticmethod
     def _last_user_text(chat_ctx) -> str:
@@ -303,6 +625,37 @@ class MehmanVoiceAgent(Agent):
             return (text or "").strip()
         return ""
 
+    @staticmethod
+    def _processing_update(user_text: str) -> str | None:
+        words = re.findall(r"[a-z0-9]+", user_text.casefold())
+        digit_words = {
+            "zero", "one", "two", "three", "four", "five",
+            "six", "seven", "eight", "nine",
+        }
+        if len([word for word in words if word.isdigit() or word in digit_words]) >= 6:
+            return None
+        if re.fullmatch(
+            r"\s*(?:yes|yeah|yep|no|nope|okay|ok|correct|right|"
+            r"that works|it works|okay i did|i did)[.!,' ]*",
+            user_text,
+            re.I,
+        ):
+            return None
+        for city in ("Agartala", "Cherrapunji", "Coorg"):
+            if city.casefold() in user_text.casefold():
+                return f"{city} is the direction you’re considering; let’s shape the stay around it."
+        if re.search(r"\b(area|nearby|location|place|direction|attraction)\w*\b",
+                     user_text, re.I):
+            return "You’re thinking beyond the room itself, which will help us choose the right stay."
+        if re.search(r"\b(date|day|night|weekend|check in|check out)\w*\b",
+                     user_text, re.I):
+            return "Those dates will help us narrow down the most suitable stay."
+        if re.search(r"\b(room|book|stay|guest)\w*\b", user_text, re.I):
+            return "The room choice will shape the rest of your booking, so we’ll keep it practical."
+        if len(words) <= 3:
+            return None
+        return "I’m following the bigger picture of what you want from this stay."
+
     async def llm_node(self, chat_ctx, tools, model_settings):
         t0 = time.perf_counter()
 
@@ -314,48 +667,297 @@ class MehmanVoiceAgent(Agent):
             log.warning("llm_node: no user text extracted")
             return
         log.info("llm_node: +0ms user said %r", user_text)
-
-        agen = stream_turn(self._session_id, user_text, voice=True,
-                           on_event=_sink_for(self._session_id)).__aiter__()
-        first = None
-        try:
-            first = await agen.__anext__()
-            log.info("llm_node: +%dms first sentence ready", dt())
-        except StopAsyncIteration:
-            first = None
-        except Exception:
-            log.exception("llm_node: +%dms stream_turn crashed", dt())
-            yield "Sorry, I hit a problem on my side. Could you say that again?"
+        now = time.perf_counter()
+        normalized_user_text = " ".join(user_text.casefold().split())
+        if (
+            normalized_user_text == self._last_turn_text
+            and now - self._last_turn_at < 1.5
+        ):
+            log.info("llm_node: suppressed duplicate user turn")
             return
+        self._last_turn_text = normalized_user_text
+        self._last_turn_at = now
 
-        if first is not None:
+        async with self._turn_lock:
+            sink = _sink_for(self._session_id)
+            ctx = SESSIONS.get_or_create(self._session_id)
+            if DELEGATOR.has_active(self._session_id) and DELEGATOR.should_cancel(user_text):
+                if DELEGATOR.cancel(self._session_id):
+                    ack = "Okay, I’ve stopped that background check. What would you like to do next?"
+                    record_voice_turn(
+                        self._session_id,
+                        user_text,
+                        ack,
+                        on_event=sink,
+                    )
+                    yield ack
+                    return
+            if DELEGATOR.has_active(self._session_id) and DELEGATOR.should_check_progress(user_text):
+                ack = "I’m still checking that. I’ll use the result as soon as it’s ready. What would you like to do next?"
+                record_voice_turn(
+                    self._session_id,
+                    user_text,
+                    ack,
+                    on_event=sink,
+                )
+                yield ack
+                return
+            failed = DELEGATOR.take_failure(self._session_id)
+            if failed:
+                ack = "I couldn’t finish that background check. Would you like me to try again?"
+                record_voice_turn(
+                    self._session_id,
+                    user_text,
+                    ack,
+                    on_event=sink,
+                )
+                yield ack
+                return
+            delegated = DELEGATOR.take_result(self._session_id)
+            if delegated:
+                attach_background_result(
+                    self._session_id,
+                    delegated.answer,
+                    on_event=sink,
+                )
+            if (
+                settings.brain_ready
+                and _user_selected_location(ctx)
+                and DELEGATOR.should_delegate(user_text)
+            ):
+                recent = "\n".join(
+                    f"{message.get('role')}: {message.get('content')}"
+                    for message in ctx.messages[-6:]
+                    if message.get("role") in ("user", "assistant")
+                    and message.get("content")
+                )
+                started = DELEGATOR.start(
+                    self._session_id,
+                    user_text,
+                    context=recent,
+                    on_event=sink,
+                )
+                if started:
+                    record_voice_turn(
+                        self._session_id,
+                        user_text,
+                        None,
+                        on_event=sink,
+                    )
+                    self._delegation_delivery = asyncio.create_task(
+                        self._deliver_delegation(started.task_id, sink)
+                    )
+                    return
+            n = 0
+            processing_update: str | None = None
+            processing_gen_ms: float | None = None
+            assistant_emitted = False
+
+            def turn_sink(event: dict) -> None:
+                nonlocal assistant_emitted
+                if event.get("kind") == "assistant":
+                    assistant_emitted = True
+                    if processing_update:
+                        payload = dict(event.get("payload") or {})
+                        payload["text"] = (
+                            f"{processing_update} {payload.get('text', '')}".strip()
+                        )
+                        payload["gen_ms"] = processing_gen_ms
+                        sink({**event, "payload": payload})
+                        return
+                sink(event)
+
+            response = stream_turn(
+                self._session_id,
+                user_text,
+                voice=True,
+                on_event=turn_sink,
+            ).__aiter__()
+            first_task = asyncio.create_task(response.__anext__())
             try:
-                yield first
-                n = 1
-                async for chunk in agen:
+                done, _ = await asyncio.wait(
+                    {first_task},
+                    timeout=PROCESSING_UPDATE_SECONDS,
+                )
+                if not done and not DELEGATOR.has_active(self._session_id):
+                    update = self._processing_update(user_text)
+                    if update:
+                        processing_update = update
+                        processing_gen_ms = time.time() * 1000
+                        yield processing_update + " "
+                try:
+                    first = await first_task
+                except StopAsyncIteration:
+                    first = None
+                if first is not None:
+                    n += 1
+                    log.info("llm_node: +%dms first LLM chunk ready", dt())
+                    yield first
+                async for chunk in response:
                     n += 1
                     yield chunk
-                log.info("llm_node: +%dms turn complete (%d sentence(s))", dt(), n)
+            except Exception:
+                log.exception("llm_node: +%dms stream_turn crashed", dt())
+                fallback = "Sorry, I hit a problem on my side. Could you say that again?"
+                if not assistant_emitted:
+                    turn_sink({
+                        "kind": "assistant",
+                        "payload": {"text": fallback, "voice": True,
+                                    "gen_ms": time.time() * 1000},
+                    })
+                yield fallback
+            else:
+                log.info("llm_node: +%dms turn complete (%d chunk(s))", dt(), n)
             finally:
+                if not first_task.done():
+                    first_task.cancel()
                 try:
-                    await agen.aclose()
+                    await response.aclose()
                 except RuntimeError:
                     pass
 
+    async def _deliver_delegation(self, task_id: str, sink) -> None:
+        try:
+            task = await DELEGATOR.wait(task_id)
+            if not task or task.status.value != "completed":
+                return
+            async with self._turn_lock:
+                result = DELEGATOR.take_result(self._session_id)
+                if not result:
+                    return
+                ctx = SESSIONS.get_or_create(self._session_id)
+                if _DELEGATION_INTERNAL_RE.search(result.answer):
+                    answer = "I didn’t quite catch that. Could you repeat your question?"
+                    log.warning("delegation[%s]: suppressed internal-looking answer", task_id)
+                    checked = guardrails.check(answer, ctx, voice=True)
+                else:
+                    answer = None
+                    checked = guardrails.check(result.answer, ctx, voice=True)
+                if answer is None and not checked.ok:
+                    log.warning(
+                        "delegation[%s]: blocked by %s guard", task_id, checked.guard
+                    )
+                    sink({
+                        "kind": "gate",
+                        "payload": {
+                            "gate": "guard",
+                            "guard": checked.guard,
+                            "reason": checked.correction,
+                        },
+                    })
+                    try:
+                        repaired = await asyncio.wait_for(
+                            llm_claude.acomplete(
+                                [
+                                    {
+                                        "role": "system",
+                                        "content": (
+                                            "Rewrite the draft for a hotel voice call "
+                                            "in at most 45 words. Preserve only its "
+                                            "facts. Apply this correction: "
+                                            f"{checked.correction}"
+                                        ),
+                                    },
+                                    {
+                                        "role": "user",
+                                        "content": (
+                                            f"Caller asked: {result.question}\n"
+                                            f"Draft: {result.answer}"
+                                        ),
+                                    },
+                                ],
+                                [],
+                                max_tokens=128,
+                            ),
+                            timeout=5,
+                        )
+                    except Exception:
+                        log.exception("delegation[%s]: guarded rewrite failed", task_id)
+                        repaired = {"text": ""}
+                    checked = guardrails.check(
+                        repaired.get("text") or "", ctx, voice=True
+                    )
+                    if not checked.ok:
+                        log.warning(
+                            "delegation[%s]: guarded rewrite blocked by %s",
+                            task_id,
+                            checked.guard,
+                        )
+                    answer = checked.text if checked.ok else (
+                        "I couldn’t verify that safely. Would you like me to check "
+                        "another option?"
+                    )
+                if answer is None:
+                    answer = checked.text
+                ctx.messages.append({"role": "assistant", "content": answer})
+                sink({
+                    "kind": "assistant",
+                    "payload": {"text": answer, "voice": True, "gen_ms": time.time() * 1000},
+                })
+                try:
+                    await self.session.say(answer, add_to_chat_ctx=False)
+                except RuntimeError:
+                    log.info("delegation[%s]: session closed before delivery", task_id)
+        except asyncio.CancelledError:
+            raise
+
+
+def _register_session_cleanup(
+    ctx: JobContext,
+    session_id: str,
+    agent: MehmanVoiceAgent | None = None,
+) -> None:
+    async def cleanup() -> None:
+        if agent:
+            await agent.wait_for_background_delivery()
+        DELEGATOR.reset(session_id)
+        reset_state(session_id)
+
+    ctx.add_shutdown_callback(cleanup)
+
+
+async def _wait_for_participant_or_exit(ctx: JobContext, session_id: str):
+    try:
+        return await ctx.wait_for_participant()
+    except RuntimeError as exc:
+        if "room disconnected" in str(exc).casefold():
+            log.info("%s[%s]: room disconnected before participant joined", VOICE_MODE, session_id)
+            return None
+        raise
+
 
 async def _run_cascade(ctx: JobContext, session_id: str) -> None:
+    reset_state(session_id)
+    DELEGATOR.reset(session_id)
     log.info("cascade[%s]: joining | stack=%s", session_id, voice_config.describe())
+    # Block until the caller is actually in the room. ctx.connect() only puts US
+    # in; the guest's mic track lands a moment later. Starting the session before
+    # that races: STT opens its stream against a track that doesn't exist yet, so
+    # Deepgram gets a live connection and ZERO frames — the guest talks and
+    # nothing is ever transcribed (stt_metrics shows audio=0.00s, no error).
+    participant = await _wait_for_participant_or_exit(ctx, session_id)
+    if participant is None:
+        return
+    log.info("cascade[%s]: participant %s joined", session_id, participant.identity)
     vad = (ctx.proc.userdata.get("vad") if getattr(ctx, "proc", None) else None) \
         or voice_config.build_vad()
     session = AgentSession(
         stt=voice_config.build_stt(), tts=voice_config.build_tts(), vad=vad,
         llm=voice_config.build_llm(), **voice_config.session_tuning(),
+        aec_warmup_duration=AEC_WARMUP_SECONDS,
     )
     _attach_transcript(session, session_id, assistant=False)
     _attach_metrics(session, session_id)
+    _attach_silence_followup(session, session_id, ctx.room)
     _post_event({"kind": "call_started", "payload": {"room": session_id, "mode": "cascade",
                  "stack": voice_config.describe()}, "session_id": session_id, "channel": "voice"})
-    await session.start(**_nc_start_kwargs(MehmanVoiceAgent(session_id), ctx.room))
+    agent = MehmanVoiceAgent(session_id)
+    _register_session_cleanup(ctx, session_id, agent)
+    @session.on("close")
+    def _cancel_delegation_delivery(_event) -> None:
+        agent.cancel_background_delivery()
+
+    await session.start(**_nc_start_kwargs(agent, ctx.room))
     seed_greeting(session_id, GREETING)
     await session.say(GREETING)
     _post_event({"kind": "assistant", "payload": {"text": GREETING, "voice": True},
@@ -385,7 +987,10 @@ def build_domain_tools(session_id: str) -> list:
             sink({"kind": "tool_call", "payload": {"name": name, "args": raw_arguments}})
             started = time.perf_counter()
             try:
-                result = await asyncio.to_thread(REGISTRY.dispatch, name, raw_arguments, ctx)
+                result = await asyncio.wait_for(
+                    asyncio.to_thread(REGISTRY.dispatch, name, raw_arguments, ctx),
+                    timeout=TOOL_DISPATCH_TIMEOUT_SECONDS,
+                )
             except Exception:
                 latency_ms = round((time.perf_counter() - started) * 1000)
                 log.exception(
@@ -418,7 +1023,15 @@ def build_domain_tools(session_id: str) -> list:
 
 async def _run_realtime(ctx: JobContext, session_id: str) -> None:
     reset_state(session_id)
+    DELEGATOR.reset(session_id)
+    _register_session_cleanup(ctx, session_id)
     log.info("realtime[%s]: joining (model=%s voice=%s)", session_id, REALTIME_MODEL, REALTIME_VOICE)
+    # Same track race as cascade — masked here only because generate_reply()
+    # round-trips to OpenAI, which happens to give the track time to arrive.
+    participant = await _wait_for_participant_or_exit(ctx, session_id)
+    if participant is None:
+        return
+    log.info("realtime[%s]: participant %s joined", session_id, participant.identity)
     agent = Agent(instructions=voice_system_prompt() + REALTIME_SUFFIX,
                   tools=build_domain_tools(session_id))
     rt_kwargs = {
@@ -434,12 +1047,16 @@ async def _run_realtime(ctx: JobContext, session_id: str) -> None:
     try:
         from openai.types.realtime import AudioTranscription, RealtimeReasoning
         rt_kwargs["input_audio_transcription"] = AudioTranscription(
-            model="gpt-4o-mini-transcribe", language="en")
+            model="gpt-4o-mini-transcribe", language="en",
+            prompt=voice_config.TRANSCRIPTION_PROMPT)
         if REALTIME_MODEL.startswith("gpt-realtime-2"):
             rt_kwargs["reasoning"] = RealtimeReasoning(effort="low")
     except Exception as exc:
         log.warning("realtime[%s]: could not configure realtime audio (%s)", session_id, exc)
-    session = AgentSession(llm=lkopenai.realtime.RealtimeModel(**rt_kwargs))
+    session = AgentSession(
+        llm=lkopenai.realtime.RealtimeModel(**rt_kwargs),
+        aec_warmup_duration=AEC_WARMUP_SECONDS,
+    )
     _attach_transcript(session, session_id, assistant=True)
     _attach_metrics(session, session_id)
     _post_event({"kind": "call_started", "payload": {"room": session_id, "mode": "realtime",
@@ -504,7 +1121,7 @@ async def entrypoint(ctx: JobContext) -> None:
 if __name__ == "__main__":
     if not settings.voice_ready:
         print("[worker] WARNING: voice stack not fully configured. Need LIVEKIT_URL/KEY/SECRET, "
-              "DEEPGRAM_API_KEY, ELEVENLABS_API_KEY, OPENAI_API_KEY. See .env.example.")
+              "DEEPGRAM_API_KEY, ANTHROPIC_API_KEY, ELEVENLABS_API_KEY. See .env.example.")
     print(f"[worker] VOICE_MODE={VOICE_MODE}")
     cli.run_app(WorkerOptions(
         entrypoint_fnc=entrypoint,

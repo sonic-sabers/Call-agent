@@ -13,7 +13,7 @@ from typing import Any
 
 from app.config import settings
 from app.domain.mocks import PMSWriteError, controls, gateway, ops_alert, pms
-from app.domain.models import Booking, format_inr
+from app.domain.models import Booking, StatusEvent, format_inr
 from app.domain.state import S, transition
 from app.domain.store import booking_store, catalog
 from app.registry import Stage, tool
@@ -141,7 +141,27 @@ def take_payment(args: dict[str, Any], ctx: SessionContext) -> dict[str, Any]:
     amount = amount_due_paise(booking)
     purpose = "deposit" if is_split else "full_payment"
 
+    if (
+        booking.pending_payment_url
+        and booking.pending_payment_purpose == purpose
+        and booking.pending_payment_amount_paise == amount
+    ):
+        return {
+            "ok": True,
+            "payment_status": "awaiting_payment",
+            "booking_id": booking.id,
+            "state": booking.state,
+            "payment_url": booking.pending_payment_url,
+            "amount": format_inr(amount),
+            "hint": "Reuse this payment link and wait for the gateway confirmation.",
+        }
+
     link = gateway.create_link(booking.id, amount, purpose)
+    booking.pending_payment_ref = link.ref
+    booking.pending_payment_url = link.url
+    booking.pending_payment_amount_paise = amount
+    booking.pending_payment_purpose = purpose
+    booking_store.upsert(booking)
 
     # Real Razorpay mode: issue the link and STOP. The booking is NOT confirmed
     # until Razorpay's webhook reports payment (reconcile_paid). We only simulate
@@ -163,18 +183,33 @@ def take_payment(args: dict[str, Any], ctx: SessionContext) -> dict[str, Any]:
     result = gateway.charge(link.ref, args.get("outcome"))
 
     if result.status == "failed":
+        ctx.payment_failures += 1
+        booking.pending_payment_ref = None
+        booking.pending_payment_url = None
+        booking.pending_payment_amount_paise = None
+        booking.pending_payment_purpose = None
         transition(booking, S.PAYMENT_FAILED, reason="gateway declined")
         booking_store.upsert(booking)
         ctx.emit("payment_failed", {"booking_id": booking.id})
         return {"ok": True, "payment_status": "failed", "booking_id": booking.id,
                 "state": booking.state,
-                "hint": "Reassure the guest, keep the hold, and offer to retry the link."}
+                "needs_human": ctx.payment_failures >= 2,
+                "hint": (
+                    "Reassure the guest, keep the hold, and offer to retry the link. "
+                    "If this is the second failure, call escalate_human."
+                    if ctx.payment_failures >= 2 else
+                    "Reassure the guest, keep the hold, and offer to retry the link."
+                )}
 
     if result.status == "abandoned":
         # Hold stays alive to its limit; send a gentle nudge with a FRESH link.
         # Actual release happens when the hold lapses (release_expired_holds /
         # the pre-charge expiry guard on the next attempt).
         fresh = gateway.create_link(booking.id, amount, purpose)
+        booking.pending_payment_ref = fresh.ref
+        booking.pending_payment_url = fresh.url
+        booking.pending_payment_amount_paise = amount
+        booking.pending_payment_purpose = purpose
         booking_store.upsert(booking)
         ctx.emit("payment_abandoned", {"booking_id": booking.id,
                                        "fresh_link": fresh.url,
@@ -185,12 +220,18 @@ def take_payment(args: dict[str, Any], ctx: SessionContext) -> dict[str, Any]:
                 "hint": "Send a gentle nudge with the fresh link; the room is held until it expires."}
 
     # --- success --------------------------------------------------------
+    booking.pending_payment_ref = None
+    booking.pending_payment_url = None
+    booking.pending_payment_amount_paise = None
+    booking.pending_payment_purpose = None
     if is_split:
         transition(booking, S.DEPOSIT_PAID, reason="deposit charged")
     else:
         transition(booking, S.FULLY_SETTLED, reason="full payment charged")
 
     pms_result = _write_pms_or_queue(booking, ctx)
+    if pms_result["pms_ok"]:
+        ctx.payment_failures = 0
 
     if is_split and pms_result["pms_ok"]:
         transition(booking, S.BALANCE_SCHEDULED, reason="balance scheduled")
@@ -236,22 +277,61 @@ def pay_balance(args: dict[str, Any], ctx: SessionContext) -> dict[str, Any]:
     booking = load_booking(ctx, args)
     if booking is None:
         return {"ok": False, "error": "not_found", "detail": "No booking with a balance."}
-    if booking.state != S.BALANCE_SCHEDULED:
+    balance_retry = (
+        booking.state == S.PAYMENT_FAILED
+        and any(event.state == S.BALANCE_SCHEDULED for event in booking.status_history[:-1])
+    )
+    if booking.state != S.BALANCE_SCHEDULED and not balance_retry:
         return {"ok": False, "error": "invalid",
                 "detail": f"No scheduled balance to settle (state {booking.state})."}
 
     amount = (booking.payment_schedule or {}).get("balance_paise", 0)
+    if (
+        booking.pending_payment_url
+        and booking.pending_payment_purpose == "balance"
+        and booking.pending_payment_amount_paise == amount
+    ):
+        return {
+            "ok": True,
+            "payment_status": "awaiting_payment",
+            "booking_id": booking.id,
+            "state": booking.state,
+            "payment_url": booking.pending_payment_url,
+            "amount": format_inr(amount),
+        }
     link = gateway.create_link(booking.id, amount, "balance")
+    booking.pending_payment_ref = link.ref
+    booking.pending_payment_url = link.url
+    booking.pending_payment_amount_paise = amount
+    booking.pending_payment_purpose = "balance"
+    booking_store.upsert(booking)
     ctx.emit("payment_link", {"booking_id": booking.id, "url": link.url,
                               "amount": format_inr(amount), "purpose": "balance"})
     result = gateway.charge(link.ref, args.get("outcome"))
 
     if result.status != "paid":
-        transition(booking, S.PAYMENT_FAILED, reason="balance charge failed")
+        ctx.payment_failures += 1
+        booking.pending_payment_ref = None
+        booking.pending_payment_url = None
+        booking.pending_payment_amount_paise = None
+        booking.pending_payment_purpose = None
+        if booking.state == S.BALANCE_SCHEDULED:
+            transition(booking, S.PAYMENT_FAILED, reason="balance charge failed")
+        else:
+            booking.updated_at = datetime.now().isoformat(timespec="seconds")
+            booking.status_history.append(StatusEvent(
+                state=booking.state, at=booking.updated_at, reason="balance retry failed"
+            ))
         booking_store.upsert(booking)
         return {"ok": True, "payment_status": result.status, "booking_id": booking.id,
-                "state": booking.state}
+                "state": booking.state, "needs_human": ctx.payment_failures >= 2,
+                "hint": "Offer one retry. If this is the second failure, call escalate_human."}
 
+    booking.pending_payment_ref = None
+    booking.pending_payment_url = None
+    booking.pending_payment_amount_paise = None
+    booking.pending_payment_purpose = None
+    ctx.payment_failures = 0
     transition(booking, S.BALANCE_PAID, reason="balance charged")
     pms.write_booking(booking.booking_key, booking.to_dict())  # idempotent update
     transition(booking, S.FULLY_SETTLED, reason="fully settled")
@@ -301,6 +381,10 @@ def reconcile_paid(booking_id: str) -> bool:
         return False
     is_split = (booking.payment_schedule or {}).get("kind") == "split"
     if booking.state in (S.HOLD_PLACED, S.DEPOSIT_PENDING, S.PAYMENT_FAILED):
+        booking.pending_payment_ref = None
+        booking.pending_payment_url = None
+        booking.pending_payment_amount_paise = None
+        booking.pending_payment_purpose = None
         transition(booking, S.DEPOSIT_PAID if is_split else S.FULLY_SETTLED,
                    reason="paid via Razorpay (webhook)")
         try:
