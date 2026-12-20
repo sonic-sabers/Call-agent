@@ -22,6 +22,7 @@ from app.session import SESSIONS, SessionContext
 from app.tools.escalation import open_handoffs, resolve_handoff
 from services.api.server import app as voice_app
 from services.stt_playground.server import app as stt_playground_app
+from app.housr.api import router as housr_router
 
 # States that mean money has actually been collected (a real, confirmed booking).
 _PAID_STATES = {"DepositPaid", "BalanceScheduled", "BalancePaid", "FullySettled"}
@@ -29,6 +30,7 @@ _PAID_STATES = {"DepositPaid", "BalanceScheduled", "BalancePaid", "FullySettled"
 WEB_DIR = Path(__file__).resolve().parent.parent / "web"
 
 app = FastAPI(title="Mehman Reservation Agent", version="0.1.0")
+app.include_router(housr_router)
 
 
 class ChatIn(BaseModel):

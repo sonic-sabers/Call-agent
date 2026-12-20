@@ -118,7 +118,19 @@ def build_stt(*, session_id: str | None = None):
     return deepgram.STT(**kw)
 
 
-def build_tts():
+def housr_speech_profile():
+    """Housr's Indian voice, independently configurable from Polo."""
+    model = os.getenv("HOUSR_TTS_MODEL", "eleven_v4_turbo")
+    voice_settings = {"stability": .5, "similarity_boost": .8}
+    if not model.startswith("eleven_v4"):
+        voice_settings.update(stability=.35, style=.25, use_speaker_boost=True,
+                              speed=min(1.2, max(.8, float(os.getenv("HOUSR_TTS_SPEED", "1.0")))))
+    return {"model": model,
+            "voice_id": os.getenv("HOUSR_TTS_VOICE_ID", "2zRM7PkgwBPiau2jvVXc"),
+            "voice_settings": voice_settings}
+
+
+def build_tts(*, conversational: bool = False):
     """Text-to-speech. ElevenLabs, tuned for a natural conversational voice
     (default settings sound flat/robotic).
 
@@ -134,20 +146,26 @@ def build_tts():
     kw = {
         "model": settings.tts_model,
         "voice_id": _resolve_voice_id(settings.tts_voice_id),
-        # English text with Hindi phonetics gives names, places, dates, and
-        # amenities a natural Indian English delivery.
+        # Housr auto-detects English/Hindi; retain Polo's configured accent.
         "language": "hi",
         # ElevenLabs rejects language-specific normalization for Hindi.
         "apply_language_text_normalization": False,
         "voice_settings": elevenlabs.VoiceSettings(
-            stability=0.45, similarity_boost=0.8, style=0.15,
+            stability=0.35 if conversational else 0.45, similarity_boost=0.8,
+            style=0.25 if conversational else 0.15,
             speed=min(1.2, max(0.8, settings.tts_speed)), use_speaker_boost=True),
         "auto_mode": True,
         "word_tokenizer": EagerSentenceTokenizer(),
     }
     if settings.elevenlabs_api_key:
         kw["api_key"] = settings.elevenlabs_api_key
-    return StreamingTTS(**kw)
+    if conversational:
+        profile = housr_speech_profile()
+        kw.update(model=profile["model"], voice_id=profile["voice_id"],
+                  voice_settings=elevenlabs.VoiceSettings(**profile["voice_settings"]))
+        kw.pop("language")  # Omit the language hint for automatic detection.
+        kw["encoding"] = "pcm_24000"  # Match approved-reply cached playback.
+    return elevenlabs.TTS(**kw) if conversational else StreamingTTS(**kw)
 
 
 def build_llm():

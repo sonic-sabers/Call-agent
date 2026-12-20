@@ -1,0 +1,65 @@
+{
+  "session_id": "housr-91349c6c4c824bd092ea35d3d272fcce",
+  "call_time": "2026-12-21 01:51 IST",
+  "method": "Retrospective worker logs. Detected caller speech end to first generated worker audio frame. Browser receipt, physical speaker onset, word-level STT accuracy and emotion were not measured.",
+  "caller_heard_latency_available": false,
+  "turns": [
+    {
+      "turn": 1,
+      "caller": "I want to book a room, तो मेरे पास क्या-क्या options हैं?",
+      "detected_speech_end_epoch": 1797798069.3646972,
+      "final_transcript_epoch": 1797798070.721455,
+      "commit_epoch": 1797798070.722,
+      "generated_audio_seconds": 18.56,
+      "tts_requests": 3,
+      "first_sentence_epoch": 1797798072.381,
+      "api_to_first_sentence_ms": 1656,
+      "api_full_reply_ms": 1773,
+      "first_generated_audio_epoch": 1797798073.277,
+      "first_sentence_to_audio_ms": 896,
+      "playback_transcript": "Housr में Coliving के furnished private rooms में meals शामिल होते हैं; Housr Homes में furnished serviced apartments (1RK से 4BHK) हैं, अपनी kitchen के साथ। Homes अभी Gurugram और Bangalore में उपलब्ध हैं; Coliving पाँचों supported cities में है। आप किस city में room ढूँढ रहे हैं? ",
+      "stt_and_endpointing_ms": 1357,
+      "speech_end_to_worker_first_audio_ms": 3912,
+      "planned_reply": "Housr में Coliving के furnished private rooms में meals शामिल होते हैं; Housr Homes में furnished serviced apartments (1RK से 4BHK) हैं, अपनी kitchen के साथ। Homes अभी Gurugram और Bangalore में उपलब्ध हैं; Coliving पाँचों supported cities में है। आप किस city में room ढूँढ रहे हैं?"
+    },
+    {
+      "turn": 2,
+      "caller": "मैं, I think गोवा, गोवा में है क्या?",
+      "detected_speech_end_epoch": 1797798096.863629,
+      "final_transcript_epoch": 1797798098.127151,
+      "commit_epoch": 1797798098.13,
+      "generated_audio_seconds": 14.37,
+      "tts_requests": 2,
+      "first_sentence_epoch": 1797798099.604,
+      "api_to_first_sentence_ms": 1469,
+      "api_full_reply_ms": 1980,
+      "first_generated_audio_epoch": 1797798100.341,
+      "first_sentence_to_audio_ms": 737,
+      "playback_transcript": "Housr currently lists Coliving in Gurugram, Bangalore, Hyderabad, Pune and Vizag, and Homes only in Gurugram and Bangalore; Goa isn't",
+      "stt_and_endpointing_ms": 1264,
+      "speech_end_to_worker_first_audio_ms": 3477,
+      "planned_reply": "Housr currently lists Coliving in Gurugram, Bangalore, Hyderabad, Pune and Vizag, and Homes only in Gurugram and Bangalore; Goa isn't among the supported cities. क्या इन supported cities में से कोई आपके लिए ठीक रहेगा?"
+    }
+  ],
+  "summary": {
+    "timed_turns": 2,
+    "mean_ms": 3694,
+    "minimum_ms": 3477,
+    "maximum_ms": 3912,
+    "all_turns_under_1000ms": false,
+    "observed_greeting_cache_hits": 1
+  },
+  "lead": {
+    "fields": {},
+    "score": 0,
+    "qualified": false,
+    "closed": false
+  },
+  "observations": [
+    "Both substantive answers used live model/TTS generation; the greeting had a cache hit.",
+    "First reply generated 18.56 seconds of speech, lengthy for a basic options question.",
+    "Goa was correctly identified as outside the supported cities, but the answer was predominantly English despite the Hinglish question.",
+    "Client disconnected during the second answer; playback transcript is partial. No TTS cancellation or synthesis error was logged for those requests.",
+    "No qualification fields were captured during these two turns."
+  ]
+}

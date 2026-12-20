@@ -685,9 +685,10 @@ def test_voice_ingest_preserves_channel_and_partial_status(monkeypatch):
 
 
 def test_silence_followups_repeat_then_disconnect_and_cancel_on_speech(monkeypatch) -> None:
-    assert worker.SILENCE_FOLLOWUP_SECONDS == 9.0
+    assert worker.SILENCE_FOLLOWUP_SECONDS == 10.0
     handlers = {}
     spoken = []
+    finished = asyncio.Event()
 
     class FakeSession:
         closed = False
@@ -709,6 +710,7 @@ def test_silence_followups_repeat_then_disconnect_and_cancel_on_speech(monkeypat
 
         async def disconnect(self):
             self.disconnected = True
+            finished.set()
 
     session = FakeSession()
     room = FakeRoom()
@@ -738,7 +740,7 @@ def test_silence_followups_repeat_then_disconnect_and_cancel_on_speech(monkeypat
         handlers["agent_state_changed"](
             SimpleNamespace(old_state="speaking", new_state="listening")
         )
-        await asyncio.sleep(0.04)
+        await asyncio.wait_for(finished.wait(), timeout=1)
 
     asyncio.run(run())
 
@@ -1030,3 +1032,11 @@ def test_city_selection_validates_caller_and_catalog(monkeypatch):
     asyncio.run(run())
     assert inputs==['Coorg']
     assert events[0]['payload']=={'text':'Coorg','voice':True,'is_final':True,'source':'city_choice'}
+
+
+def test_lexicon_respells_places_for_tts_only():
+    from app.voice.pronunciation import LEXICON, respell_places
+    assert respell_places("Coliving in Indiranagar, HSR Layout") == "Co living in Indira Nagar, H S R Layout"
+    assert respell_places("Coliving Koramangala में", hindi=True) == "कोलिविंग कोरमंगला में"
+    assert respell_places("Housrs and Sunhsrt") == "Housrs and Sunhsrt"  # no partial-word hits
+    assert all(len(v) == 2 and all(v) for v in LEXICON.values())

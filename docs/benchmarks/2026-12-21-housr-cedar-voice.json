@@ -1,0 +1,72 @@
+{
+  "voice": "cedar",
+  "previous_voice": "marin",
+  "model": "gpt-realtime-2.1",
+  "speed": 1.0,
+  "validation": "Synthetic caller through actual LiveKit voice track; Hindi/English, budget, full qualification and ambience passed. Subjective voice preference requires listening.",
+  "python_tests_passed": 226,
+  "caption_tests_passed": 4,
+  "latency_ms": {
+    "min": 1571,
+    "median": 1998,
+    "max": 2897
+  },
+  "call": {
+    "session_id": "housr-rt-2d79234389a14772960f1d2563616365",
+    "steps": [
+      {
+        "caller": "हाय कौन हो तुम?",
+        "reply": "मैं Housr की AI assistant हूँ, आपकी stay choose करने में मदद के लिए। आप किस city में जगह देख रहे हैं?",
+        "standalone_filler_before_answer": false,
+        "speech_end_to_audio_ms": 1571,
+        "received_speech_span_ms": 7100
+      },
+      {
+        "caller": "Who is this?",
+        "reply": "I’m Housr’s AI assistant, here to help you pick a stay. Which city are you looking in?",
+        "standalone_filler_before_answer": false,
+        "speech_end_to_audio_ms": 1671,
+        "received_speech_span_ms": 5253
+      },
+      {
+        "caller": "मुझे बैंगलोर में HSR लेआउट के पास प्राइवेट रूम चाहिए। मेरा बजट पैंतीस हज़ार रुपया है।",
+        "reply": "ठीक है, आपका बजट पैंतीस हज़ार नोट कर लिया। आप कब shift करना है?",
+        "standalone_filler_before_answer": false,
+        "speech_end_to_audio_ms": 2897,
+        "received_speech_span_ms": 4991
+      },
+      {
+        "caller": "I want to move in this month and please reply in English.",
+        "reply": "Got it, I’ll note your move-in timing and then we’ll cover the next detail quickly.",
+        "standalone_filler_before_answer": false,
+        "speech_end_to_audio_ms": 1998,
+        "received_speech_span_ms": 3431
+      },
+      {
+        "caller": "No other preferences.",
+        "reply": "All set—your requirements are saved. The Housr team can confirm pricing, availability, and a tour.",
+        "standalone_filler_before_answer": false,
+        "speech_end_to_audio_ms": 2402,
+        "received_speech_span_ms": 6610
+      }
+    ],
+    "caption_turn_ids": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "fields": {
+      "city": "Bangalore",
+      "area": "HSR Layout",
+      "room_type": "Private room",
+      "budget": "35000",
+      "move_in_date": "this month",
+      "preferences": "No other preferences"
+    },
+    "qualified": true,
+    "background_audio_received": true
+  }
+}

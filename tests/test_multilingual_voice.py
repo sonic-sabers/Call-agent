@@ -26,8 +26,8 @@ def test_hindi_phone_digits_and_currency_are_distinct():
     render=MehmanVoiceAgent._tts_pronunciation
     assert render('आपका नंबर ९८७६५४३२१० है।')=='आपका नंबर नौ आठ सात छह पाँच चार तीन दो एक शून्य है।'
     assert render('फोन +919876543210 है।')=='फोन नौ एक नौ आठ सात छह पाँच चार तीन दो एक शून्य है।'
-    assert render('कुल INR 24,000 है, 2 लोगों के लिए 3 रात।')=='कुल 24,000 रुपये है, 2 लोगों के लिए 3 रात।'
-    assert render('कुल INR 1234567890 है।')=='कुल 1234567890 रुपये है।'
+    assert render('कुल INR 24,000 है, 2 लोगों के लिए 3 रात।')=='कुल चौबीस हज़ार रुपये है, 2 लोगों के लिए 3 रात।'
+    assert render('कुल INR 1234567890 है।')=='कुल एक सौ तेईस करोड़ पैंतालीस लाख सड़सठ हज़ार आठ सौ नब्बे रुपये है।'
     assert 'twenty' not in render('27 दिसंबर से 29 दिसंबर तक रुकना है।')
 
 
@@ -76,5 +76,12 @@ def test_english_phone_country_code_is_not_a_quantity():
 def test_decimal_currency_is_read_as_rupees_and_paise():
     render=MehmanVoiceAgent._tts_pronunciation
     assert render('Total INR 1,250.50.')=='Total one thousand two hundred and fifty rupees and fifty paise.'
-    assert render('कुल INR 1,250.50 हैं।')=='कुल 1,250 रुपये 50 पैसे हैं।'
-    assert render('कुल INR 1,250.05 हैं।')=='कुल 1,250 रुपये 5 पैसे हैं।'
+    assert render('कुल INR 1,250.50 हैं।')=='कुल एक हज़ार दो सौ पचास रुपये पचास पैसे हैं।'
+    assert render('कुल INR 1,250.05 हैं।')=='कुल एक हज़ार दो सौ पचास रुपये पाँच पैसे हैं।'
+
+
+def test_hinglish_budget_is_a_quantity_and_sales_phone_is_digits():
+    text = MehmanVoiceAgent._tts_pronunciation('आपका budget INR 35,000 है। नंबर 9090908778 है।')
+    assert 'पैंतीस हज़ार रुपये' in text
+    assert 'नौ शून्य नौ शून्य नौ शून्य आठ सात सात आठ' in text
+    assert '35000' not in text and '35,000' not in text

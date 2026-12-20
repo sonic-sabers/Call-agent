@@ -1,0 +1,50 @@
+{
+  "script": "Hi, I'm Housr's AI assistant. Looking for a place in Bangalore? Which area would work for you? हाँ, बिल्कुल। बैंगलोर में किस तरफ़ देख रहे हैं? ऑफिस के पास चाहिए, या कोई इलाका सोच रखा है? आपका बजट पैंतीस हज़ार है, सही?",
+  "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8
+  },
+  "voices": [
+    {
+      "key": "current",
+      "name": "Monika — current reference",
+      "voice_id": "2zRM7PkgwBPiau2jvVXc",
+      "language": "English / Indian",
+      "gender": "female",
+      "model": "eleven_v4_turbo",
+      "bytes": 255417,
+      "generation_ms": 1462
+    },
+    {
+      "key": "a",
+      "name": "Kanika",
+      "voice_id": "H6QPv2pQZDcGqLwDTIJQ",
+      "language": "Hindi / standard",
+      "gender": "female",
+      "model": "eleven_v4_turbo",
+      "bytes": 260432,
+      "generation_ms": 2095
+    },
+    {
+      "key": "b",
+      "name": "Anika",
+      "voice_id": "RABOvaPec1ymXz02oDQi",
+      "language": "Hindi / standard",
+      "gender": "female",
+      "model": "eleven_v4_turbo",
+      "bytes": 269627,
+      "generation_ms": 2132
+    },
+    {
+      "key": "c",
+      "name": "Raju",
+      "voice_id": "zT03pEAEi0VHKciJODfn",
+      "language": "Hindi / standard",
+      "gender": "male",
+      "model": "eleven_v4_turbo",
+      "bytes": 249147,
+      "generation_ms": 2128
+    }
+  ],
+  "note": "Local auditions only; live Housr voice unchanged. Same complete script per generation, not sentence-by-sentence fragments."
+}

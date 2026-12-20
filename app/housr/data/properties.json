@@ -1,0 +1,1729 @@
+{
+ "benson": {
+  "property": {
+   "id": "8c6ef010-72bb-50bf-af8d-78bb302ececd",
+   "source_id": "benson",
+   "name": "Housr Benson",
+   "brand": "Housr",
+   "product": "Housr Homes",
+   "locality": "Marathahalli",
+   "address": {
+    "line1": "# 89/2, Anniah Reddy Street, Tulasi Theatre Road, Marathahalli, Bengaluru, 560037",
+    "city": "Bangalore",
+    "state": "Karnataka",
+    "country": "India",
+    "postal_code": "560037"
+   },
+   "coordinates": {
+    "latitude": 12.949353,
+    "longitude": 77.69813,
+    "place_id": "ChIJTVtSXrUTrjsRvLXby1Rai0E"
+   },
+   "room_types": [
+    "1 BHK"
+   ],
+   "short_stay_listed": true,
+   "contacts": {
+    "details_url": "https://housr.in/bangalore/coliving-in-marathahalli/Benson",
+    "short_stay_url": "https://housrstays.com/corporate-stays-in-bangalore/Benson"
+   },
+   "geo_aliases": [],
+   "source": "housr.in public listing, read 15 Dec 2026"
+  }
+ },
+ "charlie": {
+  "property": {
+   "id": "070d449e-a311-51b4-aa5e-406edd6f5e8a",
+   "source_id": "charlie",
+   "name": "Housr Charlie",
+   "brand": "Housr",
+   "product": "Housr Homes",
+   "locality": "HSR Layout",
+   "address": {
+    "line1": "No 1667, 20th Main Rd, Agara Village, 1st Sector, HSR Layout, Bengaluru, Karnataka 560102",
+    "city": "Bangalore",
+    "state": "Karnataka",
+    "country": "India",
+    "postal_code": "560102"
+   },
+   "coordinates": {
+    "latitude": 12.9218087307,
+    "longitude": 77.6456324021,
+    "place_id": "ChIJp3aKggkVrjsR86hr_j-S70k"
+   },
+   "room_types": [
+    "1 BHK"
+   ],
+   "short_stay_listed": true,
+   "contacts": {
+    "details_url": "https://housr.in/bangalore/coliving-in-hsr-layout/Charlie",
+    "short_stay_url": "https://housrstays.com/corporate-stays-in-bangalore/Charlie"
+   },
+   "geo_aliases": [],
+   "source": "housr.in public listing, read 15 Dec 2026"
+  }
+ },
+ "coleman": {
+  "property": {
+   "id": "d1d8f1b6-d9de-5669-9add-aea333a71f34",
+   "source_id": "coleman",
+   "name": "Housr Coleman",
+   "brand": "Housr",
+   "product": "Housr Homes",
+   "locality": "Hebbal",
+   "address": {
+    "line1": "No 44, Venkatagowda Layout, Dasarahalli main road, Dasarahalli village, hebbal, Banagalore-560092",
+    "city": "Bangalore",
+    "state": "Karnataka",
+    "country": "India",
+    "postal_code": "560092"
+   },
+   "coordinates": {
+    "latitude": 13.054906,
+    "longitude": 77.601238,
+    "place_id": "ChIJmc-9Xc8XrjsRC_VaZaBI9Hs"
+   },
+   "room_types": [
+    "Studio",
+    "2 BHK",
+    "Private room"
+   ],
+   "short_stay_listed": false,
+   "contacts": {
+    "details_url": "https://housr.in/bangalore/coliving-in-hebbal/Coleman"
+   },
+   "geo_aliases": [],
+   "source": "housr.in public listing, read 15 Dec 2026"
+  }
+ },
+ "duckworth": {
+  "property": {
+   "id": "877d072d-d594-5619-8efb-a8fe0d1348c8",
+   "source_id": "duckworth",
+   "name": "Housr Duckworth",
+   "brand": "Housr",
+   "product": "Housr Coliving",
+   "locality": "CV Raman Nagar",
+   "address": {
+    "line1": "No. 67/2,7th A Cross Rd, C.V. Raman Nagar, Kaggadasapura, Bengaluru, Karnataka 560093",
+    "city": "Bangalore",
+    "state": "Karnataka",
+    "country": "India",
+    "postal_code": "560093"
+   },
+   "coordinates": {
+    "latitude": 12.985426,
+    "longitude": 77.6730663,
+    "place_id": "ChIJKTH-7w4RrjsR2BwqGPPKWw4"
+   },
+   "room_types": [
+    "Studio"
+   ],
+   "short_stay_listed": false,
+   "contacts": {
+    "details_url": "https://housr.in/bangalore/coliving-in-cv-raman-nagar/Duckworth"
+   },
+   "geo_aliases": [],
+   "source": "housr.in public listing, read 15 Dec 2026"
+  }
+ },
+ "edith": {
+  "property": {
+   "id": "8f7dbf2a-83a4-51d3-aa23-85d03edfd5b1",
+   "source_id": "edith",
+   "name": "Housr Edith",
+   "brand": "Housr",
+   "product": "Housr Homes",
+   "locality": "HSR Layout",
+   "address": {
+    "line1": "Site No. 462/A, BBMP Khata no 3984/462/A and 463/A, BBMP Khata no 3985/463/A in the layout formed by the BDA, Bangalore situated at HSR Layout, Sector-2, Bangalore",
+    "city": "Bangalore",
+    "state": "Karnataka",
+    "country": "India"
+   },
+   "coordinates": {
+    "latitude": 12.911622,
+    "longitude": 77.65062,
+    "place_id": "ChIJv2YMtrUVrjsRpD_096Z-kVg"
+   },
+   "room_types": [
+    "2 BHK",
+    "Private room"
+   ],
+   "short_stay_listed": false,
+   "contacts": {
+    "details_url": "https://housr.in/bangalore/coliving-in-hsr-layout/Edith"
+   },
+   "geo_aliases": [],
+   "source": "housr.in public listing, read 15 Dec 2026"
+  }
+ },
+ "emilio": {
+  "property": {
+   "id": "52636038-691b-5c2d-8377-af4a91e147e0",
+   "source_id": "emilio",
+   "name": "Housr Emilio",
+   "brand": "Housr",
+   "product": "Housr Homes",
+   "locality": "Domlur",
+   "address": {
+    "line1": "Khata no. 534/63/4/7, Challaghatta Village, Varthur Hobli, Bangalore East Taluk.",
+    "city": "Bangalore",
+    "state": "Karnataka",
+    "country": "India"
+   },
+   "coordinates": {
+    "latitude": 12.9438333,
+    "longitude": 77.6523669,
+    "place_id": "ChIJA5dKffcTrjsREupXTEhuXag"
+   },
+   "room_types": [
+    "2 BHK",
+    "Private room"
+   ],
+   "short_stay_listed": false,
+   "contacts": {
+    "details_url": "https://housr.in/bangalore/coliving-in-domlur/Emilio"
+   },
+   "geo_aliases": [],
+   "source": "housr.in public listing, read 15 Dec 2026"
+  }
+ },
+ "ferguson": {
+  "property": {
+   "id": "190f9d35-69a2-5177-80cb-193b19147885",
+   "source_id": "ferguson",
+   "name": "Housr Ferguson",
+   "brand": "Housr",
+   "product": "Housr Homes",
+   "locality": "Marathahalli",
+   "address": {
+    "line1": "Survey No 89/2, Tulasi Theatre Road, Munnekolala, Varthur Hobli, Bangalore East Taluk,Bangalore",
+    "city": "Bangalore",
+    "state": "Karnataka",
+    "country": "India"
+   },
+   "coordinates": {
+    "latitude": 12.9493335,
+    "longitude": 77.6980075,
+    "place_id": "ChIJ_SY15NgTrjsRyGgQIYy-KbA"
+   },
+   "room_types": [
+    "1 BHK"
+   ],
+   "short_stay_listed": true,
+   "contacts": {
+    "details_url": "https://housr.in/bangalore/coliving-in-marathahalli/Ferguson",
+    "short_stay_url": "https://housrstays.com/corporate-stays-in-bangalore/Ferguson"
+   },
+   "geo_aliases": [],
+   "source": "housr.in public listing, read 15 Dec 2026"
+  }
+ },
+ "fonzworth": {
+  "property": {
+   "id": "bdf03c55-f7a5-52ee-9a21-adc6bac89243",
+   "source_id": "fonzworth",
+   "name": "Housr Fonzworth",
+   "brand": "Housr",
+   "product": "Housr Homes",
+   "locality": "Indiranagar",
+   "address": {
+    "line1": "2711/A, 1st Cross, New Thippasandra, Geetanjali Layout, Opp. BEML Main Gate, Bengaluru, Karnataka 560075",
+    "city": "Bangalore",
+    "state": "Karnataka",
+    "country": "India",
+    "postal_code": "560075"
+   },
+   "coordinates": {
+    "latitude": 12.9721838,
+    "longitude": 77.655014,
+    "place_id": "ChIJLdihdvwRrjsR4lz4fr1NPMc"
+   },
+   "room_types": [
+    "Private room",
+    "1 BHK"
+   ],
+   "short_stay_listed": false,
+   "contacts": {
+    "details_url": "https://housr.in/bangalore/coliving-in-indiranagar/Fonzworth"
+   },
+   "geo_aliases": [],
+   "source": "housr.in public listing, read 15 Dec 2026"
+  }
+ },
+ "friday": {
+  "property": {
+   "id": "dc69385a-c01e-588f-b483-ae64132abf90",
+   "source_id": "friday",
+   "name": "Housr Friday",
+   "brand": "Housr",
+   "product": "Housr Homes",
+   "locality": "HSR Layout",
+   "address": {
+    "line1": "#2751, 31st Main Rd, PWD Quarters, 1st Sector, HSR Layout, Bangalore 560102",
+    "city": "Bangalore",
+    "state": "Karnataka",
+    "country": "India",
+    "postal_code": "560102"
+   },
+   "coordinates": {
+    "latitude": 12.912912,
+    "longitude": 77.653474,
+    "place_id": "ChIJB6DmV50UrjsRPWC-ZH4C8aI"
+   },
+   "room_types": [
+    "2 BHK",
+    "1 BHK",
+    "Private room"
+   ],
+   "short_stay_listed": false,
+   "contacts": {
+    "details_url": "https://housr.in/bangalore/coliving-in-hsr-layout/Friday"
+   },
+   "geo_aliases": [],
+   "source": "housr.in public listing, read 15 Dec 2026"
+  }
+ },
+ "garrett": {
+  "property": {
+   "id": "4f015a14-9adf-531a-a324-c869e75e21f1",
+   "source_id": "garrett",
+   "name": "Housr Garrett",
+   "brand": "Housr",
+   "product": "Housr Homes",
+   "locality": "Nagwara",
+   "address": {
+    "line1": "No. 554, 5th Block, Arabic College Post, Govindapura, Nagawara, Bengaluru, Karnataka 560045",
+    "city": "Bangalore",
+    "state": "Karnataka",
+    "country": "India",
+    "postal_code": "560045"
+   },
+   "coordinates": {
+    "latitude": 13.0361368,
+    "longitude": 77.6229287,
+    "place_id": "ChIJ39n_h_oXrjsRitp7KlDgvt0"
+   },
+   "room_types": [
+    "2 BHK",
+    "Private room",
+    "1 BHK"
+   ],
+   "short_stay_listed": true,
+   "contacts": {
+    "details_url": "https://housr.in/bangalore/coliving-in-nagwara/Garrett",
+    "short_stay_url": "https://housrstays.com/corporate-stays-in-bangalore/Garrett"
+   },
+   "geo_aliases": [],
+   "source": "housr.in public listing, read 15 Dec 2026"
+  }
+ },
+ "housr-24-koramangala": {
+  "property": {
+   "id": "7892f15b-296e-5dc0-942c-64cf7695067f",
+   "source_id": "housr-24-koramangala",
+   "name": "Housr 24 Koramangala",
+   "brand": "Housr",
+   "product": "Housr Coliving",
+   "locality": "Koramangala",
+   "address": {
+    "line1": "226/A, 5th Cross Rd, 4th Block, Koramangala, Bengaluru, Karnataka 560095",
+    "city": "Bangalore",
+    "state": "Karnataka",
+    "country": "India",
+    "postal_code": "560095"
+   },
+   "coordinates": {
+    "latitude": 12.934867,
+    "longitude": 77.628429,
+    "place_id": null
+   },
+   "room_types": [
+    "Studio"
+   ],
+   "short_stay_listed": true,
+   "contacts": {
+    "details_url": "https://housr.in/bangalore/coliving-in-koramangala/Housr-24-Koramangala",
+    "short_stay_url": "https://housrstays.com/corporate-stays-in-bangalore/Housr-24-Koramangala"
+   },
+   "geo_aliases": [],
+   "source": "housr.in public listing, read 15 Dec 2026"
+  }
+ },
+ "housr-27-supermart-1": {
+  "property": {
+   "id": "4f8cc411-c789-51da-b66a-e3f04fcfbc70",
+   "source_id": "housr-27-supermart-1",
+   "name": "Housr 27 Supermart 1",
+   "brand": "Housr",
+   "product": "Housr Coliving",
+   "locality": "Sector 27",
+   "address": {
+    "line1": "538, Sector 27, Gurgaon, Haryana-122009",
+    "city": "Gurugram",
+    "state": "Haryana",
+    "country": "India",
+    "postal_code": "122009"
+   },
+   "coordinates": {
+    "latitude": 28.4637222,
+    "longitude": 77.0916389,
+    "place_id": null
+   },
+   "room_types": [
+    "Twin sharing",
+    "Private room"
+   ],
+   "short_stay_listed": true,
+   "contacts": {
+    "details_url": "https://housr.in/gurgaon/coliving-in-sector-27/Housr-27-Supermart-1",
+    "short_stay_url": "https://housrstays.com/corporate-stays-in-gurgaon/Housr-27-Supermart-1"
+   },
+   "geo_aliases": [],
+   "source": "housr.in public listing, read 15 Dec 2026"
+  }
+ },
+ "housr-28-galleria": {
+  "property": {
+   "id": "e9030acf-d9a2-5533-afde-24e56629c1f9",
+   "source_id": "housr-28-galleria",
+   "name": "Housr 28 Galleria",
+   "brand": "Housr",
+   "product": "Housr Coliving",
+   "locality": "Sector 28",
+   "address": {
+    "line1": "184, Sector 28, Golf Course Road, Gurgaon, Haryana, 122009",
+    "city": "Gurugram",
+    "state": "Haryana",
+    "country": "India",
+    "postal_code": "122009"
+   },
+   "coordinates": {
+    "latitude": 28.4689167,
+    "longitude": 77.0911944,
+    "place_id": "ChIJBWZhj-oZDTkRKKSrOkhofac"
+   },
+   "room_types": [
+    "Twin sharing",
+    "Private room"
+   ],
+   "short_stay_listed": true,
+   "contacts": {
+    "details_url": "https://housr.in/gurgaon/coliving-in-sector-28/Housr-28-Galleria",
+    "short_stay_url": "https://housrstays.com/corporate-stays-in-gurgaon/Housr-28-Galleria"
+   },
+   "geo_aliases": [],
+   "source": "housr.in public listing, read 15 Dec 2026"
+  }
+ },
+ "housr-36-coliving": {
+  "property": {
+   "id": "6e5166f6-b77c-5a24-8d8c-67c0bb51b691",
+   "source_id": "housr-36-coliving",
+   "name": "Housr 36 Coliving",
+   "brand": "Housr",
+   "product": "Housr Coliving",
+   "locality": "Indiranagar",
+   "address": {
+    "line1": "Site No: 10, HAL Stage II, Kodihalli Extension, Bengaluru, Karnataka-560075",
+    "city": "Bangalore",
+    "state": "Karnataka",
+    "country": "India",
+    "postal_code": "560075"
+   },
+   "coordinates": {
+    "latitude": 12.960802,
+    "longitude": 77.6471531,
+    "place_id": null
+   },
+   "room_types": [
+    "Studio"
+   ],
+   "short_stay_listed": true,
+   "contacts": {
+    "details_url": "https://housr.in/bangalore/coliving-in-indiranagar/Housr-36-Coliving",
+    "short_stay_url": "https://housrstays.com/corporate-stays-in-bangalore/Housr-36-Coliving"
+   },
+   "geo_aliases": [],
+   "source": "housr.in public listing, read 15 Dec 2026"
+  }
+ },
+ "housr-38-kondapur": {
+  "property": {
+   "id": "a3e5f3ad-f87c-5180-8336-fd8220402b16",
+   "source_id": "housr-38-kondapur",
+   "name": "Housr 38 Kondapur",
+   "brand": "Housr",
+   "product": "Housr Coliving",
+   "locality": "Kondapur",
+   "address": {
+    "line1": "Survey No. 183, Masjid Banda",
+    "city": "Hyderabad",
+    "state": "Telangana",
+    "country": "India"
+   },
+   "coordinates": {
+    "latitude": 17.4635667,
+    "longitude": 78.3463557,
+    "place_id": "ChIJd-Ov116TyzsRPqrKYQbEU6g"
+   },
+   "room_types": [
+    "Private room",
+    "Twin sharing"
+   ],
+   "short_stay_listed": true,
+   "contacts": {
+    "details_url": "https://housr.in/hyderabad/coliving-in-kondapur/Housr-38-Kondapur",
+    "short_stay_url": "https://housrstays.com/corporate-stays-in-hyderabad/Housr-38-Kondapur"
+   },
+   "geo_aliases": [],
+   "source": "housr.in public listing, read 15 Dec 2026"
+  }
+ },
+ "housr-38-medanta": {
+  "property": {
+   "id": "d954ca58-9e8d-586b-9a63-e440844090e3",
+   "source_id": "housr-38-medanta",
+   "name": "Housr 38 Medanta",
+   "brand": "Housr",
+   "product": "Housr Coliving",
+   "locality": "Sector 38",
+   "address": {
+    "line1": "Medicity, Sector 38, Gurgaon",
+    "city": "Gurugram",
+    "state": "Haryana",
+    "country": "India"
+   },
+   "coordinates": {
+    "latitude": 28.436554,
+    "longitude": 77.0429773,
+    "place_id": null
+   },
+   "room_types": [
+    "Private room",
+    "Twin sharing"
+   ],
+   "short_stay_listed": true,
+   "contacts": {
+    "details_url": "https://housr.in/gurgaon/coliving-in-sector-38/Housr-38-Medanta",
+    "short_stay_url": "https://housrstays.com/corporate-stays-in-gurgaon/Housr-38-Medanta"
+   },
+   "geo_aliases": [],
+   "source": "housr.in public listing, read 15 Dec 2026"
+  }
+ },
+ "housr-41-kondapur": {
+  "property": {
+   "id": "594eca57-ef15-52f5-8bf4-86611a84f421",
+   "source_id": "housr-41-kondapur",
+   "name": "Housr 41 Kondapur",
+   "brand": "Housr",
+   "product": "Housr Coliving",
+   "locality": "Kondapur",
+   "address": {
+    "line1": "Plot No 5, Survey No 184, Sai Prithvi Enclave, Kondapur , Ranga Reddy, Hyderabad",
+    "city": "Hyderabad",
+    "state": "Telangana",
+    "country": "India"
+   },
+   "coordinates": {
+    "latitude": 17.4634722,
+    "longitude": 78.3402307,
+    "place_id": null
+   },
+   "room_types": [
+    "Studio",
+    "Twin sharing"
+   ],
+   "short_stay_listed": false,
+   "contacts": {
+    "details_url": "https://housr.in/hyderabad/coliving-in-kondapur/Housr-41-Kondapur"
+   },
+   "geo_aliases": [],
+   "source": "housr.in public listing, read 15 Dec 2026"
+  }
+ },
+ "housr-43-dlf-gachibowli": {
+  "property": {
+   "id": "5cb62266-2edd-5926-baa2-1d9b2193866f",
+   "source_id": "housr-43-dlf-gachibowli",
+   "name": "Housr 43 DLF Gachibowli",
+   "brand": "Housr",
+   "product": "Housr Coliving",
+   "locality": "Gachibowli",
+   "address": {
+    "line1": "Gachibowli, Hyderabad",
+    "city": "Hyderabad",
+    "state": "Telangana",
+    "country": "India"
+   },
+   "coordinates": {
+    "latitude": 17.445482,
+    "longitude": 78.360466,
+    "place_id": "ChIJd-Ov116TyzsRPqrKYQbEU6g"
+   },
+   "room_types": [
+    "Private room",
+    "Twin sharing"
+   ],
+   "short_stay_listed": true,
+   "contacts": {
+    "details_url": "https://housr.in/hyderabad/coliving-in-gachibowli/Housr-43-DLF-Gachibowli",
+    "short_stay_url": "https://housrstays.com/corporate-stays-in-hyderabad/Housr-43-DLF-Gachibowli"
+   },
+   "geo_aliases": [],
+   "source": "housr.in public listing, read 15 Dec 2026"
+  }
+ },
+ "housr-43-global-foyer": {
+  "property": {
+   "id": "eb0814e3-a1ae-56d4-8384-cf3996ee33ea",
+   "source_id": "housr-43-global-foyer",
+   "name": "Housr 43 Global Foyer",
+   "brand": "Housr",
+   "product": "Housr Coliving",
+   "locality": "Sector 43",
+   "address": {
+    "line1": "36, Sector 43, Gurgaon, Haryana - 122009",
+    "city": "Gurugram",
+    "state": "Haryana",
+    "country": "India",
+    "postal_code": "122009"
+   },
+   "coordinates": {
+    "latitude": 28.4613056,
+    "longitude": 77.0933611,
+    "place_id": null
+   },
+   "room_types": [
+    "Twin sharing",
+    "Private room"
+   ],
+   "short_stay_listed": true,
+   "contacts": {
+    "details_url": "https://housr.in/gurgaon/coliving-in-sector-43/Housr-43-Global-Foyer",
+    "short_stay_url": "https://housrstays.com/corporate-stays-in-gurgaon/Housr-43-Global-Foyer"
+   },
+   "geo_aliases": [],
+   "source": "housr.in public listing, read 15 Dec 2026"
+  }
+ },
+ "housr-43-paras": {
+  "property": {
+   "id": "4fc6b725-9f89-5ffe-a3d5-3a63399de73d",
+   "source_id": "housr-43-paras",
+   "name": "Housr 43 Paras",
+   "brand": "Housr",
+   "product": "Housr Coliving",
+   "locality": "Sector 43",
+   "address": {
+    "line1": "House number 1319, Near Paras Hospital, Sector-43, Gurgaon",
+    "city": "Gurugram",
+    "state": "Haryana",
+    "country": "India"
+   },
+   "coordinates": {
+    "latitude": 28.4486684,
+    "longitude": 77.0799812,
+    "place_id": null
+   },
+   "room_types": [
+    "Private room",
+    "Twin sharing"
+   ],
+   "short_stay_listed": false,
+   "contacts": {
+    "details_url": "https://housr.in/gurgaon/coliving-in-sector-43/Housr-43-Paras"
+   },
+   "geo_aliases": [],
+   "source": "housr.in public listing, read 15 Dec 2026"
+  }
+ },
+ "housr-45-veriezon": {
+  "property": {
+   "id": "81f597cc-59c6-5612-a41c-ebc6084516a2",
+   "source_id": "housr-45-veriezon",
+   "name": "Housr 45 Veriezon",
+   "brand": "Housr",
+   "product": "Housr Coliving",
+   "locality": "Sector 45",
+   "address": {
+    "line1": "288P, Block C, Uday Nagar, Sector 45, Gurugram, Haryana 122003",
+    "city": "Gurugram",
+    "state": "Haryana",
+    "country": "India",
+    "postal_code": "122003"
+   },
+   "coordinates": {
+    "latitude": 28.440313,
+    "longitude": 77.069954,
+    "place_id": "ChIJi7pq1I8YDTkRLtB2vIaQL_8"
+   },
+   "room_types": [
+    "Private room",
+    "Twin sharing"
+   ],
+   "short_stay_listed": true,
+   "contacts": {
+    "details_url": "https://housr.in/gurgaon/coliving-in-sector-45/Housr-45-Veriezon",
+    "short_stay_url": "https://housrstays.com/corporate-stays-in-gurgaon/Housr-45-Veriezon"
+   },
+   "geo_aliases": [],
+   "source": "housr.in public listing, read 15 Dec 2026"
+  }
+ },
+ "housr-46-m2k-corp": {
+  "property": {
+   "id": "a773c370-82b7-517f-80c5-cc241b0e75d9",
+   "source_id": "housr-46-m2k-corp",
+   "name": "Housr 46 M2K Corp",
+   "brand": "Housr",
+   "product": "Housr Coliving",
+   "locality": "Sector 46",
+   "address": {
+    "line1": "Plot-1412, Sector-46, Gurgaon",
+    "city": "Gurugram",
+    "state": "Haryana",
+    "country": "India"
+   },
+   "coordinates": {
+    "latitude": 28.4285676711,
+    "longitude": 77.0578564779,
+    "place_id": null
+   },
+   "room_types": [
+    "Private room",
+    "Twin sharing"
+   ],
+   "short_stay_listed": true,
+   "contacts": {
+    "details_url": "https://housr.in/gurgaon/coliving-in-sector-46/Housr-46-M2K-Corp",
+    "short_stay_url": "https://housrstays.com/corporate-stays-in-gurgaon/Housr-46-M2K-Corp"
+   },
+   "geo_aliases": [],
+   "source": "housr.in public listing, read 15 Dec 2026"
+  }
+ },
+ "housr-47-ss-plaza": {
+  "property": {
+   "id": "b64bea6a-b856-5b37-bcf0-29743568cbef",
+   "source_id": "housr-47-ss-plaza",
+   "name": "Housr 47 SS Plaza",
+   "brand": "Housr",
+   "product": "Housr Coliving",
+   "locality": "Sector 47",
+   "address": {
+    "line1": "Plot No-73, Housr Sec-47, Gurgaon -122001",
+    "city": "Gurugram",
+    "state": "Haryana",
+    "country": "India",
+    "postal_code": "122001"
+   },
+   "coordinates": {
+    "latitude": 28.429054,
+    "longitude": 77.0557015,
+    "place_id": "ChIJp0Kp4F0ZDTkRn_FzTwoYcEg"
+   },
+   "room_types": [
+    "Private room",
+    "Twin sharing"
+   ],
+   "short_stay_listed": true,
+   "contacts": {
+    "details_url": "https://housr.in/gurgaon/coliving-in-sector-47/Housr-47-SS-Plaza",
+    "short_stay_url": "https://housrstays.com/corporate-stays-in-gurgaon/Housr-47-SS-Plaza"
+   },
+   "geo_aliases": [],
+   "source": "housr.in public listing, read 15 Dec 2026"
+  }
+ },
+ "housr-49-spaze-it": {
+  "property": {
+   "id": "f0d8536d-e511-5549-9388-a336535c6ee8",
+   "source_id": "housr-49-spaze-it",
+   "name": "Housr 49 Spaze IT",
+   "brand": "Housr",
+   "product": "Housr Coliving",
+   "locality": "Sector 49",
+   "address": {
+    "line1": "S-353, Sector 49, Gurgaon",
+    "city": "Gurugram",
+    "state": "Haryana",
+    "country": "India"
+   },
+   "coordinates": {
+    "latitude": 28.4119276,
+    "longitude": 77.0444014,
+    "place_id": null
+   },
+   "room_types": [
+    "Private room"
+   ],
+   "short_stay_listed": true,
+   "contacts": {
+    "details_url": "https://housr.in/gurgaon/coliving-in-sector-49/Housr-49-Spaze-IT",
+    "short_stay_url": "https://housrstays.com/corporate-stays-in-gurgaon/Housr-49-Spaze-IT"
+   },
+   "geo_aliases": [],
+   "source": "housr.in public listing, read 15 Dec 2026"
+  }
+ },
+ "housr-50-coliving": {
+  "property": {
+   "id": "55bf9721-c934-5126-a4ce-8fe368bee687",
+   "source_id": "housr-50-coliving",
+   "name": "Housr 50 Coliving",
+   "brand": "Housr",
+   "product": "Housr Coliving",
+   "locality": "Kondapur",
+   "address": {
+    "line1": "Plot no 151 & 152, block c, Raghavendra colony, Kondapur, Hyderabad, 500084",
+    "city": "Hyderabad",
+    "state": "Telangana",
+    "country": "India",
+    "postal_code": "500084"
+   },
+   "coordinates": {
+    "latitude": 17.4697064,
+    "longitude": 78.3640929,
+    "place_id": "ChIJR7Kv39eTyzsR4rXE5tAUOFA"
+   },
+   "room_types": [
+    "Twin sharing",
+    "1 BHK",
+    "Studio"
+   ],
+   "short_stay_listed": true,
+   "contacts": {
+    "details_url": "https://housr.in/hyderabad/coliving-in-kondapur/Housr-50-Coliving",
+    "short_stay_url": "https://housrstays.com/corporate-stays-in-hyderabad/Housr-50-Coliving"
+   },
+   "geo_aliases": [],
+   "source": "housr.in public listing, read 15 Dec 2026"
+  }
+ },
+ "housr-54-suncity": {
+  "property": {
+   "id": "bdbf9119-b05b-5db6-a251-1d2d3123e70c",
+   "source_id": "housr-54-suncity",
+   "name": "Housr 54 Suncity",
+   "brand": "Housr",
+   "product": "Housr Coliving",
+   "locality": "Sector 54",
+   "address": {
+    "line1": "B30C, Suncity, Sector 54, Gurgaon",
+    "city": "Gurugram",
+    "state": "Haryana",
+    "country": "India"
+   },
+   "coordinates": {
+    "latitude": 28.4333889,
+    "longitude": 77.1088611,
+    "place_id": null
+   },
+   "room_types": [
+    "Private room"
+   ],
+   "short_stay_listed": false,
+   "contacts": {
+    "details_url": "https://housr.in/gurgaon/coliving-in-sector-54/Housr-54-Suncity"
+   },
+   "geo_aliases": [],
+   "source": "housr.in public listing, read 15 Dec 2026"
+  }
+ },
+ "housr-69-tulip": {
+  "property": {
+   "id": "86c28f24-e673-5be6-95d8-a576a9779e01",
+   "source_id": "housr-69-tulip",
+   "name": "Housr 69 Tulip",
+   "brand": "Housr",
+   "product": "Housr Coliving",
+   "locality": "Sector 69",
+   "address": {
+    "line1": "Housr Tulip, Sec-69, Sohna Road",
+    "city": "Gurugram",
+    "state": "Haryana",
+    "country": "India"
+   },
+   "coordinates": {
+    "latitude": 28.3942757,
+    "longitude": 77.0349388,
+    "place_id": null
+   },
+   "room_types": [
+    "Private room",
+    "Twin sharing"
+   ],
+   "short_stay_listed": false,
+   "contacts": {
+    "details_url": "https://housr.in/gurgaon/coliving-in-sector-69/Housr-69-Tulip"
+   },
+   "geo_aliases": [],
+   "source": "housr.in public listing, read 15 Dec 2026"
+  }
+ },
+ "housr-78-madhapur": {
+  "property": {
+   "id": "957950e1-4902-5f45-8c9f-834db76c12d3",
+   "source_id": "housr-78-madhapur",
+   "name": "Housr 78 Madhapur",
+   "brand": "Housr",
+   "product": "Housr Coliving",
+   "locality": "Madhapur",
+   "address": {
+    "line1": "Plot 39, Khanammet Village, RR Dist, Madhapur, Hyderabad",
+    "city": "Hyderabad",
+    "state": "Telangana",
+    "country": "India"
+   },
+   "coordinates": {
+    "latitude": 17.4535556,
+    "longitude": 78.3831473,
+    "place_id": null
+   },
+   "room_types": [
+    "Twin sharing",
+    "Private room"
+   ],
+   "short_stay_listed": true,
+   "contacts": {
+    "details_url": "https://housr.in/hyderabad/coliving-in-madhapur/Housr-78-Madhapur",
+    "short_stay_url": "https://housrstays.com/corporate-stays-in-hyderabad/Housr-78-Madhapur"
+   },
+   "geo_aliases": [],
+   "source": "housr.in public listing, read 15 Dec 2026"
+  }
+ },
+ "housr-84-suites-kondapur": {
+  "property": {
+   "id": "da3046a0-c1e3-5a31-b673-1a65a3ea44fe",
+   "source_id": "housr-84-suites-kondapur",
+   "name": "Housr 84 Suites Kondapur",
+   "brand": "Housr",
+   "product": "Housr Coliving",
+   "locality": "Kondapur",
+   "address": {
+    "line1": "Plot No. 183, Masjid Banda, Kondapur",
+    "city": "Hyderabad",
+    "state": "Telangana",
+    "country": "India"
+   },
+   "coordinates": {
+    "latitude": 17.4645619,
+    "longitude": 78.3421842,
+    "place_id": "ChIJd-Ov116TyzsRPqrKYQbEU6g"
+   },
+   "room_types": [
+    "Twin sharing",
+    "1 BHK",
+    "Studio"
+   ],
+   "short_stay_listed": false,
+   "contacts": {
+    "details_url": "https://housr.in/hyderabad/coliving-in-kondapur/Housr-84-Suites-Kondapur"
+   },
+   "geo_aliases": [],
+   "source": "housr.in public listing, read 15 Dec 2026"
+  }
+ },
+ "housr-coliving-38-iii": {
+  "property": {
+   "id": "ed1e676b-4d95-54ec-9740-5ab684767756",
+   "source_id": "housr-coliving-38-iii",
+   "name": "Housr Coliving 38 III",
+   "brand": "Housr",
+   "product": "Housr Coliving",
+   "locality": "Sector 38",
+   "address": {
+    "line1": "Plot No. 232P, Sector 38",
+    "city": "Gurugram",
+    "state": "Haryana",
+    "country": "India"
+   },
+   "coordinates": {
+    "latitude": 28.43525,
+    "longitude": 77.048054,
+    "place_id": null
+   },
+   "room_types": [
+    "Twin sharing",
+    "Private room"
+   ],
+   "short_stay_listed": true,
+   "contacts": {
+    "details_url": "https://housr.in/gurgaon/coliving-in-sector-38/Housr-Coliving-38-III",
+    "short_stay_url": "https://housrstays.com/corporate-stays-in-gurgaon/Housr-Coliving-38-III"
+   },
+   "geo_aliases": [],
+   "source": "housr.in public listing, read 15 Dec 2026"
+  }
+ },
+ "housr-coliving-45-ii": {
+  "property": {
+   "id": "442e8096-cdbe-5eb6-b333-736b0c4ed731",
+   "source_id": "housr-coliving-45-ii",
+   "name": "Housr Coliving 45 II",
+   "brand": "Housr",
+   "product": "Housr Coliving",
+   "locality": "Sector 45",
+   "address": {
+    "line1": "Plot No. 2011, Sector 45",
+    "city": "Gurugram",
+    "state": "Haryana",
+    "country": "India"
+   },
+   "coordinates": {
+    "latitude": 28.4511366,
+    "longitude": 77.0674128,
+    "place_id": null
+   },
+   "room_types": [
+    "Private room"
+   ],
+   "short_stay_listed": true,
+   "contacts": {
+    "details_url": "https://housr.in/gurgaon/coliving-in-sector-45/Housr-Coliving-45-II",
+    "short_stay_url": "https://housrstays.com/corporate-stays-in-gurgaon/Housr-Coliving-45-II"
+   },
+   "geo_aliases": [],
+   "source": "housr.in public listing, read 15 Dec 2026"
+  }
+ },
+ "housr-coliving-koramangala": {
+  "property": {
+   "id": "c15a8629-8274-59e1-ad21-0371448da867",
+   "source_id": "housr-coliving-koramangala",
+   "name": "Housr Coliving Koramangala",
+   "brand": "Housr",
+   "product": "Housr Coliving",
+   "locality": "Koramangala",
+   "address": {
+    "line1": "796/B, 6th cross road, 6th block, Koramangala, Bengaluru, 560047",
+    "city": "Bangalore",
+    "state": "Karnataka",
+    "country": "India",
+    "postal_code": "560047"
+   },
+   "coordinates": {
+    "latitude": 12.939583,
+    "longitude": 77.624111,
+    "place_id": null
+   },
+   "room_types": [
+    "1 RK",
+    "Studio"
+   ],
+   "short_stay_listed": true,
+   "contacts": {
+    "details_url": "https://housr.in/bangalore/coliving-in-koramangala/Housr-Coliving-Koramangala",
+    "short_stay_url": "https://housrstays.com/corporate-stays-in-bangalore/Housr-Coliving-Koramangala"
+   },
+   "geo_aliases": [],
+   "source": "housr.in public listing, read 15 Dec 2026"
+  }
+ },
+ "housr-coliving-southcity-1": {
+  "property": {
+   "id": "79305553-ce86-5582-a35f-92d630cbee95",
+   "source_id": "housr-coliving-southcity-1",
+   "name": "Housr Coliving Southcity 1",
+   "brand": "Housr",
+   "product": "Housr Coliving",
+   "locality": "Sector 30",
+   "address": {
+    "line1": "Plot 80, B Block, adjacent SIGNATURE TOWER, South City I, Sector 30, Gurugram, Haryana 122001",
+    "city": "Gurugram",
+    "state": "Haryana",
+    "country": "India",
+    "postal_code": "122001"
+   },
+   "coordinates": {
+    "latitude": 28.4663517,
+    "longitude": 77.0562863,
+    "place_id": null
+   },
+   "room_types": [
+    "Private room",
+    "Twin sharing"
+   ],
+   "short_stay_listed": true,
+   "contacts": {
+    "details_url": "https://housr.in/gurgaon/coliving-in-sector-30/Housr-Coliving-Southcity-1",
+    "short_stay_url": "https://housrstays.com/corporate-stays-in-gurgaon/Housr-Coliving-Southcity-1"
+   },
+   "geo_aliases": [],
+   "source": "housr.in public listing, read 15 Dec 2026"
+  }
+ },
+ "housr-coliving-wakad": {
+  "property": {
+   "id": "297601c5-9812-5767-aada-d7e7f53699f1",
+   "source_id": "housr-coliving-wakad",
+   "name": "Housr Coliving Wakad",
+   "brand": "Housr",
+   "product": "Housr Coliving",
+   "locality": "Wakad",
+   "address": {
+    "line1": "Aundh-Wakad Road, Shedge Vasti Near Ganpati Temple, Pune",
+    "city": "Pune",
+    "state": "Maharashtra",
+    "country": "India"
+   },
+   "coordinates": {
+    "latitude": 18.591501,
+    "longitude": 73.765594,
+    "place_id": null
+   },
+   "room_types": [
+    "Studio",
+    "Twin sharing",
+    "Private room"
+   ],
+   "short_stay_listed": true,
+   "contacts": {
+    "details_url": "https://housr.in/pune/coliving-in-wakad/Housr-Coliving-Wakad",
+    "short_stay_url": "https://housrstays.com/corporate-stays-in-pune/Housr-Coliving-Wakad"
+   },
+   "geo_aliases": [],
+   "source": "housr.in public listing, read 15 Dec 2026"
+  }
+ },
+ "housr-homes-28-mega-mall": {
+  "property": {
+   "id": "1bfee4f8-5146-5f59-8e8f-0c36d4091718",
+   "source_id": "housr-homes-28-mega-mall",
+   "name": "Housr Homes 28 Mega Mall",
+   "brand": "Housr",
+   "product": "Housr Homes",
+   "locality": "Sector 28",
+   "address": {
+    "line1": "Plot No. 79, Sector 28, Gurugram",
+    "city": "Gurugram",
+    "state": "Haryana",
+    "country": "India"
+   },
+   "coordinates": {
+    "latitude": 28.4754991,
+    "longitude": 77.0879121,
+    "place_id": "ChIJnXcqtqsZDTkR428Og2qBQdk"
+   },
+   "room_types": [
+    "1 RK"
+   ],
+   "short_stay_listed": true,
+   "contacts": {
+    "details_url": "https://housr.in/gurgaon/apartment-for-rent-in-sector-28/Housr-Homes-28-Mega-Mall",
+    "short_stay_url": "https://housrstays.com/corporate-stays-in-gurgaon/Housr-Homes-28-Mega-Mall"
+   },
+   "geo_aliases": [],
+   "source": "housr.in public listing, read 15 Dec 2026"
+  }
+ },
+ "housr-homes-42": {
+  "property": {
+   "id": "d167576e-02de-54ac-bcd9-234eeadb57d7",
+   "source_id": "housr-homes-42",
+   "name": "Housr Homes 42",
+   "brand": "Housr",
+   "product": "Housr Homes",
+   "locality": "Sector 42",
+   "address": {
+    "line1": "Plot No 575, Sector 42, Gurugram, 122002",
+    "city": "Gurugram",
+    "state": "Haryana",
+    "country": "India",
+    "postal_code": "122002"
+   },
+   "coordinates": {
+    "latitude": 28.46216,
+    "longitude": 77.103885,
+    "place_id": null
+   },
+   "room_types": [
+    "1 BHK"
+   ],
+   "short_stay_listed": true,
+   "contacts": {
+    "details_url": "https://housr.in/gurgaon/apartment-for-rent-in-sector-42/Housr-Homes-42",
+    "short_stay_url": "https://housrstays.com/corporate-stays-in-gurgaon/Housr-Homes-42"
+   },
+   "geo_aliases": [],
+   "source": "housr.in public listing, read 15 Dec 2026"
+  }
+ },
+ "housr-homes-43-horizon": {
+  "property": {
+   "id": "1135c4e2-9651-5556-9d5d-fc322c287c2f",
+   "source_id": "housr-homes-43-horizon",
+   "name": "Housr Homes 43 Horizon",
+   "brand": "Housr",
+   "product": "Housr Homes",
+   "locality": "Sector 43",
+   "address": {
+    "line1": "Plot 469, Sector 43, Gurgaon",
+    "city": "Gurugram",
+    "state": "Haryana",
+    "country": "India"
+   },
+   "coordinates": {
+    "latitude": 28.45675,
+    "longitude": 77.092,
+    "place_id": null
+   },
+   "room_types": [
+    "1 BHK"
+   ],
+   "short_stay_listed": false,
+   "contacts": {
+    "details_url": "https://housr.in/gurgaon/apartment-for-rent-in-sector-43/Housr-Homes-43-Horizon"
+   },
+   "geo_aliases": [],
+   "source": "housr.in public listing, read 15 Dec 2026"
+  }
+ },
+ "housr-homes-hsr-layout": {
+  "property": {
+   "id": "aa85a6bc-1c8b-5fc2-b6ce-ebdb1a5de1da",
+   "source_id": "housr-homes-hsr-layout",
+   "name": "Housr Homes HSR Layout",
+   "brand": "Housr",
+   "product": "Housr Homes",
+   "locality": "HSR Layout",
+   "address": {
+    "line1": "1116, 14th A Main, 18th Cross Road, Sector 7, HSR Layout, Banglore - 560102",
+    "city": "Bangalore",
+    "state": "Karnataka",
+    "country": "India",
+    "postal_code": "560102"
+   },
+   "coordinates": {
+    "latitude": 12.911804,
+    "longitude": 77.633324,
+    "place_id": null
+   },
+   "room_types": [
+    "Private room",
+    "3 BHK",
+    "2 BHK"
+   ],
+   "short_stay_listed": false,
+   "contacts": {
+    "details_url": "https://housr.in/bangalore/apartment-for-rent-in-hsr-layout/Housr-Homes-HSR-Layout"
+   },
+   "geo_aliases": [],
+   "source": "housr.in public listing, read 15 Dec 2026"
+  }
+ },
+ "housr-homes-marathahalli-7th-cross": {
+  "property": {
+   "id": "596f0903-dcc1-5c6a-af87-1a9740a73795",
+   "source_id": "housr-homes-marathahalli-7th-cross",
+   "name": "Housr Homes Marathahalli 7th cross",
+   "brand": "Housr",
+   "product": "Housr Homes",
+   "locality": "Marathahalli",
+   "address": {
+    "line1": "Tulasi Theatre Road, No 975, 7th Main Rd, Marathahalli, Bengaluru, Karnataka 560037",
+    "city": "Bangalore",
+    "state": "Karnataka",
+    "country": "India",
+    "postal_code": "560037"
+   },
+   "coordinates": {
+    "latitude": 12.9537706481,
+    "longitude": 77.6985884807,
+    "place_id": null
+   },
+   "room_types": [
+    "1 BHK"
+   ],
+   "short_stay_listed": true,
+   "contacts": {
+    "details_url": "https://housr.in/bangalore/apartment-for-rent-in-marathahalli/Housr-Homes-Marathahalli-7th-cross",
+    "short_stay_url": "https://housrstays.com/corporate-stays-in-bangalore/Housr-Homes-Marathahalli-7th-cross"
+   },
+   "geo_aliases": [],
+   "source": "housr.in public listing, read 15 Dec 2026"
+  }
+ },
+ "housr-homes-sector-27": {
+  "property": {
+   "id": "77550cf6-3285-5274-b59e-3a17414d454c",
+   "source_id": "housr-homes-sector-27",
+   "name": "Housr Homes Sector 27",
+   "brand": "Housr",
+   "product": "Housr Homes",
+   "locality": "Sector 27",
+   "address": {
+    "line1": "Plot No. 593, Sector 27, Opp. Amiown School, Golf Course Road, Gurgaon",
+    "city": "Gurugram",
+    "state": "Haryana",
+    "country": "India"
+   },
+   "coordinates": {
+    "latitude": 28.4640388,
+    "longitude": 77.0907144,
+    "place_id": null
+   },
+   "room_types": [
+    "1 RK"
+   ],
+   "short_stay_listed": true,
+   "contacts": {
+    "details_url": "https://housr.in/gurgaon/apartment-for-rent-in-sector-27/Housr-Homes-Sector-27",
+    "short_stay_url": "https://housrstays.com/corporate-stays-in-gurgaon/Housr-Homes-Sector-27"
+   },
+   "geo_aliases": [],
+   "source": "housr.in public listing, read 15 Dec 2026"
+  }
+ },
+ "housr-homes-sector-43": {
+  "property": {
+   "id": "ab6cdc68-578b-5e11-bc55-4ef09b5cd2ed",
+   "source_id": "housr-homes-sector-43",
+   "name": "Housr Homes Sector 43",
+   "brand": "Housr",
+   "product": "Housr Homes",
+   "locality": "Sector 43",
+   "address": {
+    "line1": "372 / Sector - 43",
+    "city": "Gurugram",
+    "state": "Haryana",
+    "country": "India"
+   },
+   "coordinates": {
+    "latitude": 28.458294,
+    "longitude": 77.091858,
+    "place_id": null
+   },
+   "room_types": [
+    "1 BHK"
+   ],
+   "short_stay_listed": false,
+   "contacts": {
+    "details_url": "https://housr.in/gurgaon/apartment-for-rent-in-sector-43/Housr-Homes-Sector-43"
+   },
+   "geo_aliases": [],
+   "source": "housr.in public listing, read 15 Dec 2026"
+  }
+ },
+ "housr-homes-sector-45": {
+  "property": {
+   "id": "f6443a49-d38d-5c3e-a7cb-a6b23deb7161",
+   "source_id": "housr-homes-sector-45",
+   "name": "Housr Homes Sector 45",
+   "brand": "Housr",
+   "product": "Housr Homes",
+   "locality": "Sector 45",
+   "address": {
+    "line1": "Plot No. 139D, Sector 45",
+    "city": "Gurugram",
+    "state": "Haryana",
+    "country": "India"
+   },
+   "coordinates": {
+    "latitude": 28.4404395,
+    "longitude": 77.0623828,
+    "place_id": "ChIJSWjUd7UZDTkROLpwbclthrA"
+   },
+   "room_types": [
+    "Private room",
+    "3 BHK"
+   ],
+   "short_stay_listed": false,
+   "contacts": {
+    "details_url": "https://housr.in/gurgaon/apartment-for-rent-in-sector-45/Housr-Homes-Sector-45"
+   },
+   "geo_aliases": [],
+   "source": "housr.in public listing, read 15 Dec 2026"
+  }
+ },
+ "housr-homes-sector-70": {
+  "property": {
+   "id": "5b155b6f-80db-5a3a-8370-4ed2112c713d",
+   "source_id": "housr-homes-sector-70",
+   "name": "Housr Homes Sector 70",
+   "brand": "Housr",
+   "product": "Housr Homes",
+   "locality": "Sector 70",
+   "address": {
+    "line1": "Housr Homes Sector 70, Darbaripur, Sector 70, Near Air India Training Academy, Gurugram, Haryana 122101",
+    "city": "Gurugram",
+    "state": "Haryana",
+    "country": "India",
+    "postal_code": "122101"
+   },
+   "coordinates": {
+    "latitude": 28.3900289,
+    "longitude": 77.016437,
+    "place_id": null
+   },
+   "room_types": [
+    "Twin sharing",
+    "Private room"
+   ],
+   "short_stay_listed": false,
+   "contacts": {
+    "details_url": "https://housr.in/gurgaon/apartment-for-rent-in-sector-70/Housr-Homes-Sector-70"
+   },
+   "geo_aliases": [],
+   "source": "housr.in public listing, read 15 Dec 2026"
+  }
+ },
+ "housr-homes-south-city-1": {
+  "property": {
+   "id": "5526443e-def5-5e2d-86d0-341c4f8e03e6",
+   "source_id": "housr-homes-south-city-1",
+   "name": "Housr Homes South City 1",
+   "brand": "Housr",
+   "product": "Housr Homes",
+   "locality": "Sector 41",
+   "address": {
+    "line1": "12, Block J, South City I, Sector 41, Gurugram, Haryana 122003",
+    "city": "Gurugram",
+    "state": "Haryana",
+    "country": "India",
+    "postal_code": "122003"
+   },
+   "coordinates": {
+    "latitude": 28.4531459,
+    "longitude": 77.0631676,
+    "place_id": null
+   },
+   "room_types": [
+    "4 BHK",
+    "1 RK",
+    "2 BHK",
+    "1 BHK"
+   ],
+   "short_stay_listed": true,
+   "contacts": {
+    "details_url": "https://housr.in/gurgaon/apartment-for-rent-in-sector-41/Housr-Homes-South-City-1",
+    "short_stay_url": "https://housrstays.com/corporate-stays-in-gurgaon/Housr-Homes-South-City-1"
+   },
+   "geo_aliases": [],
+   "source": "housr.in public listing, read 15 Dec 2026"
+  }
+ },
+ "housr-hsr-1": {
+  "property": {
+   "id": "9c938f90-53ab-5c5a-b0cc-41383cb87d0b",
+   "source_id": "housr-hsr-1",
+   "name": "Housr HSR 1",
+   "brand": "Housr",
+   "product": "Housr Coliving",
+   "locality": "HSR Layout",
+   "address": {
+    "line1": "1600, 20th main Road, Agara village, Sector-1, HSR Layout, Bengaluru 560102",
+    "city": "Bangalore",
+    "state": "Karnataka",
+    "country": "India",
+    "postal_code": "560102"
+   },
+   "coordinates": {
+    "latitude": 12.920361,
+    "longitude": 77.645472,
+    "place_id": null
+   },
+   "room_types": [
+    "Twin sharing",
+    "Private room"
+   ],
+   "short_stay_listed": true,
+   "contacts": {
+    "details_url": "https://housr.in/bangalore/coliving-in-hsr-layout/Housr-HSR-1",
+    "short_stay_url": "https://housrstays.com/corporate-stays-in-bangalore/Housr-HSR-1"
+   },
+   "geo_aliases": [],
+   "source": "housr.in public listing, read 15 Dec 2026"
+  }
+ },
+ "housr-malibu-town": {
+  "property": {
+   "id": "77bd60a7-a195-56e2-b0a2-e81df2d1372c",
+   "source_id": "housr-malibu-town",
+   "name": "Housr Malibu Town",
+   "brand": "Housr",
+   "product": "Housr Coliving",
+   "locality": "Sector 47",
+   "address": {
+    "line1": "Sector 47, Gurgaon",
+    "city": "Gurugram",
+    "state": "Haryana",
+    "country": "India"
+   },
+   "coordinates": {
+    "latitude": 28.4228117,
+    "longitude": 77.0533249,
+    "place_id": null
+   },
+   "room_types": [
+    "Private room"
+   ],
+   "short_stay_listed": true,
+   "contacts": {
+    "details_url": "https://housr.in/gurgaon/coliving-in-sector-47/Housr-Malibu-Town",
+    "short_stay_url": "https://housrstays.com/corporate-stays-in-gurgaon/Housr-Malibu-Town"
+   },
+   "geo_aliases": [],
+   "source": "housr.in public listing, read 15 Dec 2026"
+  }
+ },
+ "housr-phase-1": {
+  "property": {
+   "id": "42762d56-0335-5457-84d8-03287210e7b4",
+   "source_id": "housr-phase-1",
+   "name": "Housr Phase 1",
+   "brand": "Housr",
+   "product": "Housr Coliving",
+   "locality": "DLF Phase 1",
+   "address": {
+    "line1": "Sector 28, Gurgaon",
+    "city": "Gurugram",
+    "state": "Haryana",
+    "country": "India"
+   },
+   "coordinates": {
+    "latitude": 28.4731289,
+    "longitude": 77.098466,
+    "place_id": null
+   },
+   "room_types": [
+    "Private room"
+   ],
+   "short_stay_listed": false,
+   "contacts": {
+    "details_url": "https://housr.in/gurgaon/coliving-in-dlf-phase-1/Housr-Phase-1"
+   },
+   "geo_aliases": [],
+   "source": "housr.in public listing, read 15 Dec 2026"
+  }
+ },
+ "housr-platinum-iffco-chowk": {
+  "property": {
+   "id": "c48068aa-1e54-53a8-ac2c-96ae71bcc8ab",
+   "source_id": "housr-platinum-iffco-chowk",
+   "name": "Housr Platinum Iffco Chowk",
+   "brand": "Housr",
+   "product": "Housr Coliving",
+   "locality": "MG Road",
+   "address": {
+    "line1": "Iffco Chowk, Gurgaon",
+    "city": "Gurugram",
+    "state": "Haryana",
+    "country": "India"
+   },
+   "coordinates": {
+    "latitude": 28.4644593465,
+    "longitude": 77.0710238472,
+    "place_id": null
+   },
+   "room_types": [
+    "Private room",
+    "Twin sharing"
+   ],
+   "short_stay_listed": true,
+   "contacts": {
+    "details_url": "https://housr.in/gurgaon/coliving-in-mg-road/Housr-Platinum-Iffco-Chowk",
+    "short_stay_url": "https://housrstays.com/corporate-stays-in-gurgaon/Housr-Platinum-Iffco-Chowk"
+   },
+   "geo_aliases": [],
+   "source": "housr.in public listing, read 15 Dec 2026"
+  }
+ },
+ "housr-q-city": {
+  "property": {
+   "id": "894c2308-2fe9-50bf-a5ff-d38b3bb37503",
+   "source_id": "housr-q-city",
+   "name": "Housr Q City",
+   "brand": "Housr",
+   "product": "Housr Coliving",
+   "locality": "Gowlidoddy",
+   "address": {
+    "line1": "H. No. 5- 1/60 Padmasri Gardens, Gowlidodi Financial District, Hyderabad- 500 034",
+    "city": "Hyderabad",
+    "state": "Telangana",
+    "country": "India"
+   },
+   "coordinates": {
+    "latitude": 17.426663,
+    "longitude": 78.3248963,
+    "place_id": null
+   },
+   "room_types": [
+    "Twin sharing",
+    "Private room"
+   ],
+   "short_stay_listed": true,
+   "contacts": {
+    "details_url": "https://housr.in/hyderabad/coliving-in-gowlidoddy/Housr-Q-City",
+    "short_stay_url": "https://housrstays.com/corporate-stays-in-hyderabad/Housr-Q-City"
+   },
+   "geo_aliases": [],
+   "source": "housr.in public listing, read 15 Dec 2026"
+  }
+ },
+ "housr-rushikonda": {
+  "property": {
+   "id": "217b63ee-2db7-523d-99e4-48a953160a24",
+   "source_id": "housr-rushikonda",
+   "name": "Housr Rushikonda",
+   "brand": "Housr",
+   "product": "Housr Coliving",
+   "locality": "Rushikonda",
+   "address": {
+    "line1": "9-99/8, Pedda Rushikonda, Swarna Bharathi Nagar, Rushikonda APIIC, Visakhapatnam, Andhra Pradesh - 530045",
+    "city": "Vizag",
+    "state": "Andhra Pradesh",
+    "country": "India",
+    "postal_code": "530045"
+   },
+   "coordinates": {
+    "latitude": 17.7942914,
+    "longitude": 83.3832307,
+    "place_id": null
+   },
+   "room_types": [
+    "Twin sharing",
+    "Private room"
+   ],
+   "short_stay_listed": true,
+   "contacts": {
+    "details_url": "https://housr.in/visakhapatnam/coliving-in-rushikonda/Housr-Rushikonda",
+    "short_stay_url": "https://housrstays.com/corporate-stays-in-visakhapatnam/Housr-Rushikonda"
+   },
+   "geo_aliases": [],
+   "source": "housr.in public listing, read 15 Dec 2026"
+  }
+ },
+ "housr-rushikonda-30": {
+  "property": {
+   "id": "5ccb6756-a51d-5fbb-afde-941d272e29af",
+   "source_id": "housr-rushikonda-30",
+   "name": "Housr Rushikonda 30",
+   "brand": "Housr",
+   "product": "Housr Coliving",
+   "locality": "Rushikonda",
+   "address": {
+    "line1": "Plot number 50/5A & 50/5B Rushikonda Village, Chinna Bazaar, Rushikonda, Visakhapatnam,  Andhra Pradesh. 530045",
+    "city": "Vizag",
+    "state": "Andhra Pradesh",
+    "country": "India",
+    "postal_code": "530045"
+   },
+   "coordinates": {
+    "latitude": 17.7876667,
+    "longitude": 83.3816111,
+    "place_id": null
+   },
+   "room_types": [
+    "Twin sharing",
+    "3 BHK",
+    "Private room"
+   ],
+   "short_stay_listed": false,
+   "contacts": {
+    "details_url": "https://housr.in/visakhapatnam/coliving-in-rushikonda/Housr-Rushikonda-30"
+   },
+   "geo_aliases": [],
+   "source": "housr.in public listing, read 15 Dec 2026"
+  }
+ },
+ "housr-sector-42": {
+  "property": {
+   "id": "fcead2c5-cd47-5b01-9a94-1133fa57fe51",
+   "source_id": "housr-sector-42",
+   "name": "Housr Sector 42",
+   "brand": "Housr",
+   "product": "Housr Coliving",
+   "locality": "Sector 42",
+   "address": {
+    "line1": "Plot No 9, Sector 42, Gurgaon 122001",
+    "city": "Gurugram",
+    "state": "Haryana",
+    "country": "India",
+    "postal_code": "122001"
+   },
+   "coordinates": {
+    "latitude": 28.4618406,
+    "longitude": 77.0944594,
+    "place_id": "ChIJqwwWirUYDTkRx4gm4_ZDUfo"
+   },
+   "room_types": [
+    "Private room"
+   ],
+   "short_stay_listed": true,
+   "contacts": {
+    "details_url": "https://housr.in/gurgaon/coliving-in-sector-42/Housr-Sector-42",
+    "short_stay_url": "https://housrstays.com/corporate-stays-in-gurgaon/Housr-Sector-42"
+   },
+   "geo_aliases": [],
+   "source": "housr.in public listing, read 15 Dec 2026"
+  }
+ },
+ "karen": {
+  "property": {
+   "id": "08c53a53-4861-53ef-b7b2-2f79d961d5fd",
+   "source_id": "karen",
+   "name": "Housr Karen",
+   "brand": "Housr",
+   "product": "Housr Homes",
+   "locality": "HSR Layout",
+   "address": {
+    "line1": "No: 2750, Sector-1, HSR Layout, Bangalore",
+    "city": "Bangalore",
+    "state": "Karnataka",
+    "country": "India"
+   },
+   "coordinates": {
+    "latitude": 12.91292,
+    "longitude": 77.6527478,
+    "place_id": "ChIJD5XH674VrjsRZSE20JkrIR8"
+   },
+   "room_types": [
+    "1 BHK"
+   ],
+   "short_stay_listed": true,
+   "contacts": {
+    "details_url": "https://housr.in/bangalore/coliving-in-hsr-layout/Karen",
+    "short_stay_url": "https://housrstays.com/corporate-stays-in-bangalore/Karen"
+   },
+   "geo_aliases": [],
+   "source": "housr.in public listing, read 15 Dec 2026"
+  }
+ },
+ "niles": {
+  "property": {
+   "id": "2568e282-3dae-57f7-8011-b188cd12187b",
+   "source_id": "niles",
+   "name": "Housr Niles",
+   "brand": "Housr",
+   "product": "Housr Homes",
+   "locality": "Domlur",
+   "address": {
+    "line1": "Property No 80, Krishna Reddy Layout, Bangalore-560071",
+    "city": "Bangalore",
+    "state": "Karnataka",
+    "country": "India",
+    "postal_code": "560071"
+   },
+   "coordinates": {
+    "latitude": 12.956417,
+    "longitude": 77.636417,
+    "place_id": "ElpQYXRlbCBSYW0gUmVkZHkgUmQsIEsuUi5Db2xvbnksIERvbWx1ciBJIFN0YWdlLCBEb21sdXIsIEJlbmdhbHVydSwgS2FybmF0YWthIDU2MDA3MSwgSW5kaWEiLiosChQKEglzfyO5EBSuOxGSIXzUY8RqrBIUChIJ2ZMqyBAUrjsRmhblRqhQf7g"
+   },
+   "room_types": [
+    "Studio",
+    "1 BHK"
+   ],
+   "short_stay_listed": false,
+   "contacts": {
+    "details_url": "https://housr.in/bangalore/coliving-in-domlur/Niles"
+   },
+   "geo_aliases": [],
+   "source": "housr.in public listing, read 15 Dec 2026"
+  }
+ }
+}

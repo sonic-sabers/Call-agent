@@ -461,7 +461,7 @@ def make_booking_store():
 # Generic JSON document store (conversations, handoffs) — SQLite or Postgres
 # ---------------------------------------------------------------------------
 
-_ALLOWED_TABLES = {"conversations", "handoffs"}  # table names are code constants
+_ALLOWED_TABLES = {"conversations", "handoffs", "housr_calls"}  # table names are code constants
 
 
 class SqliteDocStore:

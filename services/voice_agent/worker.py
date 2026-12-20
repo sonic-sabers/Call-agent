@@ -24,6 +24,7 @@ Run (after the API is up), from the repo root:
 from __future__ import annotations
 
 import asyncio
+from contextlib import aclosing
 import json
 import logging
 import os
@@ -31,6 +32,7 @@ import re
 import sys
 import time
 from pathlib import Path
+from typing import Literal
 
 _ROOT = Path(__file__).resolve().parents[2]
 if str(_ROOT) not in sys.path:
@@ -80,7 +82,9 @@ log.setLevel(logging.INFO)
 VOICE_MODE = os.getenv("VOICE_MODE", "cascade").strip().lower()
 REALTIME_MODEL = os.getenv("REALTIME_MODEL", "gpt-realtime")
 REALTIME_VOICE = os.getenv("REALTIME_VOICE", "sage")
-SILENCE_FOLLOWUP_SECONDS = 9.0
+# Silence timeline, measured from when the agent stops speaking:
+# 10s -> first follow-up, 20s -> second follow-up, 30s -> farewell and hang up.
+SILENCE_FOLLOWUP_SECONDS = 10.0
 PROCESSING_UPDATE_SECONDS = 4.0
 AEC_WARMUP_SECONDS = 0.0
 SILENCE_FOLLOWUPS = (
@@ -253,8 +257,8 @@ def _attach_metrics(session: AgentSession, session_id: str) -> None:
                 log.info("EOU[%s]: end_of_utterance=%dms transcription=%dms", session_id,
                           round(m.end_of_utterance_delay * 1000), round(m.transcription_delay * 1000))
             elif mtype == "tts_metrics":
-                log.info("TTS[%s]: ttfb=%dms audio=%.2fs chars=%d", session_id,
-                          round(m.ttfb * 1000), m.audio_duration, m.characters_count)
+                log.info("TTS[%s]: ttfb=%dms audio=%.2fs chars=%d cancelled=%s", session_id,
+                          round(m.ttfb * 1000), m.audio_duration, m.characters_count, getattr(m, "cancelled", False))
             elif mtype == "vad_metrics":
                 log.info("VAD[%s]: idle=%.2fs", session_id, m.idle_time)
         except Exception:
@@ -264,7 +268,7 @@ def _attach_metrics(session: AgentSession, session_id: str) -> None:
                      "session_id": session_id, "channel": "voice"})
 
 
-def _attach_transcript(session: AgentSession, session_id: str, *, assistant: bool) -> None:
+def _attach_transcript(session: AgentSession, session_id: str, *, assistant: bool, caller_turn=None) -> None:
     user_final_at: float | None = None
     turn_index = 0
     last_final_text = ""
@@ -282,7 +286,11 @@ def _attach_transcript(session: AgentSession, session_id: str, *, assistant: boo
         if txt and not final:
             if txt != last_interim_text:
                 last_interim_text = txt
-                _post_event(_user_transcript_event(txt, False, session_id))
+                event = _user_transcript_event(txt, False, session_id)
+                if caller_turn is not None:
+                    caller_turn.add(txt, False)
+                    event["payload"]["turn_id"] = caller_turn.turn_id
+                _post_event(event)
             return
         if txt and final:
             last_interim_text = ""
@@ -295,7 +303,11 @@ def _attach_transcript(session: AgentSession, session_id: str, *, assistant: boo
             last_final_at = now
             user_final_at = now
             turn_index += 1
-            _post_event(_user_transcript_event(txt, True, session_id))
+            event = _user_transcript_event(txt, True, session_id)
+            if caller_turn is not None:
+                caller_turn.add(txt, True)
+                event["payload"]["turn_id"] = caller_turn.turn_id
+            _post_event(event)
 
     @session.on("user_state_changed")
     def _on_caller_state(ev) -> None:
@@ -305,8 +317,19 @@ def _attach_transcript(session: AgentSession, session_id: str, *, assistant: boo
 
     @session.on("agent_state_changed")
     def _on_agent_speech(ev) -> None:
+        nonlocal last_final_text, last_final_at, last_interim_text
+        if (caller_turn is not None and getattr(ev, "old_state", None) == "speaking"
+                and getattr(ev, "new_state", None) != "speaking"):
+            _post_event({"kind": "assistant_finished", "payload": {
+                "turn_id": caller_turn.turn_id, "new_state": getattr(ev, "new_state", None),
+            }, "session_id": session_id, "channel": "voice"})
         if getattr(ev, "new_state", None) == "speaking" and getattr(ev, "old_state", None) != "speaking":
-            _post_event({"kind": "assistant_speaking", "payload": {},
+            payload = {}
+            if caller_turn is not None:
+                last_final_text = last_interim_text = ""
+                last_final_at = 0.0
+                payload["turn_id"] = caller_turn.turn_id
+            _post_event({"kind": "assistant_speaking", "payload": payload,
                          "session_id": session_id, "channel": "voice"})
 
     if assistant:
@@ -317,7 +340,7 @@ def _attach_transcript(session: AgentSession, session_id: str, *, assistant: boo
             if item is not None and getattr(item, "role", None) == "assistant":
                 text = getattr(item, "text_content", None) or ""
                 if text:
-                    if user_final_at is not None:
+                    if user_final_at is not None and caller_turn is None:
                         latency_ms = round((time.perf_counter() - user_final_at) * 1000)
                         log.info(
                             "realtime_turn_latency session=%s turn=%d "
@@ -357,13 +380,17 @@ def _attach_silence_followup(
             timer.cancel()
         timer = None
 
-    async def wait_window(seq: int) -> bool:
+    async def wait_until(seq: int, deadline: float) -> bool:
+        # Absolute deadline so time spent speaking a follow-up doesn't push
+        # the 10/20/30s marks later. Background work defers the mark.
+        loop = asyncio.get_running_loop()
         while True:
-            await asyncio.sleep(delay)
+            await asyncio.sleep(max(0.0, deadline - loop.time()))
             if seq != generation:
                 return False
             if not DELEGATOR.has_active(session_id):
                 return True
+            deadline = loop.time() + delay
 
     async def speak(text: str) -> None:
         nonlocal prompting
@@ -383,11 +410,12 @@ def _attach_silence_followup(
 
     async def follow_up(seq: int) -> None:
         try:
-            for prompt in SILENCE_FOLLOWUPS:
-                if not await wait_window(seq):
+            start = asyncio.get_running_loop().time()
+            for n, prompt in enumerate(SILENCE_FOLLOWUPS, start=1):
+                if not await wait_until(seq, start + delay * n):
                     return
                 await speak(prompt)
-            if not await wait_window(seq):
+            if not await wait_until(seq, start + delay * (len(SILENCE_FOLLOWUPS) + 1)):
                 return
             await speak(SILENCE_FAREWELL)
             await session.aclose()
@@ -515,13 +543,10 @@ class MehmanVoiceAgent(Agent):
                     return match.group()
                 return " ".join(digits[unicodedata.decimal(c)] for c in match.group() if c.isdecimal())
             out = re.sub(r"(?<!\d)(?:\+?[9९][1१][ .-]?)?(?:\d{3}[ .-]?\d{3}[ .-]?\d{4})(?!\d)", phone, text)
-            def hindi_money(match):
-                whole, dot, fraction = match.group(1).partition(".")
-                paise = int(fraction.ljust(2, "0")) if dot else 0
-                return f"{whole} रुपये" + (f" {paise} पैसे" if paise else "")
-            out = re.sub(r"(?:\b(?:Rs\.?|INR)\s*|₹\s*)([\d,]+(?:\.\d{1,2})?)",
-                         hindi_money, out, flags=re.I)
-            return re.sub(r"\s*[—–]\s*", ", ", out)
+            from app.voice.pronunciation import hindi_currency
+            out = hindi_currency(out)
+            from app.voice.pronunciation import respell_places
+            return respell_places(re.sub(r"\s*[—–]\s*", ", ", out), hindi=True)
         ordinals = {
             1: "first", 2: "second", 3: "third", 4: "fourth", 5: "fifth",
             6: "sixth", 7: "seventh", 8: "eighth", 9: "ninth", 10: "tenth",
@@ -558,6 +583,8 @@ class MehmanVoiceAgent(Agent):
         )
         out = re.sub(r"\s*[—–]\s*", ", ", out).replace("-", " ")
         out = re.sub(r"\bMehman\b", "Mehmaan", out, flags=re.I)
+        from app.voice.pronunciation import respell_places
+        out = respell_places(out)
         def english_phone(match):
             if re.search(r"(?:INR|Rs\.?|₹)\s*$", match.string[:match.start()], re.I) or re.match(r"\s*rupees\b", match.string[match.end():], re.I):
                 return match.group()
@@ -983,9 +1010,12 @@ def _register_session_cleanup(
     ctx.add_shutdown_callback(cleanup)
 
 
-async def _wait_for_participant_or_exit(ctx: JobContext, session_id: str):
+async def _wait_for_participant_or_exit(ctx: JobContext, session_id: str, *, timeout=None):
     try:
-        return await ctx.wait_for_participant()
+        return await asyncio.wait_for(ctx.wait_for_participant(), timeout=timeout)
+    except asyncio.TimeoutError:
+        ctx.shutdown(reason="Caller did not join")
+        return None
     except RuntimeError as exc:
         if "room disconnected" in str(exc).casefold():
             log.info("%s[%s]: room disconnected before participant joined", VOICE_MODE, session_id)
@@ -1209,6 +1239,16 @@ def prewarm(proc) -> None:
         _get_aclient()
     except Exception:
         pass
+    if settings.elevenlabs_api_key:
+        try:
+            from livekit.plugins import elevenlabs  # noqa: F401 -- Register on the main thread.
+            from concurrent.futures import ThreadPoolExecutor
+            # Prewarm is synchronous inside an existing event loop. Use a short-
+            # lived thread so provider clients have their own clean async lifetime.
+            with ThreadPoolExecutor(max_workers=1) as pool:
+                pool.submit(lambda: asyncio.run(_warm_housr_audio())).result()
+        except Exception as exc:
+            log.warning("Housr audio prewarm incomplete; live TTS remains available (%s)", type(exc).__name__, exc_info=True)
     log.info("prewarm: warm in %dms (mode=%s)", round((_t.perf_counter() - t0) * 1000), VOICE_MODE)
 
 
@@ -1224,10 +1264,536 @@ def _mode_for(room_name: str | None) -> str:
     return VOICE_MODE
 
 
+
+async def _housr_live_audio(tts, text):
+    """Use a request-scoped audio stream; reject a clearly truncated prefix."""
+    from livekit.agents import APIConnectOptions
+    minimum = min(3.0, max(len(text.split()) / 8, len(text) / 65))
+    for attempt in range(2):
+        prefix, seconds, released = [], 0.0, False
+        try:
+            async with tts.synthesize(text, conn_options=APIConnectOptions(max_retry=0, timeout=5)) as stream:
+                iterator = stream.__aiter__()
+                while True:
+                    try:
+                        event = await asyncio.wait_for(anext(iterator), timeout=5)
+                    except StopAsyncIteration:
+                        break
+                    frame = event.frame
+                    seconds += frame.samples_per_channel / frame.sample_rate
+                    if not released:
+                        prefix.append(frame)
+                        if seconds < minimum:
+                            continue
+                        released = True
+                        for buffered in prefix:
+                            yield buffered
+                        prefix.clear()
+                    else:
+                        yield frame
+            if not released:
+                raise RuntimeError("TTS returned an incomplete audio prefix")
+            log.info("Housr synthesis complete: audio_seconds=%.2f attempts=%d", seconds, attempt + 1)
+            return
+        except asyncio.CancelledError:
+            raise
+        except Exception:
+            if released or attempt:
+                raise
+            log.warning("Housr speech incomplete before playback; retrying once", exc_info=True)
+
+def _housr_approved_replies():
+    from app.housr.agent import FLOW, CITIES, voice_reply, quick_understanding, location_reply, FAQ_ANSWERS, FAQ_FOLLOWUPS
+    fixed = [FLOW["greeting"], FLOW["lead_complete"], *FLOW["questions"].values()]
+    for language, question in (("en", "Who is this?"), ("hi", "तुम कौन हो?")):
+        identity = quick_understanding({"language": language}, question)
+        fixed.extend((identity.answer, identity.answer + " " + identity.follow_up))
+    fixed.extend(" ".join(location_reply(city, language))
+                 for city in (None, "Delhi", *CITIES) for language in ("en", "hi"))
+    approved = {voice_reply(reply, language).strip()
+                for reply in fixed for language in ("en", "hi")}
+    questions = [voice_reply(question, language).strip()
+                 for question in FLOW["questions"].values() for language in ("en", "hi")]
+    approved.update(ack + question for ack in (
+        "Of course. ", "ज़रूर। ", "Thanks, I'll keep that budget in mind. ",
+        "ठीक है, आपका budget ध्यान में रखूँगी। ", "Thanks, I've noted your timing. ",
+        "ठीक है, आपकी timing नोट कर ली है। ") for question in questions)
+    for answers in FAQ_ANSWERS.values():
+        for language, answer in answers.items():
+            approved.add(answer)
+            approved.update(answer + " " + question for question in FAQ_FOLLOWUPS[language])
+    return approved
+
+
+async def _housr_cached_audio(tts, raw):
+    from app.housr import audio_cache
+    rendered = HousrVoiceAgent._speakable(raw)
+    key = audio_cache.key_for(raw, _housr_approved_replies(), rendered=rendered)
+
+    async def cached_audio():
+        audio = await asyncio.to_thread(audio_cache.read, key)
+        minimum = min(3.0, max(len(rendered.split()) / 8, len(rendered) / 65))
+        return audio if audio and len(audio) / 48000 >= minimum else None
+
+    cached = await cached_audio() if key else None
+    if not cached:
+        async with audio_cache.generation(key):
+            cached = await cached_audio() if key else None  # Another worker may have filled it.
+            if not cached:
+                log.info("Housr audio cache: %s counters=%s", "miss" if key else "bypass", audio_cache.stats())
+                collected = bytearray()
+                cacheable = bool(key)
+                async with aclosing(_housr_live_audio(tts, rendered)) as stream:
+                    async for frame in stream:
+                        data = bytes(frame.data)
+                        if cacheable:
+                            if frame.sample_rate != 24000 or frame.num_channels != 1 or len(collected) + len(data) > audio_cache.MAX_BYTES:
+                                cacheable = False
+                                collected.clear()
+                            else:
+                                collected.extend(data)
+                        yield frame
+                # Cancellation and errors cannot publish partial clips.
+                if cacheable:
+                    await asyncio.to_thread(audio_cache.write, key, bytes(collected))
+                return
+    log.info("Housr audio cache: hit counters=%s", audio_cache.stats())
+    async for frame in greeting_frames(cached):
+        yield frame
+
+
+async def _warm_housr_audio():
+    """A small approved hot set, before a worker accepts calls; no caller data."""
+    from livekit.agents.utils import http_context
+    from app.housr.agent import FLOW, quick_understanding, location_reply, voice_reply, FAQ_ANSWERS, FAQ_FOLLOWUPS
+    hot = [FLOW["greeting"]]
+    for language, question in (("en", "Who is this?"), ("hi", "तुम कौन हो?")):
+        identity = quick_understanding({"language": language}, question)
+        hot.extend((identity.answer, identity.answer + " " + identity.follow_up))
+        hot.append(" ".join(location_reply("Bangalore", language)))
+        budget_ack, timing_ack = (("Thanks, I'll keep that budget in mind. ", "Thanks, I've noted your timing. ")
+                                  if language == "en" else ("ठीक है, आपका budget ध्यान में रखूँगी। ", "ठीक है, आपकी timing नोट कर ली है। "))
+        hot.extend((budget_ack + voice_reply(FLOW["questions"]["q5"], language),
+                    timing_ack + voice_reply(FLOW["questions"]["q6"], language)))
+        hot.extend(answers[language] + " " + follow_up
+                   for answers in FAQ_ANSWERS.values() for follow_up in FAQ_FOLLOWUPS[language])
+    async with http_context.open():
+        tts = voice_config.build_tts(conversational=True)
+        semaphore = asyncio.Semaphore(2)
+        async def warm(text):
+            async with semaphore:
+                async for _frame in _housr_cached_audio(tts, text):
+                    pass
+        try:
+            async with asyncio.timeout(25):
+                results = await asyncio.gather(*(warm(text) for text in dict.fromkeys(hot)), return_exceptions=True)
+            log.info("Housr audio prewarm: complete=%d total=%d", sum(not isinstance(r, BaseException) for r in results), len(results))
+        finally:
+            await tts.aclose()
+
+
+class HousrVoiceAgent(Agent):
+    """Use the central Housr API so voice and the leads page share durable state."""
+
+    def __init__(self, session_id: str) -> None:
+        super().__init__(instructions="You are the Housr support concierge.")
+        from app.voice.caller_turn import CallerTurn
+        self.caller_turn = CallerTurn()
+        self.session_id = session_id
+        self.turn_lock = asyncio.Lock()
+        self.client = httpx.AsyncClient(timeout=10)
+        self.base = settings.api_ingest_url.split("/voice/", 1)[0]
+        self.reply_ready_at = None
+        self.api_ms = 0
+        self._streamed_reply = False
+
+    async def aclose(self):
+        await self.client.aclose()
+
+    async def on_user_turn_completed(self, turn_ctx, new_message):
+        if self.caller_turn.text:
+            new_message.content = [self.caller_turn.text]
+
+    async def stt_node(self, audio, model_settings):
+        from livekit.agents import stt
+        pending = 0
+        stopped_at = None
+        async for event in Agent.default.stt_node(self, audio, model_settings):
+            if event.type == stt.SpeechEventType.START_OF_SPEECH:
+                pending += 1
+            if event.type == stt.SpeechEventType.END_OF_SPEECH:
+                stopped_at = time.perf_counter()
+                continue  # OpenAI sends this before its transcript is complete.
+            if event.type == stt.SpeechEventType.FINAL_TRANSCRIPT and stopped_at is not None:
+                log.info("Housr STT finalization[%s]: after_vad_ms=%d", self.session_id,
+                         round((time.perf_counter() - stopped_at) * 1000))
+            yield event
+            if event.type == stt.SpeechEventType.RECOGNITION_USAGE:
+                pending = max(0, pending - 1)
+                if not pending:
+                    yield stt.SpeechEvent(type=stt.SpeechEventType.END_OF_SPEECH)
+
+    async def llm_node(self, chat_ctx, tools, model_settings):
+        # LiveKit may merge adjacent user items around an interruption. The raw
+        # finals since the latest ready reply define this caller turn instead.
+        text = self.caller_turn.text
+        if not text:
+            return
+        self._streamed_reply = False
+        async with self.turn_lock:
+            started = time.perf_counter()
+            try:
+                spoken = ""
+                final = None
+                # Each event is a complete, guard-checked sentence. Its audio
+                # still passes the truncation check before reaching the caller.
+                async with self.client.stream("POST", self.base + "/housr/turn/stream", json={
+                    "session_id": self.session_id, "message": text, "voice": True,
+                }) as response:
+                    response.raise_for_status()
+                    async for line in response.aiter_lines():
+                        if not line.strip():
+                            continue
+                        event = json.loads(line)
+                        if event["type"] == "sentence":
+                            if not self._streamed_reply:
+                                self._streamed_reply = True
+                                self.reply_ready_at = time.perf_counter()
+                                self.api_ms = round((self.reply_ready_at - started) * 1000)
+                                self.caller_turn.begin_reply(text)
+                                log.info("Housr first sentence[%s]: api_ms=%d", self.session_id, self.api_ms)
+                            spoken += event["text"] + " "
+                            yield event["text"] + " "
+                        else:
+                            final = event
+                            break
+                if final is None or final["type"] == "error":
+                    raise RuntimeError("Housr turn stream failed")
+                data = final
+                if data.get("superseded"):
+                    return
+                self.caller_turn.consume(text)
+                if not self._streamed_reply:
+                    self.api_ms = round((time.perf_counter() - started) * 1000)
+                    self.reply_ready_at = time.perf_counter()
+                log.info("Housr response[%s]: api_ms=%d streamed=%s total_ms=%d", self.session_id, self.api_ms,
+                         self._streamed_reply, round((time.perf_counter() - started) * 1000))
+                reply = data["reply"]
+                if spoken:
+                    if not reply.startswith(spoken.strip()):
+                        raise RuntimeError("Housr final reply changed a spoken sentence")
+                    reply = reply[len(spoken.strip()):].lstrip()
+                for sentence in _sentences(reply):
+                    yield sentence + " "
+            except asyncio.CancelledError:
+                log.info("Housr response[%s]: cancelled_after_ms=%d", self.session_id,
+                         round((time.perf_counter() - started) * 1000))
+                raise
+            except Exception:
+                log.exception("Housr turn failed for %s", self.session_id)
+                self.caller_turn.consume(text)
+                yield ("कनेक्शन में परेशानी हो रही है। कृपया एक बार फिर कहेंगे?" if re.search(r"[\u0900-\u097f]", text)
+                       else "I'm having trouble connecting. Please try again in a moment.")
+
+    @staticmethod
+    def _speakable(text: str) -> str:
+        rendered = MehmanVoiceAgent._tts_pronunciation(text)
+        rendered = rendered.replace("housr.in", "हाउसर डॉट इन")
+        rendered = rendered.replace("housrstays.com", "हाउसर स्टेज़ डॉट कॉम")
+        rendered = rendered.replace("customersupport@हाउसर डॉट इन", "customer support at हाउसर डॉट इन")
+        rendered = re.sub(r"\bHousr\b", "हाउसर", rendered, flags=re.I)
+        return re.sub(r"\bBHK\b", "B H K", rendered, flags=re.I)
+
+    async def _speak_streamed(self, first_chunk, chunks):
+        """Speak model sentences as they arrive. Each sentence is its own guarded
+        synthesis request; later sentences render while earlier ones play."""
+        tts = self.session.tts
+        jobs: asyncio.Queue = asyncio.Queue()
+        tasks: list[asyncio.Task] = []
+
+        async def synthesize(sentence, out):
+            try:
+                async for frame in _housr_live_audio(tts, self._speakable(sentence)):
+                    out.put_nowait(frame)
+            except asyncio.CancelledError:
+                raise
+            except Exception as exc:
+                out.put_nowait(exc)
+            finally:
+                out.put_nowait(None)
+
+        def submit(chunk):
+            sentence = chunk.strip()
+            if sentence:
+                out: asyncio.Queue = asyncio.Queue()
+                tasks.append(asyncio.create_task(synthesize(sentence, out)))
+                jobs.put_nowait(out)
+
+        async def feed():
+            try:
+                submit(first_chunk)
+                async for chunk in chunks:
+                    submit(chunk)
+            finally:
+                jobs.put_nowait(None)
+
+        feeder = asyncio.create_task(feed())
+        first = True
+        try:
+            while (out := await jobs.get()) is not None:
+                while (item := await out.get()) is not None:
+                    if isinstance(item, Exception):
+                        raise item
+                    if first and self.reply_ready_at is not None:
+                        first = False
+                        log.info("Housr first audio[%s]: api_ms=%d first_sentence_to_audio_ms=%d", self.session_id,
+                                 self.api_ms, round((time.perf_counter() - self.reply_ready_at) * 1000))
+                    yield item
+        finally:
+            for task in (feeder, *tasks):
+                task.cancel()
+            await asyncio.gather(feeder, *tasks, return_exceptions=True)
+
+    async def tts_node(self, text, model_settings):
+        chunks = text.__aiter__()
+        first_chunk = await anext(chunks, None)
+        if first_chunk is None:
+            return
+        if self._streamed_reply:
+            # The answer is being written live; fixed approved replies never stream,
+            # so there is nothing to look up in the audio cache for this turn.
+            async for frame in self._speak_streamed(first_chunk, chunks):
+                yield frame
+            return
+
+        async def rejoined():
+            yield first_chunk
+            async for chunk in chunks:
+                yield chunk
+
+        text = rejoined()
+        raw = "".join([chunk async for chunk in text]).strip()
+        if not raw:
+            return
+        first = True
+        async with aclosing(_housr_cached_audio(self.session.tts, raw)) as stream:
+            async for frame in stream:
+                if first and self.reply_ready_at is not None:
+                    first = False
+                    audio_ms = round((time.perf_counter() - self.reply_ready_at) * 1000)
+                    log.info("Housr first audio[%s]: api_ms=%d reply_to_audio_ms=%d",
+                             self.session_id, self.api_ms, audio_ms)
+                yield frame
+
+
+
+class HousrRealtimeAgent(Agent):
+    """Audio-native conversation; durable transcript delivery never gates speech."""
+
+    def __init__(self, session_id):
+        from app.housr.realtime import INSTRUCTIONS
+        super().__init__(instructions=INSTRUCTIONS)
+        self.session_id = session_id
+        self.base = settings.api_ingest_url.split("/voice/", 1)[0] + "/housr/realtime/" + session_id
+        self.client = httpx.AsyncClient(timeout=3)
+        self.events = asyncio.Queue()
+        self.delivery = asyncio.create_task(self._deliver())
+
+    async def _deliver(self):
+        while True:
+            event = await self.events.get()
+            try:
+                for attempt in range(2):
+                    try:
+                        response = await self.client.post(self.base + "/events", json=event, timeout=2)
+                        response.raise_for_status()
+                        break
+                    except Exception:
+                        if attempt:
+                            log.exception("Housr realtime transcript delivery failed[%s]", self.session_id)
+                        else:
+                            await asyncio.sleep(.1)
+            finally:
+                self.events.task_done()
+
+    async def aclose(self):
+        try:
+            await asyncio.wait_for(self.events.join(), timeout=6)
+        except TimeoutError:
+            log.warning("Housr realtime transcript drain timed out[%s]", self.session_id)
+        self.delivery.cancel()
+        await asyncio.gather(self.delivery, return_exceptions=True)
+        await self.client.aclose()
+
+    @function_tool
+    async def save_requirements(self, language: Literal["en", "hi"], city: str = "", area: str = "", room_type: str = "",
+                                budget: str = "", move_in_date: str = "", preferences: str = "",
+                                preferences_answered: bool = False) -> dict:
+        """Save ONLY explicitly supplied/corrected housing requirements. No guesses.
+        Budget must include unambiguous digits/units. Empty fields don't erase prior answers.
+        Call when requirements change and use returned fields to choose the next question.
+        """
+        fields = {"city": city, "area": area, "room_type": room_type, "budget": budget,
+                  "move_in_date": move_in_date, "preferences": preferences}
+        try:
+            response = await self.client.post(self.base + "/requirements", json={
+                "fields": fields, "preferences_answered": preferences_answered, "language": language})
+            response.raise_for_status()
+            return response.json()
+        except Exception:
+            log.exception("Housr realtime lead save failed[%s]", self.session_id)
+            return {"saved": False, "reason": "Connection error. Do not claim the requirements are saved."}
+
+    @function_tool
+    async def record_opt_out(self) -> dict:
+        """Record an explicit STOP/no further contact request and stop qualification."""
+        try:
+            response = await self.client.post(self.base + "/opt-out")
+            response.raise_for_status()
+            return response.json()
+        except Exception:
+            return {"saved": False, "reason": "Connection error. Do not claim this was recorded."}
+
+
+async def _housr_background(ctx, session):
+    from livekit.agents import BackgroundAudioPlayer, AudioConfig, BuiltinAudioClip
+    background = BackgroundAudioPlayer(
+        ambient_sound=AudioConfig(BuiltinAudioClip.OFFICE_AMBIENCE, volume=0.12, fade_in=0.6),
+        stream_timeout_ms=1500)
+    ctx.add_shutdown_callback(background.aclose)
+    session.on("close", lambda _event: asyncio.create_task(background.aclose()))
+    try:
+        await background.start(room=ctx.room, agent_session=session)
+    except Exception:
+        log.warning("Housr ambience unavailable; continuing call", exc_info=True)
+
+
+def _housr_realtime_model():
+    from app.housr import realtime
+    from openai.types.realtime import AudioTranscription, RealtimeReasoning
+    from openai.types.realtime.realtime_audio_input_turn_detection import ServerVad
+    model_options = dict(model=realtime.MODEL, modalities=["text"],
+        api_key=settings.openai_api_key,
+        input_audio_transcription=AudioTranscription(model="gpt-transcribe", languages=["hi", "en"],
+            keywords=["Housr", "Gurugram", "Bangalore", "HSR Layout", "Baner"]),
+        input_audio_noise_reduction="near_field",
+        turn_detection=ServerVad(type="server_vad", silence_duration_ms=250,
+                        prefix_padding_ms=300, interrupt_response=True, create_response=True))
+    if realtime.MODEL.startswith("gpt-realtime-2"):
+        model_options["reasoning"] = RealtimeReasoning(effort="minimal")
+    return lkopenai.realtime.RealtimeModel(**model_options)
+
+
+async def _run_housr_realtime(ctx, session_id):
+    from app.housr import realtime
+    if await _wait_for_participant_or_exit(ctx, session_id, timeout=10) is None:
+        return
+    agent = HousrRealtimeAgent(session_id)
+    ctx.add_shutdown_callback(agent.aclose)
+    from livekit.agents import tts as lktts
+    from app.voice.streaming_tts import EagerSentenceTokenizer
+    indian_tts = voice_config.build_tts(conversational=True)
+    ctx.add_shutdown_callback(indian_tts.aclose)
+    # v4 uses HTTP synthesis here; the plugin's legacy TTS websocket does not
+    # support v4. StreamAdapter speaks complete sentences as text arrives.
+    session = AgentSession(llm=_housr_realtime_model(),
+                           tts=lktts.StreamAdapter(tts=indian_tts, sentence_tokenizer=EagerSentenceTokenizer()),
+                           aec_warmup_duration=0)
+    @session.on("error")
+    def error(event):
+        if not getattr(event.error, "recoverable", False):
+            _post_event({"kind": "voice_error", "payload": {"text": "Realtime voice couldn't connect. End the call and retry, or compare the original voice."},
+                         "session_id": session_id, "channel": "voice"})
+    turn_id = 0
+    @session.on("user_input_transcribed")
+    def caption(event):
+        nonlocal turn_id
+        if event.transcript and event.is_final:
+            payload = _user_transcript_event(event.transcript, True, session_id)
+            payload["payload"]["turn_id"] = turn_id
+            turn_id += 1
+            _post_event(payload)
+
+    @session.on("conversation_item_added")
+    def record(event):
+        item = event.item
+        if getattr(item, "role", None) not in ("user", "assistant") or not item.text_content:
+            return
+        agent.events.put_nowait({"role": item.role, "text": item.text_content,
+            "item_id": item.id, "created_at": item.created_at, "interrupted": item.interrupted})
+        if item.role == "assistant":
+            _post_event({"kind": "assistant", "payload": {"text": item.text_content, "voice": True},
+                         "session_id": session_id, "channel": "voice"})
+
+    @session.on("agent_state_changed")
+    def state(event):
+        if event.new_state == "speaking":
+            kind = "assistant_speaking"
+        elif event.old_state == "speaking":
+            kind = "assistant_finished"
+        else:
+            return
+        # Native speech can precede its caption. Only caption events advance
+        # caption turn IDs; speech-state events must not discard late ASR.
+        _post_event({"kind": kind, "payload": {"new_state": event.new_state},
+                     "session_id": session_id, "channel": "voice"})
+
+    @session.on("user_state_changed")
+    def caller(event):
+        if event.new_state == "speaking":
+            _post_event({"kind": "caller_speaking", "payload": {}, "session_id": session_id, "channel": "voice"})
+
+    _attach_metrics(session, session_id)
+    await session.start(**_nc_start_kwargs(agent, ctx.room))
+    await _housr_background(ctx, session)
+    await session.generate_reply(instructions="Greet the caller exactly: " + realtime.GREETING)
+
+
+async def _run_housr(ctx: JobContext, session_id: str) -> None:
+    from app.housr.agent import FLOW
+
+    participant = await _wait_for_participant_or_exit(ctx, session_id, timeout=10)
+    if participant is None:
+        return
+    agent = HousrVoiceAgent(session_id)
+    ctx.add_shutdown_callback(agent.aclose)
+    tuning = voice_config.session_tuning()
+    tuning["turn_handling"].update(turn_detection="stt", endpointing={"min_delay": 0.0, "max_delay": 0.0})
+    vad = ctx.proc.userdata["vad"]
+    vad.update_options(min_silence_duration=0.3)
+    tuning["turn_handling"]["interruption"]["false_interruption_timeout"] = 1.2
+    session = AgentSession(
+        # One local VAD belongs to the session: native interruption can pause
+        # immediately and resume false alarms. STT uses provider endpointing.
+        stt=lkopenai.STT(model="gpt-transcribe", language=["hi", "en"], use_realtime=True,
+                         api_key=settings.openai_api_key, vad=None,
+                         turn_detection={"type": "server_vad", "silence_duration_ms": 300, "prefix_padding_ms": 300}),
+        tts=voice_config.build_tts(conversational=True), vad=vad,
+        llm=lkopenai.LLM(model="gpt-6-luna", reasoning_effort="none", api_key=settings.openai_api_key),
+        tts_text_transforms=None, **tuning,
+    )
+    _attach_transcript(session, session_id, assistant=True, caller_turn=agent.caller_turn)
+    _attach_metrics(session, session_id)
+    await session.start(**_nc_start_kwargs(agent, ctx.room))
+    await _housr_background(ctx, session)
+    await session.say(FLOW["greeting"])
+
+
 async def entrypoint(ctx: JobContext) -> None:
     await ctx.connect()
     _dispatcher.start()
     session_id = ctx.room.name or "voice"
+    if session_id.startswith("housr-rt-"):
+        try:
+            await _run_housr_realtime(ctx, session_id)
+        except Exception:
+            _post_event({"kind": "voice_error", "payload": {"text": "Realtime voice couldn't connect. End the call and retry, or compare the original voice."},
+                         "session_id": session_id, "channel": "voice"})
+            raise
+        return
+    if session_id.startswith("housr-"):
+        await _run_housr(ctx, session_id)
+        return
     mode = _mode_for(ctx.room.name)
     log.info("entrypoint[%s]: mode=%s (room=%s)", session_id, mode, ctx.room.name)
     if mode == "realtime":
@@ -1244,7 +1810,9 @@ if __name__ == "__main__":
     cli.run_app(WorkerOptions(
         entrypoint_fnc=entrypoint,
         prewarm_fnc=prewarm,
+        initialize_process_timeout=60,
+        port=int(os.getenv("VOICE_WORKER_PORT", "8081")),
         # LiveKit defaults to zero idle processes in `dev`, which puts process
         # spawn plus prewarm on the caller's connection path.
-        num_idle_processes=1,
+        num_idle_processes=2,
     ))

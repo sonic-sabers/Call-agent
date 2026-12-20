@@ -1,0 +1,28 @@
+{
+ "_source": "Housr Support & Lead Qualification Agent spec, received 15 Dec 2026 (docs/plans/housr-master-data.json, housr_documents.agent_spec_2026_12_15_md). Exact wording; do not edit without Housr.",
+ "greeting": "Hey! Welcome to Housr. How can I help you today?",
+ "questions": {
+  "q1": "Which city are you looking in?\nGurugram / Bangalore / Pune / Hyderabad / Vizag",
+  "q2": "Which area or locality do you prefer?",
+  "q3": "What kind of accommodation are you looking for?\nPrivate room / Twin sharing / Apartment (1/2/3/4 BHK)",
+  "q4": "What is your monthly budget?",
+  "q5": "When are you planning to move in?\nImmediately / Within 1 week / This month",
+  "q6": "Do you have any specific preferences for your stay?"
+ },
+ "lead_complete": "Perfect! I have got all the details I need. Based on your preferences, I will find the most suitable Housr options for you. A Housr expert will connect with you shortly to help with availability, pricing, property tours, and any questions you may have. Call us: 9090908778. Visit: housr.in",
+ "short_stay": {
+  "dates_noted": "Got it, noted!",
+  "guests": "And how many guests will be staying?",
+  "handoff": "Perfect! For availability and to confirm your booking, reach out to our team at 9711971157 or visit housrstays.com, they will get it sorted for you right away!",
+  "third_party": "For this booking, we would recommend calling the support number on your booking confirmation directly, they will have all your details and can help you faster. Hope it gets sorted soon!"
+ },
+ "refund_complaint": "We are really sorry to hear your deposit is still pending, we completely understand how frustrating that can be. To help investigate this, could you please email the details below to customersupport@housr.in? Our team will review your case and get back to you as soon as possible. Details to include: full name as registered, phone number and email ID as registered, property name, resident manager name if known, move-in and move-out dates, security deposit amount. Thank you so much for your patience, we will make sure this gets looked into.",
+ "team_confirm": "Let me have our team confirm that for you, they will get back within 3-4 working hours.",
+ "contacts": {
+  "sales_phone": "9090908778",
+  "short_stay_phone": "9711971157",
+  "support_email": "customersupport@housr.in",
+  "website": "housr.in",
+  "short_stay_website": "housrstays.com"
+ }
+}

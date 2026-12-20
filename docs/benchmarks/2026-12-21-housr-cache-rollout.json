@@ -1,0 +1,207 @@
+{
+  "scope": "Local implementation and synthetic caller verification; no PSTN/carrier benchmark or remote deployment.",
+  "changes": {
+    "approved_audio_hot_set": 19,
+    "audio_cache": "Bounded memory/disk; TTL; knowledge and rendered-pronunciation fingerprint; thread-safe LRU; bounded cross-process fill coordination; partial generation never cached.",
+    "prompt_chars_before": 26740,
+    "prompt_chars_after": 14401,
+    "directory_selection": "Local city/property filtering; complete global approved KB retained.",
+    "faq_fast_paths": [
+      "Exact cooking/meals policy",
+      "Exact Homes pet policy"
+    ],
+    "model": "gpt-6-luna",
+    "service_tier": "fast",
+    "service_tier_cost": "Premium provider pricing; HOUSR_LLM_SERVICE_TIER=default selects standard processing.",
+    "stt": "Original OpenAI transcriber retained after accuracy regressions in faster alternatives.",
+    "prompt_warmup": "Fixed provider rejection caused by 1-token limit; bounded valid static response, no caller data."
+  },
+  "validation": {
+    "python_tests_passed": 215,
+    "caption_tests_passed": 2,
+    "voice_playback_functional_checks_passed": true,
+    "multilingual_qualification_passed": true,
+    "barge_in_passed": true,
+    "strict_1000ms_target_met": false
+  },
+  "method": "End of last audible synthetic caller sample to first received audible voice frame; ambient track excluded. Full playback awaited. Small samples, not production percentiles. Standalone filler cannot satisfy the strict target.",
+  "playback": {
+    "session_id": "housr-a843a092a03d45cb81ddbf825fe2b350",
+    "steps": [
+      {
+        "caller": "Hi, um.",
+        "reply": "How can I help you today?",
+        "standalone_filler_before_answer": false,
+        "speech_end_to_audio_ms": 1865,
+        "received_speech_span_ms": 951
+      },
+      {
+        "caller": "Who are you?",
+        "reply": "I'm Housr's AI assistant. I can help you find a place to stay and answer questions about Housr.",
+        "standalone_filler_before_answer": false,
+        "speech_end_to_audio_ms": 1248,
+        "received_speech_span_ms": 5381
+      },
+      {
+        "caller": "So what all properties do you have in Bangalore?",
+        "reply": "In Bangalore, our properties include areas such as Marathahalli, HSR Layout, Hebbal, CV Raman Nagar. Is there an area you like or a workplace you'd like to be near?",
+        "standalone_filler_before_answer": false,
+        "speech_end_to_audio_ms": 1370,
+        "received_speech_span_ms": 10958
+      },
+      {
+        "caller": "Hello, are you there?",
+        "reply": "Yes, I'm here. I can hear you. Would you like me to repeat that?",
+        "standalone_filler_before_answer": false,
+        "speech_end_to_audio_ms": 1592,
+        "received_speech_span_ms": 3099
+      },
+      {
+        "caller": "Can I cook in Houser homes and do I get meals included too?",
+        "reply": "Housr Homes include a kitchen or kitchenette, depending on the property. Meals aren't included by default; Coliving includes breakfast and dinner. Which area would you like to be near?",
+        "standalone_filler_before_answer": false,
+        "speech_end_to_audio_ms": 1768,
+        "received_speech_span_ms": 10470
+      }
+    ],
+    "caption_turn_ids": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "fields": {},
+    "qualified": false,
+    "background_audio_received": true
+  },
+  "multilingual": {
+    "session_id": "housr-bdb92e1699d0419cb7612d74b76394a8",
+    "steps": [
+      {
+        "caller": "हाय, कौन हो तुम?",
+        "reply": "मैं Housr की AI assistant हूँ। मैं आपको रहने की जगह ढूँढने और Housr से जुड़े सवालों में मदद कर सकती हूँ। आप किस शहर में जगह देख रहे हैं?",
+        "standalone_filler_before_answer": false,
+        "speech_end_to_audio_ms": 1382,
+        "received_speech_span_ms": 10102
+      },
+      {
+        "caller": "Who is this?",
+        "reply": "I'm Housr's AI assistant. I can help you find a place to stay and answer questions about Housr.",
+        "standalone_filler_before_answer": false,
+        "speech_end_to_audio_ms": 1335,
+        "received_speech_span_ms": 5368
+      },
+      {
+        "caller": "मुझे बैंगलोर में HSR लेआउट के पास प्राइवेट रूम चाहिए। मेरा बजट पैंतीस हज़ार रुपये है।",
+        "reply": "ठीक है, आपका budget ध्यान में रखूँगी। आप कब move in करना चाहेंगे: तुरंत, एक हफ़्ते में या इसी महीने?",
+        "standalone_filler_before_answer": false,
+        "speech_end_to_audio_ms": 3288,
+        "received_speech_span_ms": 7114
+      },
+      {
+        "caller": "I want to move in this month and please reply in English.",
+        "reply": "Thanks, I've noted your timing. Do you have any specific preferences for your stay?",
+        "standalone_filler_before_answer": false,
+        "speech_end_to_audio_ms": 1450,
+        "received_speech_span_ms": 3999
+      },
+      {
+        "caller": "No other preferences.",
+        "reply": "In HSR Layout, Housr Edith, Housr Friday and a few more match what you're looking for. Thank you. Your requirements are saved for the Housr team. A Housr expert can help you confirm pricing, availability and a property tour.",
+        "standalone_filler_before_answer": false,
+        "speech_end_to_audio_ms": 1758,
+        "received_speech_span_ms": 14480
+      }
+    ],
+    "caption_turn_ids": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "fields": {
+      "city": "Bangalore",
+      "area": "HSR Layout",
+      "room_type": "Private room",
+      "budget": "35000",
+      "move_in_date": "This month",
+      "preferences": "No specific preferences"
+    },
+    "qualified": true,
+    "background_audio_received": true
+  },
+  "interruption": {
+    "session_id": "housr-b0d58b27345f448080bfa51c094e36c7",
+    "old_reply_stopped_ms": 440,
+    "fields": {
+      "city": "Pune",
+      "area": "near Baner",
+      "room_type": "private room",
+      "budget": "INR 35,000 per month"
+    },
+    "score": 80,
+    "caption_interim_events": 3,
+    "final_transcripts": [
+      "What is the difference between coliving and hauser homes?",
+      "Actually, I need a private room in Pune near Baner.",
+      "My monthly budget is 35,000 rupees."
+    ],
+    "turns": [
+      {
+        "role": "user",
+        "content": "What is the difference between coliving and hauser homes?"
+      },
+      {
+        "role": "assistant",
+        "content": "With Coliving, you get a furnished room plus breakfast and dinner. With Homes, you get a furnished apartment with your own kitchen, and couples, families and pets are welcome. Would you prefer a room with meals, or an apartment with your own kitchen?"
+      },
+      {
+        "role": "user",
+        "content": "Actually, I need a private room in Pune near Baner. My monthly budget is 35,000 rupees."
+      },
+      {
+        "role": "assistant",
+        "content": "Thanks, I'll keep that budget in mind. When would you like to move in: immediately, within a week, or this month?"
+      }
+    ]
+  },
+  "api_prompt_cache": {
+    "input_tokens": 12606,
+    "output_tokens": 288,
+    "cache_read": 10808,
+    "requests": 3,
+    "cache_hit_requests": 3,
+    "tier_fast_requests": 3
+  },
+  "fast_service_tier_probe": {
+    "method": "Two standard and two Fast requests on the same model and fictional Hindi requirements; different output lengths and small samples limit comparison. Not caller-heard latency.",
+    "samples": [
+      {
+        "requested_tier": "default",
+        "actual_tier": "default",
+        "total_ms": 2710,
+        "arguments": "{\"intent\":\"housing\",\"fields\":{\"city\":\"Bangalore\",\"area\":\"HSR Layout\",\"room_type\":\"Private room\",\"budget\":\"₹35,000\"},\"language\":\"hi\",\"answer\":\"HSR Layout में Housr Homes की कई listings में Private room मिलता है; जैसे Housr Homes HSR Layout और Housr Edith। Bangalore में AC property-specific है, और budget के अनुसार rent व availability हमारी team से confirm करनी होगी।\",\"follow_up\":\"आपका move-in date क्या है?\"}"
+      },
+      {
+        "requested_tier": "fast",
+        "actual_tier": "fast",
+        "total_ms": 1394,
+        "arguments": "{\"intent\":\"housing\",\"fields\":{\"city\":\"Bangalore\",\"area\":\"HSR Layout\",\"room_type\":\"private room\",\"budget\":\"₹35,000\"},\"language\":\"hi\",\"answer\":\"HSR Layout में Housr Homes के कुछ विकल्पों में private room सूचीबद्ध है, जैसे Housr Edith और Housr Homes HSR Layout। Bangalore में AC property-specific है; किराया और उपलब्धता टीम से confirm करनी होगी।\",\"follow_up\":\"आपका move-in date क्या है?\"}"
+      },
+      {
+        "requested_tier": "fast",
+        "actual_tier": "fast",
+        "total_ms": 1780,
+        "arguments": "{\"intent\":\"housing\",\"language\":\"hi\",\"fields\":{\"city\":\"Bangalore\",\"area\":\"HSR Layout\",\"room_type\":\"private room\",\"budget\":\"₹35,000\"},\"answer\":\"HSR Layout में Housr Homes के कुछ options में private room listed है, जैसे Housr Homes HSR Layout और Housr Edith। Bangalore में AC property-specific है; rent और availability टीम से confirm करनी होगी।\",\"follow_up\":\"आपकी move-in date क्या है?\"}"
+      },
+      {
+        "requested_tier": "default",
+        "actual_tier": "default",
+        "total_ms": 2253,
+        "arguments": "{\"intent\":\"housing\",\"fields\":{\"city\":\"Bangalore\",\"area\":\"HSR Layout\",\"room_type\":\"private room\",\"budget\":\"₹35,000\",\"move_in_date\":\"\",\"preferences\":\"\"},\"answer\":\"HSR Layout में Housr Homes के private room options हैं, जैसे Housr Homes HSR Layout और Housr HSR 1। Bangalore में AC property-specific है; किराये की पुष्टि Housr team से करनी होगी।\",\"follow_up\":\"आपकी move-in date क्या है?\",\"language\":\"hi\"}"
+      }
+    ]
+  }
+}

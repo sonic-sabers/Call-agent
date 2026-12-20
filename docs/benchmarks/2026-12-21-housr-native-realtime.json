@@ -1,0 +1,209 @@
+{
+  "date_local": "2026-12-21",
+  "mode": "opt-in native OpenAI audio-to-audio",
+  "model": "gpt-realtime-2.1",
+  "reasoning_effort": "minimal",
+  "voice": "marin",
+  "voice_speed": 1.1,
+  "server_vad_silence_ms": 250,
+  "caption_transcription": "gpt-transcribe hi/en, parallel to speech",
+  "method": "Fictional synthesized caller audio through LiveKit; last audible caller sample to first received non-silent voice sample. Background audio excluded. Full responses awaited. These are small local synthetic-call samples, not production percentiles.",
+  "status": "passed functional trial; subsecond target not met",
+  "metrics": {
+    "sample_count": 10,
+    "min_ms": 1642,
+    "median_ms": 2037.0,
+    "max_ms": 3653,
+    "subsecond_samples": 0,
+    "interruption_cutoff_ms": 610
+  },
+  "qa": {
+    "session_id": "housr-rt-cb4f72186c054b0ca60a398ec6f861dd",
+    "steps": [
+      {
+        "caller": "Hi, who is this?",
+        "reply": "I’m Housr’s AI assistant, your housing concierge on this call. Which city are you looking for?",
+        "standalone_filler_before_answer": false,
+        "speech_end_to_audio_ms": 1642,
+        "received_speech_span_ms": 4919
+      },
+      {
+        "caller": "I want to book a room, तो मेरे पास क्या-क्या options हैं?",
+        "reply": "आपके पास दो मुख्य options हैं: Coliving में meals शामिल हैं, या Homes में kitchen के साथ apartment, meals अलग। आप किस city में ढूंढ रहे हैं?",
+        "standalone_filler_before_answer": false,
+        "speech_end_to_audio_ms": 1729,
+        "received_speech_span_ms": 8120
+      },
+      {
+        "caller": "मैं, I think गोवा गोवा में है क्या?",
+        "reply": "Goa में Housr की listing नहीं है। क्या कोई दूसरा शहर आपके लिए ठीक रहेगा?",
+        "standalone_filler_before_answer": false,
+        "speech_end_to_audio_ms": 2003,
+        "received_speech_span_ms": 4929
+      },
+      {
+        "caller": "What properties do you have in Bangalore?",
+        "reply": "In Bangalore, we have both Housr Homes and Coliving. For example, there are Homes in HSR Layout and Indiranagar, and Coliving studios in Koramangala. Which city should I save as your preference?",
+        "standalone_filler_before_answer": false,
+        "speech_end_to_audio_ms": 2071,
+        "received_speech_span_ms": 11360
+      },
+      {
+        "caller": "मेरे साथ पार्टनर और डॉग है, मील्स भी इंक्लूडेड चाहिए। क्या हाउसर होम सही रहेगा?",
+        "reply": "हाँ, क्योंकि partner और dog के लिए Housr Homes सही हैं, लेकिन meals included नहीं होते। आप किस city में देख रहे हैं?",
+        "standalone_filler_before_answer": false,
+        "speech_end_to_audio_ms": 3170,
+        "received_speech_span_ms": 6770
+      }
+    ],
+    "caption_turn_ids": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "fields": {
+      "preferences": "partner और dog साथ हैं; meals included चाहिए"
+    },
+    "qualified": false,
+    "background_audio_received": true
+  },
+  "multilingual_qualification": {
+    "session_id": "housr-rt-cb2b8dfcced946c0ab9a022e31e10d32",
+    "steps": [
+      {
+        "caller": "हाय कौन हो तुम?",
+        "reply": "मैं Housr की AI assistant हूँ। आप किस city में जगह ढूंढ रहे हैं?",
+        "standalone_filler_before_answer": false,
+        "speech_end_to_audio_ms": 1820,
+        "received_speech_span_ms": 4239
+      },
+      {
+        "caller": "Who is this?",
+        "reply": "I’m Housr’s AI assistant. Which city are you looking for a place in?",
+        "standalone_filler_before_answer": false,
+        "speech_end_to_audio_ms": 1917,
+        "received_speech_span_ms": 3591
+      },
+      {
+        "caller": "मुझे बैंगलोर में HSR लेआउट के पास प्राइवेट रूम चाहिए। मेरा बजट पैंतीस हज़ार रुपये है।",
+        "reply": "आपका बजट नोट कर लिया है; आगे pricing और availability टीम कन्फ़र्म करेगी। आप कब move-in करना चाहते हैं?",
+        "standalone_filler_before_answer": false,
+        "speech_end_to_audio_ms": 3653,
+        "received_speech_span_ms": 6240
+      },
+      {
+        "caller": "I want to move in this month and please reply in English.",
+        "reply": "Got it—you’d like to move in this month. Any preferences to share, like meals, gym, parking, or “no preferences”?",
+        "standalone_filler_before_answer": false,
+        "speech_end_to_audio_ms": 2855,
+        "received_speech_span_ms": 6310
+      },
+      {
+        "caller": "No other preferences.",
+        "reply": "All set—your requirements are saved. The Housr team can confirm pricing, availability, and a tour.",
+        "standalone_filler_before_answer": false,
+        "speech_end_to_audio_ms": 2773,
+        "received_speech_span_ms": 4899
+      }
+    ],
+    "caption_turn_ids": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "fields": {
+      "city": "Bangalore",
+      "area": "HSR Layout",
+      "room_type": "Private room",
+      "budget": "35000",
+      "move_in_date": "this month",
+      "preferences": "no preferences"
+    },
+    "qualified": true,
+    "background_audio_received": true,
+    "score": 100,
+    "closed": true,
+    "language": "en",
+    "lead_list_verified": true
+  },
+  "interruption": {
+    "session_id": "housr-rt-67c4b066afe04acaada540926edfa74e",
+    "old_reply_stopped_ms": 610,
+    "fields": {
+      "city": "Pune",
+      "area": "Baner",
+      "room_type": "Private room",
+      "budget": "35000"
+    },
+    "score": 80,
+    "caption_interim_events": 0,
+    "final_transcripts": [
+      "What is the difference between Coliving and Housr Homes?",
+      "Actually, I need a private room in Pune near Baner.",
+      "My monthly budget is thirty five thousand rupees."
+    ],
+    "turns": [
+      {
+        "role": "assistant",
+        "content": "Hi, I'm Housr's AI assistant. Which city are you looking in?",
+        "item_id": "item_ExI3aQmRxjbI9cUakajuS",
+        "created_at": 1797799471.52789,
+        "interrupted": false
+      },
+      {
+        "role": "user",
+        "content": "What is the difference between Coliving and Housr Homes?",
+        "item_id": "item_ExI3gbAgdqyd3v7KkgTAZ",
+        "created_at": 1797799476.675086,
+        "interrupted": false
+      },
+      {
+        "role": "user",
+        "content": "Actually, I need a private room in Pune near Baner.",
+        "item_id": "item_ExI3l2nGSTZKgv2Sqaxtn",
+        "created_at": 1797799481.399328,
+        "interrupted": false
+      },
+      {
+        "role": "user",
+        "content": "My monthly budget is thirty five thousand rupees.",
+        "item_id": "item_ExI3opAPDcY7k3MntoWeb",
+        "created_at": 1797799484.177931,
+        "interrupted": false
+      }
+    ]
+  },
+  "validation": {
+    "python_tests_passed": 226,
+    "caption_tests_passed": 3,
+    "diff_check_passed": true
+  },
+  "earlier_failures": [
+    {
+      "model": "gpt-realtime-2.1-mini",
+      "result": "Rejected initial trial: English drift on Hinglish; verbose speech; unspecified preferences placeholder. Placeholder rejection now enforced."
+    },
+    {
+      "model": "gpt-realtime-2.1",
+      "result": "Earlier trial exposed English drift and city selection from a directory question. Final rules reinforced; tool return language uses actual caller transcript; backend rejects recognized directory-only city questions. Final reruns passed."
+    }
+  ],
+  "limitations": [
+    "No guaranteed subsecond latency; lead tools require an additional model round trip.",
+    "Native speech uses instruction-based fact and speech rules rather than the original cascade pre-TTS text validator.",
+    "Input captions may arrive after audio begins and may split a spoken turn at pauses.",
+    "Native voice differs from ElevenLabs.",
+    "No telephone forwarding or CRM integration was activated."
+  ],
+  "urls": {
+    "trial": "http://localhost:8001/housr?mode=realtime",
+    "original": "http://localhost:8001/housr",
+    "leads": "http://localhost:8001/housr/leads"
+  }
+}

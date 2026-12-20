@@ -1,0 +1,135 @@
+{
+  "target_ms": 1000,
+  "target_met": false,
+  "method": "Synthetic caller audio paced in real time. Last audible caller sample to first received non-silent reply frame. Separate ambience track excluded; physical microphone/speaker buffering excluded. Small samples, not a production percentile.",
+  "playback": {
+    "session_id": "housr-69ab89ef7a804d4591c4c2a9ef2626ce",
+    "steps": [
+      {
+        "caller": "Hi, um.",
+        "reply": "How can I help you today?",
+        "speech_end_to_audio_ms": 2268,
+        "received_speech_span_ms": 1260
+      },
+      {
+        "caller": "Who are you?",
+        "reply": "I'm Housr's AI assistant. I can help you find a place to stay and answer questions about Housr.",
+        "speech_end_to_audio_ms": 2069,
+        "received_speech_span_ms": 5350
+      },
+      {
+        "caller": "So what all properties do you have in Bangalore?",
+        "reply": "In Bangalore, our properties include areas such as Marathahalli, HSR Layout, Hebbal, CV Raman Nagar. Is there an area you like or a workplace you'd like to be near?",
+        "speech_end_to_audio_ms": 1851,
+        "received_speech_span_ms": 12711
+      },
+      {
+        "caller": "Hello, are you there?",
+        "reply": "Yes, I'm here. I can hear you. Would you like me to repeat that?",
+        "speech_end_to_audio_ms": 1751,
+        "received_speech_span_ms": 3181
+      },
+      {
+        "caller": "Can I cook in Houser homes and do I get meals included too?",
+        "reply": "Yes. Housr Homes have a kitchen or kitchenette for cooking, but meals aren’t included by default; meals are included with Coliving.",
+        "speech_end_to_audio_ms": 2975,
+        "received_speech_span_ms": 7425
+      }
+    ],
+    "caption_turn_ids": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "fields": {},
+    "qualified": false,
+    "background_audio_received": false
+  },
+  "interruption": {
+    "session_id": "housr-916f81372fb64e7496086195296c44fe",
+    "old_reply_stopped_ms": 1030,
+    "fields": {
+      "city": "Pune",
+      "area": "Baner",
+      "room_type": "private room",
+      "budget": "₹35,000 per month"
+    },
+    "score": 80,
+    "caption_interim_events": 3,
+    "final_transcripts": [
+      "What is the difference between coliving and houser homes?",
+      "Actually, I need a private room in Pune near Baner.",
+      "My monthly budget is thirty five thousand rupees."
+    ],
+    "turns": [
+      {
+        "role": "user",
+        "content": "What is the difference between coliving and houser homes?"
+      },
+      {
+        "role": "assistant",
+        "content": "With Coliving, you get a furnished room plus breakfast and dinner. With Homes, you get a furnished apartment with your own kitchen, and couples, families and pets are welcome. Would you prefer a room with meals, or an apartment with your own kitchen?"
+      },
+      {
+        "role": "user",
+        "content": "Actually, I need a private room in Pune near Baner. My monthly budget is thirty five thousand rupees."
+      },
+      {
+        "role": "assistant",
+        "content": "Thanks, I'll keep that budget in mind. When would you like to move in: immediately, within a week, or this month?"
+      }
+    ]
+  },
+  "audio_native_probes": {
+    "transport": "Direct provider WebSocket, no LiveKit; feasibility probes only, not end-to-end production results.",
+    "gpt-realtime-2.1-mini_ms": [
+      1183,
+      1172,
+      1376
+    ],
+    "gpt-realtime-1.5_ms": [
+      1153,
+      1037,
+      984
+    ],
+    "gpt-realtime_ms": [
+      1186,
+      1136,
+      992
+    ],
+    "gpt-live-1.2_ms": [
+      1436
+    ]
+  },
+  "checks": {
+    "python_tests_passed": 208,
+    "caption_tests_passed": 2,
+    "playback_issue": "Complete replies received, but ambience decoder exceeded SDK 200ms stream timeout. Raised to 1500ms; ambience receipt, full identity playback and separate captions passed on a subsequent cold worker. Strict1000ms latency assertion still failed."
+  },
+  "identity_after_ambience_fix": {
+    "session_id": "housr-2d8cf2b7e7754ff0b136a6489eea6ac7",
+    "steps": [
+      {
+        "caller": "Hi, who is this?",
+        "reply": "I'm Housr's AI assistant. I can help you find a place to stay and answer questions about Housr. Which city are you looking for a place in?",
+        "speech_end_to_audio_ms": 1347,
+        "received_speech_span_ms": 7580
+      },
+      {
+        "caller": "Who is this?",
+        "reply": "I'm Housr's AI assistant. I can help you find a place to stay and answer questions about Housr.",
+        "speech_end_to_audio_ms": 1591,
+        "received_speech_span_ms": 5312
+      }
+    ],
+    "caption_turn_ids": [
+      0,
+      1
+    ],
+    "fields": {},
+    "qualified": false,
+    "background_audio_received": true
+  }
+}

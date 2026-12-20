@@ -1,0 +1,167 @@
+{
+  "date_local": "2026-12-21",
+  "voice": "Monika Sogam - Deep and Natural",
+  "accent": "Indian (vendor library metadata)",
+  "voice_id": "2zRM7PkgwBPiau2jvVXc",
+  "speech_model": "eleven_v4_turbo",
+  "realtime_model": "gpt-realtime-2.1",
+  "architecture": "OpenAI realtime audio input, text output, ElevenLabs Indian TTS via sentence-streaming HTTP adapter. No Cedar/Marin audio output. Polo profile unchanged.",
+  "validation": {
+    "python_tests": 226,
+    "caption_tests": 4,
+    "complete_lead_in_saved_leads": true,
+    "original_mode_identity": "passed",
+    "realtime_multilingual_qualification": "passed",
+    "interruption": "passed"
+  },
+  "realtime_latency_ms": {
+    "min": 1448,
+    "median": 2928,
+    "max": 3282
+  },
+  "interruption_cutoff_ms": 680,
+  "multilingual_call": {
+    "session_id": "housr-rt-41cfbb3cffc243ef9dd627b53eef29a9",
+    "steps": [
+      {
+        "caller": "हाय, कौन हो तुम?",
+        "reply": "मैं Housr की AI assistant हूँ। आप किस city में stay ढूँढ रहे हैं?",
+        "standalone_filler_before_answer": false,
+        "speech_end_to_audio_ms": 1640,
+        "received_speech_span_ms": 4450
+      },
+      {
+        "caller": "Who is this?",
+        "reply": "I’m Housr’s AI assistant. Which city are you looking for a stay in?",
+        "standalone_filler_before_answer": false,
+        "speech_end_to_audio_ms": 1448,
+        "received_speech_span_ms": 4141
+      },
+      {
+        "caller": "मुझे बैंगलोर में HSR लेआउट के पास प्राइवेट रूम चाहिए। मेरा बजट पैंतीस हज़ार रुपये है।",
+        "reply": "ठीक है, Bangalore HSR Layout में private room के लिए पैंतीस हज़ार budget noted है। कब shift करना है?",
+        "standalone_filler_before_answer": false,
+        "speech_end_to_audio_ms": 3107,
+        "received_speech_span_ms": 7140
+      },
+      {
+        "caller": "I want to move in this month and please reply in English.",
+        "reply": "Got it, moving this month works noted. Any preferences, like furnished setup, parking, or anything else—or should I mark no preferences?",
+        "standalone_filler_before_answer": false,
+        "speech_end_to_audio_ms": 3282,
+        "received_speech_span_ms": 10220
+      },
+      {
+        "caller": "No other preferences.",
+        "reply": "All set, your requirements are saved. The Housr team can confirm pricing, availability, and a tour for your Bangalore HSR Layout private room.",
+        "standalone_filler_before_answer": false,
+        "speech_end_to_audio_ms": 2928,
+        "received_speech_span_ms": 8980
+      }
+    ],
+    "caption_turn_ids": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "fields": {
+      "city": "Bangalore",
+      "area": "HSR Layout",
+      "room_type": "Private room",
+      "budget": "35000",
+      "move_in_date": "this month",
+      "preferences": "no other preferences"
+    },
+    "qualified": true,
+    "background_audio_received": true
+  },
+  "interruption_call": {
+    "session_id": "housr-rt-6f28be84def349fc91de5d993628da08",
+    "old_reply_stopped_ms": 680,
+    "fields": {
+      "city": "Pune",
+      "area": "Baner",
+      "room_type": "Private room",
+      "budget": "35000"
+    },
+    "score": 80,
+    "caption_interim_events": 0,
+    "final_transcripts": [
+      "What is the difference between co-living and Housr homes?",
+      "Actually, I need a private room in Pune near Baner.",
+      "My monthly budget is 35,000 rupees."
+    ],
+    "turns": [
+      {
+        "role": "assistant",
+        "content": "Hi, I'm Housr's AI assistant. Which city are you looking in?",
+        "item_id": "item_ExJ73bpZZdjiUGSVBI7gR",
+        "created_at": 1797803530.8274188,
+        "interrupted": false
+      },
+      {
+        "role": "user",
+        "content": "What is the difference between co-living and Housr homes?",
+        "item_id": "item_ExJ7ATWx0XoQ09sLA9n4O",
+        "created_at": 1797803536.761271,
+        "interrupted": false
+      },
+      {
+        "role": "assistant",
+        "content": "Coliving",
+        "item_id": "item_ExJ7DbUPMpqvqxSBgeNHz",
+        "created_at": 1797803540.598848,
+        "interrupted": true
+      },
+      {
+        "role": "user",
+        "content": "Actually, I need a private room in Pune near Baner.",
+        "item_id": "item_ExJ7F19QEqDj1ZYbMSK7U",
+        "created_at": 1797803541.758403,
+        "interrupted": false
+      },
+      {
+        "role": "user",
+        "content": "My monthly budget is 35,000 rupees.",
+        "item_id": "item_ExJ7IT91UvSO6h9rQkyRA",
+        "created_at": 1797803544.708388,
+        "interrupted": false
+      }
+    ]
+  },
+  "original_call": {
+    "session_id": "housr-199e6146d4e64580a99e0bf3b0d567ae",
+    "steps": [
+      {
+        "caller": "Hi, who is this?",
+        "reply": "I'm Housr's AI assistant. I can help you find a place to stay and answer questions about Housr. Which city are you looking for a place in?",
+        "standalone_filler_before_answer": false,
+        "speech_end_to_audio_ms": 1440,
+        "received_speech_span_ms": 8241
+      },
+      {
+        "caller": "Who is this?",
+        "reply": "I'm Housr's AI assistant. I can help you find a place to stay and answer questions about Housr.",
+        "standalone_filler_before_answer": false,
+        "speech_end_to_audio_ms": 1538,
+        "received_speech_span_ms": 5980
+      }
+    ],
+    "caption_turn_ids": [
+      0,
+      1
+    ],
+    "fields": {},
+    "qualified": false,
+    "background_audio_received": true
+  },
+  "notes": [
+    "Voice added from the public ElevenLabs library to the configured account.",
+    "Model/voice profile change invalidates approved-reply audio cache.",
+    "Latency measured at LiveKit caller received voice, excluding ambient track. Small synthetic sample; not a production percentile.",
+    "Naturalness/accent preference remains subjective; test by listening."
+  ]
+}

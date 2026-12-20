@@ -1,0 +1,179 @@
+{
+  "method": "Identical fictional TTS caller clips paced at 24kHz over provider WebSockets. Delay from last audible input sample to last received final transcript. No LiveKit or device audio buffering. Four cases per configuration; accuracy observations, not a production ranking.",
+  "comparisons": [
+    [
+      {
+        "engine": "openai",
+        "caller": "Who are you?",
+        "finals": [
+          "Who are you?"
+        ],
+        "speech_end_to_final_ms": 1185
+      },
+      {
+        "engine": "openai",
+        "caller": "तुम कौन हो?",
+        "finals": [
+          "तुम कौन हो?"
+        ],
+        "speech_end_to_final_ms": 1103
+      },
+      {
+        "engine": "openai",
+        "caller": "मुझे बैंगलोर में HSR Layout के पास private room चाहिए। मेरा budget पैंतीस हज़ार रुपये है।",
+        "finals": [
+          "मुझे बैंगलोर में HSR लेआउट के पास प्राइवेट रूम चाहिए।",
+          "मेरा बजट पैंतीस हज़ार रुपए है।"
+        ],
+        "speech_end_to_final_ms": 1088
+      },
+      {
+        "engine": "openai",
+        "caller": "No, not Bangalore. I meant Pune near Baner.",
+        "finals": [
+          "No, not Bangalore.",
+          "I meant Pune near Baner."
+        ],
+        "speech_end_to_final_ms": 1078
+      }
+    ],
+    [
+      {
+        "engine": "flux-india",
+        "caller": "Who are you?",
+        "finals": [
+          "Who are you?"
+        ],
+        "speech_end_to_final_ms": 388
+      },
+      {
+        "engine": "flux-india",
+        "caller": "तुम कौन हो?",
+        "finals": [
+          "तुम कौन हो?"
+        ],
+        "speech_end_to_final_ms": 578
+      },
+      {
+        "engine": "flux-india",
+        "caller": "मुझे बैंगलोर में HSR Layout के पास private room चाहिए। मेरा budget पैंतीस हज़ार रुपये है।",
+        "finals": [
+          "मुझे बैंगलोर में HSR layout के पास private room चाहिए?",
+          "मेरा budget पैंतीस हज़ार रुपए है."
+        ],
+        "speech_end_to_final_ms": 807
+      },
+      {
+        "engine": "flux-india",
+        "caller": "No, not Bangalore. I meant Pune near Baner.",
+        "finals": [
+          "No, not बैंगलोर. I'm a पुनर्निर्बner."
+        ],
+        "speech_end_to_final_ms": 801
+      }
+    ],
+    [
+      {
+        "engine": "flux-india-keyterms",
+        "caller": "Who are you?",
+        "finals": [
+          "Who are you?"
+        ],
+        "speech_end_to_final_ms": 380
+      },
+      {
+        "engine": "flux-india-keyterms",
+        "caller": "तुम कौन हो?",
+        "finals": [
+          "तुम कौन हो?"
+        ],
+        "speech_end_to_final_ms": 569
+      },
+      {
+        "engine": "flux-india-keyterms",
+        "caller": "मुझे बैंगलोर में HSR Layout के पास private room चाहिए। मेरा budget पैंतीस हज़ार रुपये है।",
+        "finals": [
+          "मुझे बैंगलोर में HSR layout के पास private room चाहिए?",
+          "मेरा budget पैंतीस हज़ार रुपए है."
+        ],
+        "speech_end_to_final_ms": 793
+      },
+      {
+        "engine": "flux-india-keyterms",
+        "caller": "No, not Bangalore. I meant Pune near Baner.",
+        "finals": [
+          "No, not बैंगलोर. I'm a पुनर्निर्बner."
+        ],
+        "speech_end_to_final_ms": 750
+      }
+    ],
+    [
+      {
+        "engine": "flux-global-1.5",
+        "caller": "Who are you?",
+        "finals": [
+          "Who are you?"
+        ],
+        "speech_end_to_final_ms": 571
+      },
+      {
+        "engine": "flux-global-1.5",
+        "caller": "तुम कौन हो?",
+        "finals": [
+          "तुम कौन हो?"
+        ],
+        "speech_end_to_final_ms": 681
+      },
+      {
+        "engine": "flux-global-1.5",
+        "caller": "मुझे बैंगलोर में HSR Layout के पास private room चाहिए। मेरा budget पैंतीस हज़ार रुपये है।",
+        "finals": [
+          "मुझे Bangalore में HSR Layout के पास private room चाहिए. मेरा budget पैंतीस हज़ार रुपए है."
+        ],
+        "speech_end_to_final_ms": 865
+      },
+      {
+        "engine": "flux-global-1.5",
+        "caller": "No, not Bangalore. I meant Pune near Baner.",
+        "finals": [
+          "No, not Bangalore. I'm a Pune near runner."
+        ],
+        "speech_end_to_final_ms": 902
+      }
+    ],
+    [
+      {
+        "engine": "nova3-india",
+        "caller": "Who are you?",
+        "finals": [],
+        "speech_end_to_final_ms": null
+      },
+      {
+        "engine": "nova3-india",
+        "caller": "तुम कौन हो?",
+        "finals": [
+          "Tum kono?"
+        ],
+        "speech_end_to_final_ms": 568
+      },
+      {
+        "engine": "nova3-india",
+        "caller": "मुझे बैंगलोर में HSR Layout के पास private room चाहिए। मेरा budget पैंतीस हज़ार रुपये है।",
+        "finals": [
+          "मुझे Bangalore में HSR के पास private room चाहिए.",
+          "मेरा budget पैंतीस हज़ार रुपए है."
+        ],
+        "speech_end_to_final_ms": 568
+      },
+      {
+        "engine": "nova3-india",
+        "caller": "No, not Bangalore. I meant Pune near Baner.",
+        "finals": [
+          "No, not Bangalore. I meant पुणे near Baner."
+        ],
+        "speech_end_to_final_ms": 585
+      }
+    ]
+  ],
+  "decision": "Retain the existing OpenAI transcriber: faster alternatives made critical Hindi/English/locality errors in this sample. No speculative state writes introduced."
+}

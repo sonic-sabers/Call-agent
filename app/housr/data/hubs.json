@@ -1,0 +1,2520 @@
+{
+ "basis": "Great-circle (straight-line) km from listing coordinates to public hub landmarks; road distance is typically 20-40% longer.",
+ "items": {
+  "benson": {
+   "city": "Bangalore",
+   "hubs": [
+    {
+     "name": "Kempegowda Airport",
+     "type": "airport",
+     "km": 27.7
+    },
+    {
+     "name": "Majestic / Bengaluru City station",
+     "type": "station",
+     "km": 14.0
+    },
+    {
+     "name": "Yeshwantpur station",
+     "type": "station",
+     "km": 18.3
+    },
+    {
+     "name": "SMVT Baiyappanahalli station",
+     "type": "station",
+     "km": 8.3
+    },
+    {
+     "name": "Bengaluru Cantonment station",
+     "type": "station",
+     "km": 11.8
+    },
+    {
+     "name": "MG Road",
+     "type": "place",
+     "km": 10.3
+    },
+    {
+     "name": "Manyata Tech Park",
+     "type": "place",
+     "km": 13.6
+    },
+    {
+     "name": "Electronic City",
+     "type": "place",
+     "km": 12.3
+    },
+    {
+     "name": "Whitefield ITPL",
+     "type": "place",
+     "km": 5.9
+    }
+   ]
+  },
+  "charlie": {
+   "city": "Bangalore",
+   "hubs": [
+    {
+     "name": "Kempegowda Airport",
+     "type": "airport",
+     "km": 31.5
+    },
+    {
+     "name": "Majestic / Bengaluru City station",
+     "type": "station",
+     "km": 10.1
+    },
+    {
+     "name": "Yeshwantpur station",
+     "type": "station",
+     "km": 15.8
+    },
+    {
+     "name": "SMVT Baiyappanahalli station",
+     "type": "station",
+     "km": 9.7
+    },
+    {
+     "name": "Bengaluru Cantonment station",
+     "type": "station",
+     "km": 9.5
+    },
+    {
+     "name": "MG Road",
+     "type": "place",
+     "km": 7.3
+    },
+    {
+     "name": "Manyata Tech Park",
+     "type": "place",
+     "km": 14.0
+    },
+    {
+     "name": "Electronic City",
+     "type": "place",
+     "km": 8.7
+    },
+    {
+     "name": "Whitefield ITPL",
+     "type": "place",
+     "km": 12.2
+    }
+   ]
+  },
+  "coleman": {
+   "city": "Bangalore",
+   "hubs": [
+    {
+     "name": "Kempegowda Airport",
+     "type": "airport",
+     "km": 19.6
+    },
+    {
+     "name": "Majestic / Bengaluru City station",
+     "type": "station",
+     "km": 9.1
+    },
+    {
+     "name": "Yeshwantpur station",
+     "type": "station",
+     "km": 6.3
+    },
+    {
+     "name": "SMVT Baiyappanahalli station",
+     "type": "station",
+     "km": 7.5
+    },
+    {
+     "name": "Bengaluru Cantonment station",
+     "type": "station",
+     "km": 6.8
+    },
+    {
+     "name": "MG Road",
+     "type": "place",
+     "km": 8.8
+    },
+    {
+     "name": "Manyata Tech Park",
+     "type": "place",
+     "km": 2.3
+    },
+    {
+     "name": "Electronic City",
+     "type": "place",
+     "km": 24.2
+    },
+    {
+     "name": "Whitefield ITPL",
+     "type": "place",
+     "km": 16.4
+    }
+   ]
+  },
+  "duckworth": {
+   "city": "Bangalore",
+   "hubs": [
+    {
+     "name": "Kempegowda Airport",
+     "type": "airport",
+     "km": 24.0
+    },
+    {
+     "name": "Majestic / Bengaluru City station",
+     "type": "station",
+     "km": 10.9
+    },
+    {
+     "name": "Yeshwantpur station",
+     "type": "station",
+     "km": 14.2
+    },
+    {
+     "name": "SMVT Baiyappanahalli station",
+     "type": "station",
+     "km": 3.5
+    },
+    {
+     "name": "Bengaluru Cantonment station",
+     "type": "station",
+     "km": 8.1
+    },
+    {
+     "name": "MG Road",
+     "type": "place",
+     "km": 7.3
+    },
+    {
+     "name": "Manyata Tech Park",
+     "type": "place",
+     "km": 8.8
+    },
+    {
+     "name": "Electronic City",
+     "type": "place",
+     "km": 15.7
+    },
+    {
+     "name": "Whitefield ITPL",
+     "type": "place",
+     "km": 6.8
+    }
+   ]
+  },
+  "edith": {
+   "city": "Bangalore",
+   "hubs": [
+    {
+     "name": "Kempegowda Airport",
+     "type": "airport",
+     "km": 32.5
+    },
+    {
+     "name": "Majestic / Bengaluru City station",
+     "type": "station",
+     "km": 11.2
+    },
+    {
+     "name": "Yeshwantpur station",
+     "type": "station",
+     "km": 17.0
+    },
+    {
+     "name": "SMVT Baiyappanahalli station",
+     "type": "station",
+     "km": 10.8
+    },
+    {
+     "name": "Bengaluru Cantonment station",
+     "type": "station",
+     "km": 10.7
+    },
+    {
+     "name": "MG Road",
+     "type": "place",
+     "km": 8.6
+    },
+    {
+     "name": "Manyata Tech Park",
+     "type": "place",
+     "km": 15.2
+    },
+    {
+     "name": "Electronic City",
+     "type": "place",
+     "km": 7.5
+    },
+    {
+     "name": "Whitefield ITPL",
+     "type": "place",
+     "km": 12.5
+    }
+   ]
+  },
+  "emilio": {
+   "city": "Bangalore",
+   "hubs": [
+    {
+     "name": "Kempegowda Airport",
+     "type": "airport",
+     "km": 28.9
+    },
+    {
+     "name": "Majestic / Bengaluru City station",
+     "type": "station",
+     "km": 9.5
+    },
+    {
+     "name": "Yeshwantpur station",
+     "type": "station",
+     "km": 14.5
+    },
+    {
+     "name": "SMVT Baiyappanahalli station",
+     "type": "station",
+     "km": 7.2
+    },
+    {
+     "name": "Bengaluru Cantonment station",
+     "type": "station",
+     "km": 8.0
+    },
+    {
+     "name": "MG Road",
+     "type": "place",
+     "km": 6.1
+    },
+    {
+     "name": "Manyata Tech Park",
+     "type": "place",
+     "km": 11.8
+    },
+    {
+     "name": "Electronic City",
+     "type": "place",
+     "km": 11.0
+    },
+    {
+     "name": "Whitefield ITPL",
+     "type": "place",
+     "km": 10.3
+    }
+   ]
+  },
+  "ferguson": {
+   "city": "Bangalore",
+   "hubs": [
+    {
+     "name": "Kempegowda Airport",
+     "type": "airport",
+     "km": 27.7
+    },
+    {
+     "name": "Majestic / Bengaluru City station",
+     "type": "station",
+     "km": 14.0
+    },
+    {
+     "name": "Yeshwantpur station",
+     "type": "station",
+     "km": 18.3
+    },
+    {
+     "name": "SMVT Baiyappanahalli station",
+     "type": "station",
+     "km": 8.3
+    },
+    {
+     "name": "Bengaluru Cantonment station",
+     "type": "station",
+     "km": 11.8
+    },
+    {
+     "name": "MG Road",
+     "type": "place",
+     "km": 10.3
+    },
+    {
+     "name": "Manyata Tech Park",
+     "type": "place",
+     "km": 13.6
+    },
+    {
+     "name": "Electronic City",
+     "type": "place",
+     "km": 12.3
+    },
+    {
+     "name": "Whitefield ITPL",
+     "type": "place",
+     "km": 5.9
+    }
+   ]
+  },
+  "fonzworth": {
+   "city": "Bangalore",
+   "hubs": [
+    {
+     "name": "Kempegowda Airport",
+     "type": "airport",
+     "km": 25.8
+    },
+    {
+     "name": "Majestic / Bengaluru City station",
+     "type": "station",
+     "km": 9.0
+    },
+    {
+     "name": "Yeshwantpur station",
+     "type": "station",
+     "km": 13.0
+    },
+    {
+     "name": "SMVT Baiyappanahalli station",
+     "type": "station",
+     "km": 4.1
+    },
+    {
+     "name": "Bengaluru Cantonment station",
+     "type": "station",
+     "km": 6.5
+    },
+    {
+     "name": "MG Road",
+     "type": "place",
+     "km": 5.2
+    },
+    {
+     "name": "Manyata Tech Park",
+     "type": "place",
+     "km": 8.9
+    },
+    {
+     "name": "Electronic City",
+     "type": "place",
+     "km": 14.1
+    },
+    {
+     "name": "Whitefield ITPL",
+     "type": "place",
+     "km": 8.9
+    }
+   ]
+  },
+  "friday": {
+   "city": "Bangalore",
+   "hubs": [
+    {
+     "name": "Kempegowda Airport",
+     "type": "airport",
+     "km": 32.3
+    },
+    {
+     "name": "Majestic / Bengaluru City station",
+     "type": "station",
+     "km": 11.4
+    },
+    {
+     "name": "Yeshwantpur station",
+     "type": "station",
+     "km": 17.1
+    },
+    {
+     "name": "SMVT Baiyappanahalli station",
+     "type": "station",
+     "km": 10.7
+    },
+    {
+     "name": "Bengaluru Cantonment station",
+     "type": "station",
+     "km": 10.7
+    },
+    {
+     "name": "MG Road",
+     "type": "place",
+     "km": 8.6
+    },
+    {
+     "name": "Manyata Tech Park",
+     "type": "place",
+     "km": 15.1
+    },
+    {
+     "name": "Electronic City",
+     "type": "place",
+     "km": 7.6
+    },
+    {
+     "name": "Whitefield ITPL",
+     "type": "place",
+     "km": 12.2
+    }
+   ]
+  },
+  "garrett": {
+   "city": "Bangalore",
+   "hubs": [
+    {
+     "name": "Kempegowda Airport",
+     "type": "airport",
+     "km": 20.2
+    },
+    {
+     "name": "Majestic / Bengaluru City station",
+     "type": "station",
+     "km": 8.5
+    },
+    {
+     "name": "Yeshwantpur station",
+     "type": "station",
+     "km": 7.9
+    },
+    {
+     "name": "SMVT Baiyappanahalli station",
+     "type": "station",
+     "km": 4.4
+    },
+    {
+     "name": "Bengaluru Cantonment station",
+     "type": "station",
+     "km": 5.4
+    },
+    {
+     "name": "MG Road",
+     "type": "place",
+     "km": 7.0
+    },
+    {
+     "name": "Manyata Tech Park",
+     "type": "place",
+     "km": 1.0
+    },
+    {
+     "name": "Electronic City",
+     "type": "place",
+     "km": 21.6
+    },
+    {
+     "name": "Whitefield ITPL",
+     "type": "place",
+     "km": 13.4
+    }
+   ]
+  },
+  "housr-24-koramangala": {
+   "city": "Bangalore",
+   "hubs": [
+    {
+     "name": "Kempegowda Airport",
+     "type": "airport",
+     "km": 30.5
+    },
+    {
+     "name": "Majestic / Bengaluru City station",
+     "type": "station",
+     "km": 7.7
+    },
+    {
+     "name": "Yeshwantpur station",
+     "type": "station",
+     "km": 13.4
+    },
+    {
+     "name": "SMVT Baiyappanahalli station",
+     "type": "station",
+     "km": 8.6
+    },
+    {
+     "name": "Bengaluru Cantonment station",
+     "type": "station",
+     "km": 7.3
+    },
+    {
+     "name": "MG Road",
+     "type": "place",
+     "km": 5.1
+    },
+    {
+     "name": "Manyata Tech Park",
+     "type": "place",
+     "km": 12.3
+    },
+    {
+     "name": "Electronic City",
+     "type": "place",
+     "km": 10.5
+    },
+    {
+     "name": "Whitefield ITPL",
+     "type": "place",
+     "km": 13.0
+    }
+   ]
+  },
+  "housr-27-supermart-1": {
+   "city": "Gurugram",
+   "hubs": [
+    {
+     "name": "Delhi Airport T3",
+     "type": "airport",
+     "km": 10.3
+    },
+    {
+     "name": "Gurugram railway station",
+     "type": "station",
+     "km": 6.1
+    },
+    {
+     "name": "New Delhi railway station",
+     "type": "station",
+     "km": 23.5
+    },
+    {
+     "name": "Hazrat Nizamuddin station",
+     "type": "station",
+     "km": 21.0
+    },
+    {
+     "name": "Connaught Place",
+     "type": "place",
+     "km": 22.6
+    },
+    {
+     "name": "Huda City Centre metro",
+     "type": "place",
+     "km": 1.9
+    },
+    {
+     "name": "Cyber Hub",
+     "type": "place",
+     "km": 3.5
+    },
+    {
+     "name": "Aerocity",
+     "type": "place",
+     "km": 10.0
+    }
+   ]
+  },
+  "housr-28-galleria": {
+   "city": "Gurugram",
+   "hubs": [
+    {
+     "name": "Delhi Airport T3",
+     "type": "airport",
+     "km": 9.7
+    },
+    {
+     "name": "Gurugram railway station",
+     "type": "station",
+     "km": 6.1
+    },
+    {
+     "name": "New Delhi railway station",
+     "type": "station",
+     "km": 23.1
+    },
+    {
+     "name": "Hazrat Nizamuddin station",
+     "type": "station",
+     "km": 20.7
+    },
+    {
+     "name": "Connaught Place",
+     "type": "place",
+     "km": 22.1
+    },
+    {
+     "name": "Huda City Centre metro",
+     "type": "place",
+     "km": 2.1
+    },
+    {
+     "name": "Cyber Hub",
+     "type": "place",
+     "km": 2.9
+    },
+    {
+     "name": "Aerocity",
+     "type": "place",
+     "km": 9.4
+    }
+   ]
+  },
+  "housr-36-coliving": {
+   "city": "Bangalore",
+   "hubs": [
+    {
+     "name": "Kempegowda Airport",
+     "type": "airport",
+     "km": 27.2
+    },
+    {
+     "name": "Majestic / Bengaluru City station",
+     "type": "station",
+     "km": 8.3
+    },
+    {
+     "name": "Yeshwantpur station",
+     "type": "station",
+     "km": 12.9
+    },
+    {
+     "name": "SMVT Baiyappanahalli station",
+     "type": "station",
+     "km": 5.4
+    },
+    {
+     "name": "Bengaluru Cantonment station",
+     "type": "station",
+     "km": 6.4
+    },
+    {
+     "name": "MG Road",
+     "type": "place",
+     "km": 4.7
+    },
+    {
+     "name": "Manyata Tech Park",
+     "type": "place",
+     "km": 9.8
+    },
+    {
+     "name": "Electronic City",
+     "type": "place",
+     "km": 12.9
+    },
+    {
+     "name": "Whitefield ITPL",
+     "type": "place",
+     "km": 10.1
+    }
+   ]
+  },
+  "housr-38-kondapur": {
+   "city": "Hyderabad",
+   "hubs": [
+    {
+     "name": "Rajiv Gandhi Airport",
+     "type": "airport",
+     "km": 26.3
+    },
+    {
+     "name": "Secunderabad station",
+     "type": "station",
+     "km": 16.8
+    },
+    {
+     "name": "Hyderabad Deccan (Nampally) station",
+     "type": "station",
+     "km": 15.2
+    },
+    {
+     "name": "Kacheguda station",
+     "type": "station",
+     "km": 18.3
+    },
+    {
+     "name": "Lingampalli station",
+     "type": "station",
+     "km": 4.4
+    },
+    {
+     "name": "HITEC City",
+     "type": "place",
+     "km": 4.0
+    },
+    {
+     "name": "Financial District",
+     "type": "place",
+     "km": 5.2
+    },
+    {
+     "name": "Charminar",
+     "type": "place",
+     "km": 17.7
+    },
+    {
+     "name": "Hussain Sagar",
+     "type": "place",
+     "km": 14.2
+    }
+   ]
+  },
+  "housr-38-medanta": {
+   "city": "Gurugram",
+   "hubs": [
+    {
+     "name": "Delhi Airport T3",
+     "type": "airport",
+     "km": 14.4
+    },
+    {
+     "name": "Gurugram railway station",
+     "type": "station",
+     "km": 3.4
+    },
+    {
+     "name": "New Delhi railway station",
+     "type": "station",
+     "km": 28.7
+    },
+    {
+     "name": "Hazrat Nizamuddin station",
+     "type": "station",
+     "km": 26.6
+    },
+    {
+     "name": "Connaught Place",
+     "type": "place",
+     "km": 27.8
+    },
+    {
+     "name": "Huda City Centre metro",
+     "type": "place",
+     "km": 3.8
+    },
+    {
+     "name": "Cyber Hub",
+     "type": "place",
+     "km": 7.9
+    },
+    {
+     "name": "Aerocity",
+     "type": "place",
+     "km": 14.7
+    }
+   ]
+  },
+  "housr-41-kondapur": {
+   "city": "Hyderabad",
+   "hubs": [
+    {
+     "name": "Rajiv Gandhi Airport",
+     "type": "airport",
+     "km": 26.6
+    },
+    {
+     "name": "Secunderabad station",
+     "type": "station",
+     "km": 17.4
+    },
+    {
+     "name": "Hyderabad Deccan (Nampally) station",
+     "type": "station",
+     "km": 15.8
+    },
+    {
+     "name": "Kacheguda station",
+     "type": "station",
+     "km": 18.9
+    },
+    {
+     "name": "Lingampalli station",
+     "type": "station",
+     "km": 4.0
+    },
+    {
+     "name": "HITEC City",
+     "type": "place",
+     "km": 4.5
+    },
+    {
+     "name": "Financial District",
+     "type": "place",
+     "km": 5.2
+    },
+    {
+     "name": "Charminar",
+     "type": "place",
+     "km": 18.2
+    },
+    {
+     "name": "Hussain Sagar",
+     "type": "place",
+     "km": 14.8
+    }
+   ]
+  },
+  "housr-43-dlf-gachibowli": {
+   "city": "Hyderabad",
+   "hubs": [
+    {
+     "name": "Rajiv Gandhi Airport",
+     "type": "airport",
+     "km": 24.0
+    },
+    {
+     "name": "Secunderabad station",
+     "type": "station",
+     "km": 15.0
+    },
+    {
+     "name": "Hyderabad Deccan (Nampally) station",
+     "type": "station",
+     "km": 13.0
+    },
+    {
+     "name": "Kacheguda station",
+     "type": "station",
+     "km": 16.0
+    },
+    {
+     "name": "Lingampalli station",
+     "type": "station",
+     "km": 6.9
+    },
+    {
+     "name": "HITEC City",
+     "type": "place",
+     "km": 1.8
+    },
+    {
+     "name": "Financial District",
+     "type": "place",
+     "km": 3.7
+    },
+    {
+     "name": "Charminar",
+     "type": "place",
+     "km": 15.3
+    },
+    {
+     "name": "Hussain Sagar",
+     "type": "place",
+     "km": 12.3
+    }
+   ]
+  },
+  "housr-43-global-foyer": {
+   "city": "Gurugram",
+   "hubs": [
+    {
+     "name": "Delhi Airport T3",
+     "type": "airport",
+     "km": 10.6
+    },
+    {
+     "name": "Gurugram railway station",
+     "type": "station",
+     "km": 6.3
+    },
+    {
+     "name": "New Delhi railway station",
+     "type": "station",
+     "km": 23.7
+    },
+    {
+     "name": "Hazrat Nizamuddin station",
+     "type": "station",
+     "km": 21.1
+    },
+    {
+     "name": "Connaught Place",
+     "type": "place",
+     "km": 22.7
+    },
+    {
+     "name": "Huda City Centre metro",
+     "type": "place",
+     "km": 2.1
+    },
+    {
+     "name": "Cyber Hub",
+     "type": "place",
+     "km": 3.8
+    },
+    {
+     "name": "Aerocity",
+     "type": "place",
+     "km": 10.2
+    }
+   ]
+  },
+  "housr-43-paras": {
+   "city": "Gurugram",
+   "hubs": [
+    {
+     "name": "Delhi Airport T3",
+     "type": "airport",
+     "km": 12.1
+    },
+    {
+     "name": "Gurugram railway station",
+     "type": "station",
+     "km": 5.3
+    },
+    {
+     "name": "New Delhi railway station",
+     "type": "station",
+     "km": 25.5
+    },
+    {
+     "name": "Hazrat Nizamuddin station",
+     "type": "station",
+     "km": 23.0
+    },
+    {
+     "name": "Connaught Place",
+     "type": "place",
+     "km": 24.6
+    },
+    {
+     "name": "Huda City Centre metro",
+     "type": "place",
+     "km": 1.4
+    },
+    {
+     "name": "Cyber Hub",
+     "type": "place",
+     "km": 5.2
+    },
+    {
+     "name": "Aerocity",
+     "type": "place",
+     "km": 11.9
+    }
+   ]
+  },
+  "housr-45-veriezon": {
+   "city": "Gurugram",
+   "hubs": [
+    {
+     "name": "Delhi Airport T3",
+     "type": "airport",
+     "km": 13.2
+    },
+    {
+     "name": "Gurugram railway station",
+     "type": "station",
+     "km": 4.9
+    },
+    {
+     "name": "New Delhi railway station",
+     "type": "station",
+     "km": 26.8
+    },
+    {
+     "name": "Hazrat Nizamuddin station",
+     "type": "station",
+     "km": 24.4
+    },
+    {
+     "name": "Connaught Place",
+     "type": "place",
+     "km": 25.9
+    },
+    {
+     "name": "Huda City Centre metro",
+     "type": "place",
+     "km": 2.1
+    },
+    {
+     "name": "Cyber Hub",
+     "type": "place",
+     "km": 6.4
+    },
+    {
+     "name": "Aerocity",
+     "type": "place",
+     "km": 13.1
+    }
+   ]
+  },
+  "housr-46-m2k-corp": {
+   "city": "Gurugram",
+   "hubs": [
+    {
+     "name": "Delhi Airport T3",
+     "type": "airport",
+     "km": 14.8
+    },
+    {
+     "name": "Gurugram railway station",
+     "type": "station",
+     "km": 4.9
+    },
+    {
+     "name": "New Delhi railway station",
+     "type": "station",
+     "km": 28.6
+    },
+    {
+     "name": "Hazrat Nizamuddin station",
+     "type": "station",
+     "km": 26.1
+    },
+    {
+     "name": "Connaught Place",
+     "type": "place",
+     "km": 27.7
+    },
+    {
+     "name": "Huda City Centre metro",
+     "type": "place",
+     "km": 3.7
+    },
+    {
+     "name": "Cyber Hub",
+     "type": "place",
+     "km": 8.0
+    },
+    {
+     "name": "Aerocity",
+     "type": "place",
+     "km": 14.8
+    }
+   ]
+  },
+  "housr-47-ss-plaza": {
+   "city": "Gurugram",
+   "hubs": [
+    {
+     "name": "Delhi Airport T3",
+     "type": "airport",
+     "km": 14.8
+    },
+    {
+     "name": "Gurugram railway station",
+     "type": "station",
+     "km": 4.8
+    },
+    {
+     "name": "New Delhi railway station",
+     "type": "station",
+     "km": 28.7
+    },
+    {
+     "name": "Hazrat Nizamuddin station",
+     "type": "station",
+     "km": 26.2
+    },
+    {
+     "name": "Connaught Place",
+     "type": "place",
+     "km": 27.7
+    },
+    {
+     "name": "Huda City Centre metro",
+     "type": "place",
+     "km": 3.7
+    },
+    {
+     "name": "Cyber Hub",
+     "type": "place",
+     "km": 8.0
+    },
+    {
+     "name": "Aerocity",
+     "type": "place",
+     "km": 14.8
+    }
+   ]
+  },
+  "housr-49-spaze-it": {
+   "city": "Gurugram",
+   "hubs": [
+    {
+     "name": "Delhi Airport T3",
+     "type": "airport",
+     "km": 16.9
+    },
+    {
+     "name": "Gurugram railway station",
+     "type": "station",
+     "km": 6.1
+    },
+    {
+     "name": "New Delhi railway station",
+     "type": "station",
+     "km": 30.9
+    },
+    {
+     "name": "Hazrat Nizamuddin station",
+     "type": "station",
+     "km": 28.3
+    },
+    {
+     "name": "Connaught Place",
+     "type": "place",
+     "km": 29.9
+    },
+    {
+     "name": "Huda City Centre metro",
+     "type": "place",
+     "km": 5.9
+    },
+    {
+     "name": "Cyber Hub",
+     "type": "place",
+     "km": 10.2
+    },
+    {
+     "name": "Aerocity",
+     "type": "place",
+     "km": 17.0
+    }
+   ]
+  },
+  "housr-50-coliving": {
+   "city": "Hyderabad",
+   "hubs": [
+    {
+     "name": "Rajiv Gandhi Airport",
+     "type": "airport",
+     "km": 26.4
+    },
+    {
+     "name": "Secunderabad station",
+     "type": "station",
+     "km": 15.1
+    },
+    {
+     "name": "Hyderabad Deccan (Nampally) station",
+     "type": "station",
+     "km": 14.1
+    },
+    {
+     "name": "Kacheguda station",
+     "type": "station",
+     "km": 17.0
+    },
+    {
+     "name": "Lingampalli station",
+     "type": "station",
+     "km": 5.5
+    },
+    {
+     "name": "HITEC City",
+     "type": "place",
+     "km": 3.2
+    },
+    {
+     "name": "Financial District",
+     "type": "place",
+     "km": 6.3
+    },
+    {
+     "name": "Charminar",
+     "type": "place",
+     "km": 16.8
+    },
+    {
+     "name": "Hussain Sagar",
+     "type": "place",
+     "km": 12.7
+    }
+   ]
+  },
+  "housr-54-suncity": {
+   "city": "Gurugram",
+   "hubs": [
+    {
+     "name": "Delhi Airport T3",
+     "type": "airport",
+     "km": 13.7
+    },
+    {
+     "name": "Gurugram railway station",
+     "type": "station",
+     "km": 8.6
+    },
+    {
+     "name": "New Delhi railway station",
+     "type": "station",
+     "km": 25.7
+    },
+    {
+     "name": "Hazrat Nizamuddin station",
+     "type": "station",
+     "km": 22.3
+    },
+    {
+     "name": "Connaught Place",
+     "type": "place",
+     "km": 24.7
+    },
+    {
+     "name": "Huda City Centre metro",
+     "type": "place",
+     "km": 4.6
+    },
+    {
+     "name": "Cyber Hub",
+     "type": "place",
+     "km": 7.1
+    },
+    {
+     "name": "Aerocity",
+     "type": "place",
+     "km": 13.0
+    }
+   ]
+  },
+  "housr-69-tulip": {
+   "city": "Gurugram",
+   "hubs": [
+    {
+     "name": "Delhi Airport T3",
+     "type": "airport",
+     "km": 19.1
+    },
+    {
+     "name": "Gurugram railway station",
+     "type": "station",
+     "km": 7.9
+    },
+    {
+     "name": "New Delhi railway station",
+     "type": "station",
+     "km": 33.0
+    },
+    {
+     "name": "Hazrat Nizamuddin station",
+     "type": "station",
+     "km": 30.4
+    },
+    {
+     "name": "Connaught Place",
+     "type": "place",
+     "km": 32.1
+    },
+    {
+     "name": "Huda City Centre metro",
+     "type": "place",
+     "km": 8.1
+    },
+    {
+     "name": "Cyber Hub",
+     "type": "place",
+     "km": 12.4
+    },
+    {
+     "name": "Aerocity",
+     "type": "place",
+     "km": 19.2
+    }
+   ]
+  },
+  "housr-78-madhapur": {
+   "city": "Hyderabad",
+   "hubs": [
+    {
+     "name": "Rajiv Gandhi Airport",
+     "type": "airport",
+     "km": 24.2
+    },
+    {
+     "name": "Secunderabad station",
+     "type": "station",
+     "km": 12.7
+    },
+    {
+     "name": "Hyderabad Deccan (Nampally) station",
+     "type": "station",
+     "km": 11.4
+    },
+    {
+     "name": "Kacheguda station",
+     "type": "station",
+     "km": 14.3
+    },
+    {
+     "name": "Lingampalli station",
+     "type": "station",
+     "km": 8.2
+    },
+    {
+     "name": "HITEC City",
+     "type": "place",
+     "km": 1.3
+    },
+    {
+     "name": "Financial District",
+     "type": "place",
+     "km": 5.9
+    },
+    {
+     "name": "Charminar",
+     "type": "place",
+     "km": 14.1
+    },
+    {
+     "name": "Hussain Sagar",
+     "type": "place",
+     "km": 10.2
+    }
+   ]
+  },
+  "housr-84-suites-kondapur": {
+   "city": "Hyderabad",
+   "hubs": [
+    {
+     "name": "Rajiv Gandhi Airport",
+     "type": "airport",
+     "km": 26.6
+    },
+    {
+     "name": "Secunderabad station",
+     "type": "station",
+     "km": 17.2
+    },
+    {
+     "name": "Hyderabad Deccan (Nampally) station",
+     "type": "station",
+     "km": 15.7
+    },
+    {
+     "name": "Kacheguda station",
+     "type": "station",
+     "km": 18.7
+    },
+    {
+     "name": "Lingampalli station",
+     "type": "station",
+     "km": 4.1
+    },
+    {
+     "name": "HITEC City",
+     "type": "place",
+     "km": 4.4
+    },
+    {
+     "name": "Financial District",
+     "type": "place",
+     "km": 5.3
+    },
+    {
+     "name": "Charminar",
+     "type": "place",
+     "km": 18.1
+    },
+    {
+     "name": "Hussain Sagar",
+     "type": "place",
+     "km": 14.7
+    }
+   ]
+  },
+  "housr-coliving-38-iii": {
+   "city": "Gurugram",
+   "hubs": [
+    {
+     "name": "Delhi Airport T3",
+     "type": "airport",
+     "km": 14.4
+    },
+    {
+     "name": "Gurugram railway station",
+     "type": "station",
+     "km": 3.8
+    },
+    {
+     "name": "New Delhi railway station",
+     "type": "station",
+     "km": 28.5
+    },
+    {
+     "name": "Hazrat Nizamuddin station",
+     "type": "station",
+     "km": 26.3
+    },
+    {
+     "name": "Connaught Place",
+     "type": "place",
+     "km": 27.6
+    },
+    {
+     "name": "Huda City Centre metro",
+     "type": "place",
+     "km": 3.6
+    },
+    {
+     "name": "Cyber Hub",
+     "type": "place",
+     "km": 7.8
+    },
+    {
+     "name": "Aerocity",
+     "type": "place",
+     "km": 14.6
+    }
+   ]
+  },
+  "housr-coliving-45-ii": {
+   "city": "Gurugram",
+   "hubs": [
+    {
+     "name": "Delhi Airport T3",
+     "type": "airport",
+     "km": 12.1
+    },
+    {
+     "name": "Gurugram railway station",
+     "type": "station",
+     "km": 4.1
+    },
+    {
+     "name": "New Delhi railway station",
+     "type": "station",
+     "km": 26.0
+    },
+    {
+     "name": "Hazrat Nizamuddin station",
+     "type": "station",
+     "km": 23.7
+    },
+    {
+     "name": "Connaught Place",
+     "type": "place",
+     "km": 25.1
+    },
+    {
+     "name": "Huda City Centre metro",
+     "type": "place",
+     "km": 1.0
+    },
+    {
+     "name": "Cyber Hub",
+     "type": "place",
+     "km": 5.3
+    },
+    {
+     "name": "Aerocity",
+     "type": "place",
+     "km": 12.1
+    }
+   ]
+  },
+  "housr-coliving-koramangala": {
+   "city": "Bangalore",
+   "hubs": [
+    {
+     "name": "Kempegowda Airport",
+     "type": "airport",
+     "km": 30.2
+    },
+    {
+     "name": "Majestic / Bengaluru City station",
+     "type": "station",
+     "km": 7.0
+    },
+    {
+     "name": "Yeshwantpur station",
+     "type": "station",
+     "km": 12.7
+    },
+    {
+     "name": "SMVT Baiyappanahalli station",
+     "type": "station",
+     "km": 8.3
+    },
+    {
+     "name": "Bengaluru Cantonment station",
+     "type": "station",
+     "km": 6.6
+    },
+    {
+     "name": "MG Road",
+     "type": "place",
+     "km": 4.4
+    },
+    {
+     "name": "Manyata Tech Park",
+     "type": "place",
+     "km": 11.7
+    },
+    {
+     "name": "Electronic City",
+     "type": "place",
+     "km": 11.2
+    },
+    {
+     "name": "Whitefield ITPL",
+     "type": "place",
+     "km": 13.2
+    }
+   ]
+  },
+  "housr-coliving-southcity-1": {
+   "city": "Gurugram",
+   "hubs": [
+    {
+     "name": "Delhi Airport T3",
+     "type": "airport",
+     "km": 10.9
+    },
+    {
+     "name": "Gurugram railway station",
+     "type": "station",
+     "km": 2.7
+    },
+    {
+     "name": "New Delhi railway station",
+     "type": "station",
+     "km": 25.3
+    },
+    {
+     "name": "Hazrat Nizamuddin station",
+     "type": "station",
+     "km": 23.6
+    },
+    {
+     "name": "Connaught Place",
+     "type": "place",
+     "km": 24.4
+    },
+    {
+     "name": "Huda City Centre metro",
+     "type": "place",
+     "km": 1.8
+    },
+    {
+     "name": "Cyber Hub",
+     "type": "place",
+     "km": 4.5
+    },
+    {
+     "name": "Aerocity",
+     "type": "place",
+     "km": 11.2
+    }
+   ]
+  },
+  "housr-coliving-wakad": {
+   "city": "Pune",
+   "hubs": [
+    {
+     "name": "Pune Airport",
+     "type": "airport",
+     "km": 16.3
+    },
+    {
+     "name": "Pune Junction station",
+     "type": "station",
+     "km": 13.4
+    },
+    {
+     "name": "Shivajinagar station",
+     "type": "station",
+     "km": 11.0
+    },
+    {
+     "name": "Hinjewadi IT Park",
+     "type": "place",
+     "km": 2.8
+    },
+    {
+     "name": "Koregaon Park",
+     "type": "place",
+     "km": 14.9
+    },
+    {
+     "name": "Shaniwar Wada",
+     "type": "place",
+     "km": 12.4
+    }
+   ]
+  },
+  "housr-homes-28-mega-mall": {
+   "city": "Gurugram",
+   "hubs": [
+    {
+     "name": "Delhi Airport T3",
+     "type": "airport",
+     "km": 9.1
+    },
+    {
+     "name": "Gurugram railway station",
+     "type": "station",
+     "km": 5.9
+    },
+    {
+     "name": "New Delhi railway station",
+     "type": "station",
+     "km": 22.6
+    },
+    {
+     "name": "Hazrat Nizamuddin station",
+     "type": "station",
+     "km": 20.5
+    },
+    {
+     "name": "Connaught Place",
+     "type": "place",
+     "km": 21.7
+    },
+    {
+     "name": "Huda City Centre metro",
+     "type": "place",
+     "km": 2.4
+    },
+    {
+     "name": "Cyber Hub",
+     "type": "place",
+     "km": 2.2
+    },
+    {
+     "name": "Aerocity",
+     "type": "place",
+     "km": 8.8
+    }
+   ]
+  },
+  "housr-homes-42": {
+   "city": "Gurugram",
+   "hubs": [
+    {
+     "name": "Delhi Airport T3",
+     "type": "airport",
+     "km": 10.5
+    },
+    {
+     "name": "Gurugram railway station",
+     "type": "station",
+     "km": 7.3
+    },
+    {
+     "name": "New Delhi railway station",
+     "type": "station",
+     "km": 23.1
+    },
+    {
+     "name": "Hazrat Nizamuddin station",
+     "type": "station",
+     "km": 20.3
+    },
+    {
+     "name": "Connaught Place",
+     "type": "place",
+     "km": 22.1
+    },
+    {
+     "name": "Huda City Centre metro",
+     "type": "place",
+     "km": 3.1
+    },
+    {
+     "name": "Cyber Hub",
+     "type": "place",
+     "km": 3.9
+    },
+    {
+     "name": "Aerocity",
+     "type": "place",
+     "km": 9.9
+    }
+   ]
+  },
+  "housr-homes-43-horizon": {
+   "city": "Gurugram",
+   "hubs": [
+    {
+     "name": "Delhi Airport T3",
+     "type": "airport",
+     "km": 11.1
+    },
+    {
+     "name": "Gurugram railway station",
+     "type": "station",
+     "km": 6.2
+    },
+    {
+     "name": "New Delhi railway station",
+     "type": "station",
+     "km": 24.2
+    },
+    {
+     "name": "Hazrat Nizamuddin station",
+     "type": "station",
+     "km": 21.5
+    },
+    {
+     "name": "Connaught Place",
+     "type": "place",
+     "km": 23.2
+    },
+    {
+     "name": "Huda City Centre metro",
+     "type": "place",
+     "km": 1.9
+    },
+    {
+     "name": "Cyber Hub",
+     "type": "place",
+     "km": 4.3
+    },
+    {
+     "name": "Aerocity",
+     "type": "place",
+     "km": 10.7
+    }
+   ]
+  },
+  "housr-homes-hsr-layout": {
+   "city": "Bangalore",
+   "hubs": [
+    {
+     "name": "Kempegowda Airport",
+     "type": "airport",
+     "km": 32.9
+    },
+    {
+     "name": "Majestic / Bengaluru City station",
+     "type": "station",
+     "km": 9.9
+    },
+    {
+     "name": "Yeshwantpur station",
+     "type": "station",
+     "km": 15.8
+    },
+    {
+     "name": "SMVT Baiyappanahalli station",
+     "type": "station",
+     "km": 11.0
+    },
+    {
+     "name": "Bengaluru Cantonment station",
+     "type": "station",
+     "km": 9.8
+    },
+    {
+     "name": "MG Road",
+     "type": "place",
+     "km": 7.7
+    },
+    {
+     "name": "Manyata Tech Park",
+     "type": "place",
+     "km": 14.9
+    },
+    {
+     "name": "Electronic City",
+     "type": "place",
+     "km": 8.0
+    },
+    {
+     "name": "Whitefield ITPL",
+     "type": "place",
+     "km": 13.9
+    }
+   ]
+  },
+  "housr-homes-marathahalli-7th-cross": {
+   "city": "Bangalore",
+   "hubs": [
+    {
+     "name": "Kempegowda Airport",
+     "type": "airport",
+     "km": 27.2
+    },
+    {
+     "name": "Majestic / Bengaluru City station",
+     "type": "station",
+     "km": 13.9
+    },
+    {
+     "name": "Yeshwantpur station",
+     "type": "station",
+     "km": 18.1
+    },
+    {
+     "name": "SMVT Baiyappanahalli station",
+     "type": "station",
+     "km": 7.9
+    },
+    {
+     "name": "Bengaluru Cantonment station",
+     "type": "station",
+     "km": 11.7
+    },
+    {
+     "name": "MG Road",
+     "type": "place",
+     "km": 10.2
+    },
+    {
+     "name": "Manyata Tech Park",
+     "type": "place",
+     "km": 13.2
+    },
+    {
+     "name": "Electronic City",
+     "type": "place",
+     "km": 12.8
+    },
+    {
+     "name": "Whitefield ITPL",
+     "type": "place",
+     "km": 5.5
+    }
+   ]
+  },
+  "housr-homes-sector-27": {
+   "city": "Gurugram",
+   "hubs": [
+    {
+     "name": "Delhi Airport T3",
+     "type": "airport",
+     "km": 10.3
+    },
+    {
+     "name": "Gurugram railway station",
+     "type": "station",
+     "km": 6.0
+    },
+    {
+     "name": "New Delhi railway station",
+     "type": "station",
+     "km": 23.5
+    },
+    {
+     "name": "Hazrat Nizamuddin station",
+     "type": "station",
+     "km": 21.1
+    },
+    {
+     "name": "Connaught Place",
+     "type": "place",
+     "km": 22.6
+    },
+    {
+     "name": "Huda City Centre metro",
+     "type": "place",
+     "km": 1.9
+    },
+    {
+     "name": "Cyber Hub",
+     "type": "place",
+     "km": 3.4
+    },
+    {
+     "name": "Aerocity",
+     "type": "place",
+     "km": 10.0
+    }
+   ]
+  },
+  "housr-homes-sector-43": {
+   "city": "Gurugram",
+   "hubs": [
+    {
+     "name": "Delhi Airport T3",
+     "type": "airport",
+     "km": 10.9
+    },
+    {
+     "name": "Gurugram railway station",
+     "type": "station",
+     "km": 6.2
+    },
+    {
+     "name": "New Delhi railway station",
+     "type": "station",
+     "km": 24.0
+    },
+    {
+     "name": "Hazrat Nizamuddin station",
+     "type": "station",
+     "km": 21.4
+    },
+    {
+     "name": "Connaught Place",
+     "type": "place",
+     "km": 23.1
+    },
+    {
+     "name": "Huda City Centre metro",
+     "type": "place",
+     "km": 1.9
+    },
+    {
+     "name": "Cyber Hub",
+     "type": "place",
+     "km": 4.1
+    },
+    {
+     "name": "Aerocity",
+     "type": "place",
+     "km": 10.5
+    }
+   ]
+  },
+  "housr-homes-sector-45": {
+   "city": "Gurugram",
+   "hubs": [
+    {
+     "name": "Delhi Airport T3",
+     "type": "airport",
+     "km": 13.4
+    },
+    {
+     "name": "Gurugram railway station",
+     "type": "station",
+     "km": 4.3
+    },
+    {
+     "name": "New Delhi railway station",
+     "type": "station",
+     "km": 27.2
+    },
+    {
+     "name": "Hazrat Nizamuddin station",
+     "type": "station",
+     "km": 24.9
+    },
+    {
+     "name": "Connaught Place",
+     "type": "place",
+     "km": 26.3
+    },
+    {
+     "name": "Huda City Centre metro",
+     "type": "place",
+     "km": 2.3
+    },
+    {
+     "name": "Cyber Hub",
+     "type": "place",
+     "km": 6.6
+    },
+    {
+     "name": "Aerocity",
+     "type": "place",
+     "km": 13.4
+    }
+   ]
+  },
+  "housr-homes-sector-70": {
+   "city": "Gurugram",
+   "hubs": [
+    {
+     "name": "Delhi Airport T3",
+     "type": "airport",
+     "km": 20.2
+    },
+    {
+     "name": "Gurugram railway station",
+     "type": "station",
+     "km": 8.4
+    },
+    {
+     "name": "New Delhi railway station",
+     "type": "station",
+     "km": 34.4
+    },
+    {
+     "name": "Hazrat Nizamuddin station",
+     "type": "station",
+     "km": 32.0
+    },
+    {
+     "name": "Connaught Place",
+     "type": "place",
+     "km": 33.5
+    },
+    {
+     "name": "Huda City Centre metro",
+     "type": "place",
+     "km": 9.4
+    },
+    {
+     "name": "Cyber Hub",
+     "type": "place",
+     "km": 13.7
+    },
+    {
+     "name": "Aerocity",
+     "type": "place",
+     "km": 20.5
+    }
+   ]
+  },
+  "housr-homes-south-city-1": {
+   "city": "Gurugram",
+   "hubs": [
+    {
+     "name": "Delhi Airport T3",
+     "type": "airport",
+     "km": 12.0
+    },
+    {
+     "name": "Gurugram railway station",
+     "type": "station",
+     "km": 3.6
+    },
+    {
+     "name": "New Delhi railway station",
+     "type": "station",
+     "km": 26.0
+    },
+    {
+     "name": "Hazrat Nizamuddin station",
+     "type": "station",
+     "km": 23.9
+    },
+    {
+     "name": "Connaught Place",
+     "type": "place",
+     "km": 25.2
+    },
+    {
+     "name": "Huda City Centre metro",
+     "type": "place",
+     "km": 1.1
+    },
+    {
+     "name": "Cyber Hub",
+     "type": "place",
+     "km": 5.3
+    },
+    {
+     "name": "Aerocity",
+     "type": "place",
+     "km": 12.1
+    }
+   ]
+  },
+  "housr-hsr-1": {
+   "city": "Bangalore",
+   "hubs": [
+    {
+     "name": "Kempegowda Airport",
+     "type": "airport",
+     "km": 31.6
+    },
+    {
+     "name": "Majestic / Bengaluru City station",
+     "type": "station",
+     "km": 10.2
+    },
+    {
+     "name": "Yeshwantpur station",
+     "type": "station",
+     "km": 15.9
+    },
+    {
+     "name": "SMVT Baiyappanahalli station",
+     "type": "station",
+     "km": 9.9
+    },
+    {
+     "name": "Bengaluru Cantonment station",
+     "type": "station",
+     "km": 9.6
+    },
+    {
+     "name": "MG Road",
+     "type": "place",
+     "km": 7.4
+    },
+    {
+     "name": "Manyata Tech Park",
+     "type": "place",
+     "km": 14.1
+    },
+    {
+     "name": "Electronic City",
+     "type": "place",
+     "km": 8.5
+    },
+    {
+     "name": "Whitefield ITPL",
+     "type": "place",
+     "km": 12.3
+    }
+   ]
+  },
+  "housr-malibu-town": {
+   "city": "Gurugram",
+   "hubs": [
+    {
+     "name": "Delhi Airport T3",
+     "type": "airport",
+     "km": 15.5
+    },
+    {
+     "name": "Gurugram railway station",
+     "type": "station",
+     "km": 5.3
+    },
+    {
+     "name": "New Delhi railway station",
+     "type": "station",
+     "km": 29.4
+    },
+    {
+     "name": "Hazrat Nizamuddin station",
+     "type": "station",
+     "km": 26.9
+    },
+    {
+     "name": "Connaught Place",
+     "type": "place",
+     "km": 28.4
+    },
+    {
+     "name": "Huda City Centre metro",
+     "type": "place",
+     "km": 4.5
+    },
+    {
+     "name": "Cyber Hub",
+     "type": "place",
+     "km": 8.8
+    },
+    {
+     "name": "Aerocity",
+     "type": "place",
+     "km": 15.6
+    }
+   ]
+  },
+  "housr-phase-1": {
+   "city": "Gurugram",
+   "hubs": [
+    {
+     "name": "Delhi Airport T3",
+     "type": "airport",
+     "km": 9.2
+    },
+    {
+     "name": "Gurugram railway station",
+     "type": "station",
+     "km": 6.9
+    },
+    {
+     "name": "New Delhi railway station",
+     "type": "station",
+     "km": 22.3
+    },
+    {
+     "name": "Hazrat Nizamuddin station",
+     "type": "station",
+     "km": 19.8
+    },
+    {
+     "name": "Connaught Place",
+     "type": "place",
+     "km": 21.3
+    },
+    {
+     "name": "Huda City Centre metro",
+     "type": "place",
+     "km": 3.0
+    },
+    {
+     "name": "Cyber Hub",
+     "type": "place",
+     "km": 2.6
+    },
+    {
+     "name": "Aerocity",
+     "type": "place",
+     "km": 8.8
+    }
+   ]
+  },
+  "housr-platinum-iffco-chowk": {
+   "city": "Gurugram",
+   "hubs": [
+    {
+     "name": "Delhi Airport T3",
+     "type": "airport",
+     "km": 10.6
+    },
+    {
+     "name": "Gurugram railway station",
+     "type": "station",
+     "km": 4.1
+    },
+    {
+     "name": "New Delhi railway station",
+     "type": "station",
+     "km": 24.6
+    },
+    {
+     "name": "Hazrat Nizamuddin station",
+     "type": "station",
+     "km": 22.5
+    },
+    {
+     "name": "Connaught Place",
+     "type": "place",
+     "km": 23.7
+    },
+    {
+     "name": "Huda City Centre metro",
+     "type": "place",
+     "km": 0.6
+    },
+    {
+     "name": "Cyber Hub",
+     "type": "place",
+     "km": 3.8
+    },
+    {
+     "name": "Aerocity",
+     "type": "place",
+     "km": 10.6
+    }
+   ]
+  },
+  "housr-q-city": {
+   "city": "Hyderabad",
+   "hubs": [
+    {
+     "name": "Rajiv Gandhi Airport",
+     "type": "airport",
+     "km": 23.5
+    },
+    {
+     "name": "Secunderabad station",
+     "type": "station",
+     "km": 18.7
+    },
+    {
+     "name": "Hyderabad Deccan (Nampally) station",
+     "type": "station",
+     "km": 15.8
+    },
+    {
+     "name": "Kacheguda station",
+     "type": "station",
+     "km": 18.9
+    },
+    {
+     "name": "Lingampalli station",
+     "type": "station",
+     "km": 7.4
+    },
+    {
+     "name": "HITEC City",
+     "type": "place",
+     "km": 5.9
+    },
+    {
+     "name": "Financial District",
+     "type": "place",
+     "km": 2.2
+    },
+    {
+     "name": "Charminar",
+     "type": "place",
+     "km": 17.5
+    },
+    {
+     "name": "Hussain Sagar",
+     "type": "place",
+     "km": 15.8
+    }
+   ]
+  },
+  "housr-rushikonda": {
+   "city": "Vizag",
+   "hubs": [
+    {
+     "name": "Visakhapatnam Airport",
+     "type": "airport",
+     "km": 18.7
+    },
+    {
+     "name": "Visakhapatnam Junction station",
+     "type": "station",
+     "km": 12.7
+    },
+    {
+     "name": "RK Beach",
+     "type": "place",
+     "km": 10.9
+    },
+    {
+     "name": "Rushikonda Beach",
+     "type": "place",
+     "km": 1.4
+    },
+    {
+     "name": "Kailasagiri",
+     "type": "place",
+     "km": 6.6
+    }
+   ]
+  },
+  "housr-rushikonda-30": {
+   "city": "Vizag",
+   "hubs": [
+    {
+     "name": "Visakhapatnam Airport",
+     "type": "airport",
+     "km": 18.2
+    },
+    {
+     "name": "Visakhapatnam Junction station",
+     "type": "station",
+     "km": 12.1
+    },
+    {
+     "name": "RK Beach",
+     "type": "place",
+     "km": 10.2
+    },
+    {
+     "name": "Rushikonda Beach",
+     "type": "place",
+     "km": 0.7
+    },
+    {
+     "name": "Kailasagiri",
+     "type": "place",
+     "km": 6.0
+    }
+   ]
+  },
+  "housr-sector-42": {
+   "city": "Gurugram",
+   "hubs": [
+    {
+     "name": "Delhi Airport T3",
+     "type": "airport",
+     "km": 10.5
+    },
+    {
+     "name": "Gurugram railway station",
+     "type": "station",
+     "km": 6.4
+    },
+    {
+     "name": "New Delhi railway station",
+     "type": "station",
+     "km": 23.5
+    },
+    {
+     "name": "Hazrat Nizamuddin station",
+     "type": "station",
+     "km": 21.0
+    },
+    {
+     "name": "Connaught Place",
+     "type": "place",
+     "km": 22.6
+    },
+    {
+     "name": "Huda City Centre metro",
+     "type": "place",
+     "km": 2.2
+    },
+    {
+     "name": "Cyber Hub",
+     "type": "place",
+     "km": 3.7
+    },
+    {
+     "name": "Aerocity",
+     "type": "place",
+     "km": 10.1
+    }
+   ]
+  },
+  "karen": {
+   "city": "Bangalore",
+   "hubs": [
+    {
+     "name": "Kempegowda Airport",
+     "type": "airport",
+     "km": 32.3
+    },
+    {
+     "name": "Majestic / Bengaluru City station",
+     "type": "station",
+     "km": 11.3
+    },
+    {
+     "name": "Yeshwantpur station",
+     "type": "station",
+     "km": 17.0
+    },
+    {
+     "name": "SMVT Baiyappanahalli station",
+     "type": "station",
+     "km": 10.7
+    },
+    {
+     "name": "Bengaluru Cantonment station",
+     "type": "station",
+     "km": 10.7
+    },
+    {
+     "name": "MG Road",
+     "type": "place",
+     "km": 8.6
+    },
+    {
+     "name": "Manyata Tech Park",
+     "type": "place",
+     "km": 15.1
+    },
+    {
+     "name": "Electronic City",
+     "type": "place",
+     "km": 7.6
+    },
+    {
+     "name": "Whitefield ITPL",
+     "type": "place",
+     "km": 12.2
+    }
+   ]
+  },
+  "niles": {
+   "city": "Bangalore",
+   "hubs": [
+    {
+     "name": "Kempegowda Airport",
+     "type": "airport",
+     "km": 28.0
+    },
+    {
+     "name": "Majestic / Bengaluru City station",
+     "type": "station",
+     "km": 7.3
+    },
+    {
+     "name": "Yeshwantpur station",
+     "type": "station",
+     "km": 12.3
+    },
+    {
+     "name": "SMVT Baiyappanahalli station",
+     "type": "station",
+     "km": 6.1
+    },
+    {
+     "name": "Bengaluru Cantonment station",
+     "type": "station",
+     "km": 5.8
+    },
+    {
+     "name": "MG Road",
+     "type": "place",
+     "km": 3.9
+    },
+    {
+     "name": "Manyata Tech Park",
+     "type": "place",
+     "km": 10.0
+    },
+    {
+     "name": "Electronic City",
+     "type": "place",
+     "km": 12.6
+    },
+    {
+     "name": "Whitefield ITPL",
+     "type": "place",
+     "km": 11.3
+    }
+   ]
+  }
+ }
+}

@@ -228,6 +228,7 @@ async def astream(
     model: str | None = None,
     max_tokens: int | None = None,
     stream_speech: bool = False,
+    required_tool: str | None = None,
 ) -> AsyncIterator[dict]:
     """Stream one Claude turn, yielding normalized events.
 
@@ -273,6 +274,8 @@ async def astream(
         kwargs["system"] = system_blocks
     if tools:
         kwargs["tools"] = tools
+    if required_tool:
+        kwargs["tool_choice"] = {"type": "tool", "name": required_tool, "disable_parallel_tool_use": True}
     if stream_speech:
         # Haiku's forced single-tool mode makes speech and domain actions
         # mutually exclusive for this response. A tool preamble cannot become
@@ -341,6 +344,7 @@ async def acomplete(
     model: str | None = None,
     max_tokens: int | None = None,
     web_search: bool = False,
+    required_tool: str | None = None,
 ) -> dict[str, Any]:
     """Non-streaming turn, for the text path (`run_turn`) and tests.
 
@@ -374,7 +378,8 @@ async def acomplete(
     text_parts: list[str] = []
     tool_calls: list[dict] = []
     usage: dict[str, int] = {}
-    async for ev in astream(messages, schemas, model=model, max_tokens=max_tokens):
+    extra = {"required_tool": required_tool} if required_tool else {}
+    async for ev in astream(messages, schemas, model=model, max_tokens=max_tokens, **extra):
         if ev["type"] == "text":
             text_parts.append(ev["text"])
         elif ev["type"] == "tool":
