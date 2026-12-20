@@ -35,6 +35,7 @@ class Settings:
     deepgram_api_key: str | None
     elevenlabs_api_key: str | None
     # Model / plugin knobs — swap the whole speech stack from .env.
+    stt_provider: str
     stt_model: str
     tts_model: str
     tts_voice_id: str
@@ -63,7 +64,8 @@ class Settings:
     @property
     def voice_ready(self) -> bool:
         """Full speech-to-speech needs LiveKit + STT + TTS + an LLM key."""
-        return bool(self.livekit_ready and self.deepgram_api_key
+        stt_ready = self.elevenlabs_api_key if self.stt_provider == "elevenlabs" else self.deepgram_api_key
+        return bool(self.livekit_ready and stt_ready
                     and self.elevenlabs_api_key and self.brain_ready)
 
     @property
@@ -87,7 +89,8 @@ def load_settings() -> Settings:
         livekit_api_secret=os.getenv("LIVEKIT_API_SECRET") or None,
         deepgram_api_key=os.getenv("DEEPGRAM_API_KEY") or None,
         elevenlabs_api_key=os.getenv("ELEVENLABS_API_KEY") or None,
-        stt_model=os.getenv("STT_MODEL", "nova-3"),
+        stt_provider=os.getenv("STT_PROVIDER", "elevenlabs").lower(),
+        stt_model=os.getenv("STT_MODEL", "scribe_v3_live"),
         # flash_v2_5 is the lowest-latency ElevenLabs model — the right trade on a
         # live call, where first-byte beats prosody.
         tts_model=os.getenv("TTS_MODEL", "eleven_flash_v2_5"),

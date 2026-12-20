@@ -188,3 +188,8 @@ h1 {
 
 .transcript::-webkit-scrollbar { width: 6px; }
 .transcript::-webkit-scrollbar-thumb { background: hsl(var(--border)); border-radius: 3px; }
+
+.mic-info { margin: 8px 0 0; font-size: 13px; color: #71717a; }
+.city-choices { display: flex; justify-content: center; gap: 8px; margin: 12px 0; flex-wrap: wrap; }
+.city-choice { border: 1px solid #dedee3; border-radius: 16px; padding: 7px 12px; background: #fff; cursor: pointer; font: inherit; font-size: 14px; }
+.city-choice:disabled { opacity: .45; cursor: default; }

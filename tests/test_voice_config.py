@@ -14,17 +14,36 @@ from app.tools.misc import special_request
 from services.voice_agent import worker
 
 
-def test_cascade_uses_streaming_deepgram_transcription() -> None:
+def test_cascade_uses_streaming_deepgram_transcription(monkeypatch) -> None:
+    from dataclasses import replace
+    monkeypatch.setattr(voice_config, "settings", replace(
+        voice_config.settings, stt_provider="deepgram", stt_model="nova-3"))
     stt = voice_config.build_stt()
 
     assert stt.__class__.__module__.startswith("livekit.plugins.deepgram")
     assert stt.capabilities.streaming
     assert stt._opts.model == "nova-3"
     assert stt._opts.no_delay
-    assert stt._opts.numerals
+    assert not stt._opts.numerals
+    assert not stt._opts.smart_format
+    assert not stt._opts.punctuate
+    assert stt._opts.filler_words
     assert stt._opts.endpointing_ms == 450
-    assert stt._opts.keyterm == voice_config.TRANSCRIPTION_KEYTERMS
-    assert "Northeast" in stt._opts.keyterm
+    assert not stt._opts.keyterm
+    assert stt._opts.replace is None
+
+
+def test_scribe_live_uses_streaming_and_verbatim_output(monkeypatch) -> None:
+    from dataclasses import replace
+    monkeypatch.setattr(voice_config, "settings", replace(
+        voice_config.settings, stt_provider="elevenlabs", stt_model="scribe_v3_live"))
+    stt = voice_config.build_stt()
+    assert stt.capabilities.streaming
+    assert stt.model == "scribe_v3_live"
+    assert not stt._opts.no_verbatim
+    assert not stt._opts.previous_text
+    assert not stt._opts.keyterms
+    assert stt._opts.server_vad["vad_silence_threshold_secs"] == 0.8
 
 
 def test_turn_detection_leaves_room_for_thinking_pauses() -> None:
@@ -114,17 +133,23 @@ def test_multiple_rooms_fail_closed_with_handoff_signal() -> None:
     assert result["needs_human"] is True
 
 
-def test_browser_calls_use_standard_noise_cancellation(monkeypatch) -> None:
-    standard_nc = object()
+def test_browser_calls_enable_server_voice_cancellation(monkeypatch) -> None:
+    processor = object()
+    monkeypatch.setattr(worker, "noise_cancellation", SimpleNamespace(BVC=lambda: processor))
+    options = worker._nc_start_kwargs(object(), object())["room_options"]
+    assert options.audio_input.noise_cancellation is processor
+
+
+def test_missing_voice_cancellation_cannot_silently_use_raw_audio(monkeypatch) -> None:
     monkeypatch.setattr(
         worker,
         "noise_cancellation",
-        SimpleNamespace(BVC=lambda: standard_nc),
+        None,
     )
 
-    options = worker._nc_start_kwargs(object(), object())["room_options"]
-
-    assert options.audio_input.noise_cancellation is standard_nc
+    import pytest
+    with pytest.raises(RuntimeError, match="Voice isolation is required"):
+        worker._nc_start_kwargs(object(), object())
 
 
 def test_voice_agent_serializes_overlapping_turns(monkeypatch) -> None:
@@ -188,6 +213,47 @@ async def _collect_agent_turn(agent, chat_ctx):
     return [chunk async for chunk in agent.llm_node(chat_ctx, [], None)]
 
 
+def test_identity_question_is_guarded_without_model_roundtrip(monkeypatch):
+    session_id = "identity-latency-test"
+    SESSIONS.reset(session_id)
+    orchestrator.reset_state(session_id)
+    monkeypatch.setattr(orchestrator, "_astream", lambda *args: (_ for _ in ()).throw(
+        AssertionError("Standalone identity question must not call the model")))
+    events = []
+
+    async def run():
+        return [part async for part in orchestrator.stream_turn(
+            session_id, "Who's this?", voice=True, on_event=events.append)]
+
+    parts = asyncio.run(run())
+    assert len(parts) == 1
+    assert "virtual assistant" in parts[0]
+    assert any(event["kind"] == "user" and event["payload"]["text"] == "Who's this?" for event in events)
+    assert SESSIONS.get_or_create(session_id).messages[-1]["content"] == parts[0]
+
+
+def test_identity_with_booking_request_preserves_booking_request(monkeypatch):
+    session_id = "identity-plus-booking-test"
+    SESSIONS.reset(session_id)
+    orchestrator.reset_state(session_id)
+    model_calls = []
+
+    def model_path(*args):
+        model_calls.append(True)
+        raise RuntimeError("test model boundary")
+
+    monkeypatch.setattr(orchestrator, "_astream", model_path)
+
+    async def run():
+        return [part async for part in orchestrator.stream_turn(
+            session_id, "Who's this? Please book a room in Agartala.", voice=True)]
+
+    parts = asyncio.run(run())
+    assert parts
+    assert any("Agartala" in part for part in parts)
+    assert parts != ["I'm Mehman, Polo Villas' virtual assistant. How can I help you?"]
+
+
 def test_claude_prompt_cache_markers() -> None:
     tools = llm_claude.to_anthropic_tools([{
         "function": {"name": "lookup", "parameters": {"type": "object"}},
@@ -206,12 +272,11 @@ def test_tts_honors_configured_speed() -> None:
     actual = tts._opts.voice_settings.speed
     configured_speed = voice_config.settings.tts_speed
 
-    assert configured_speed == 1.15
     assert actual == min(1.2, max(0.8, configured_speed))
     assert tts._opts.language.language == "hi"
-    assert tts._opts.apply_language_text_normalization is True
+    assert tts._opts.apply_language_text_normalization is False
     assert tts._opts.auto_mode is True
-    assert tts._opts.word_tokenizer.__class__.__name__ == "SentenceTokenizer"
+    assert tts._opts.word_tokenizer.__class__.__name__ == "EagerSentenceTokenizer"
 
 
 def test_cascade_streams_llm_chunks_directly_to_tts(monkeypatch) -> None:
@@ -547,7 +612,7 @@ def test_voice_guard_collects_one_contact_detail_at_a_time() -> None:
     assert result.guard == "question"
 
 
-def test_voice_chat_publishes_only_final_transcripts(monkeypatch) -> None:
+def test_voice_chat_streams_partial_then_committed_transcripts(monkeypatch) -> None:
     handlers = {}
     events = []
 
@@ -566,12 +631,16 @@ def test_voice_chat_publishes_only_final_transcripts(monkeypatch) -> None:
         SimpleNamespace(transcript="Hey, guys", is_final=False)
     )
     handlers["user_input_transcribed"](
+        SimpleNamespace(transcript="Hey, guys", is_final=False)
+    )
+    handlers["user_input_transcribed"](
         SimpleNamespace(transcript="Three guests.", is_final=True)
     )
 
-    assert events == [worker._user_transcript_event(
-        "Three guests.", True, "test-session"
-    )]
+    assert events == [
+        worker._user_transcript_event("Hey, guys", False, "test-session"),
+        worker._user_transcript_event("Three guests.", True, "test-session"),
+    ]
 
 
 def test_voice_chat_suppresses_duplicate_final_transcripts(monkeypatch) -> None:
@@ -595,6 +664,24 @@ def test_voice_chat_suppresses_duplicate_final_transcripts(monkeypatch) -> None:
     assert events == [worker._user_transcript_event(
         "Agartala", True, "duplicate-test"
     )]
+
+
+def test_voice_ingest_preserves_channel_and_partial_status(monkeypatch):
+    from fastapi.testclient import TestClient
+    from services.api import server
+    messages = []
+
+    async def broadcast(event):
+        messages.append(event)
+
+    monkeypatch.setattr(server.bus, "broadcast", broadcast)
+    response = TestClient(server.app).post("/ingest", json={
+        "kind": "user_interim", "payload": {"text": "Agartala", "is_final": False},
+        "session_id": "stream-room", "channel": "voice", "ts": 123.0,
+    })
+    assert response.status_code == 200
+    assert messages[0]["channel"] == "voice"
+    assert messages[0]["payload"]["is_final"] is False
 
 
 def test_silence_followups_repeat_then_disconnect_and_cancel_on_speech(monkeypatch) -> None:
@@ -868,3 +955,78 @@ def test_dates_rates_and_phone_are_spoken_naturally() -> None:
     assert worker.MehmanVoiceAgent._tts_pronunciation(
         "Events on August 2-3."
     ) == "Events on August second to August third."
+
+
+def test_misrecognized_city_does_not_force_menu_or_rewrite_transcript(monkeypatch):
+    session_id='city-recognition-no-loop'
+    SESSIONS.reset(session_id);orchestrator.reset_state(session_id)
+    ctx=SESSIONS.get_or_create(session_id)
+    orchestrator.seed_greeting(session_id,worker.GREETING)
+    ctx.messages.extend([
+        {'role':'user','content':'I want to book a room.'},
+        {'role':'assistant','content':'Which city would you like: Cherrapunji, Agartala, or Coorg?'},
+    ])
+    seen=[]
+    async def model(messages,schemas):
+        seen.append(messages[-1]['content'])
+        yield {'type':'speech_start'}
+        yield {'type':'speech','text':"I couldn't make out the city name. Could you spell it?"}
+    monkeypatch.setattr(orchestrator,'_astream',model)
+    async def collect():
+        return [text async for text in orchestrator.stream_turn(session_id,'Good girl.',voice=True)]
+    answer=''.join(asyncio.run(collect()))
+    assert seen==['Good girl.']
+    assert 'Which city would you like:' not in answer
+    assert orchestrator._vstate(session_id)['cart'].property_id is None
+    assert any(m.get('role')=='user' and m.get('content')=='Good girl.' for m in ctx.messages)
+
+
+def test_missing_city_does_not_swallow_later_property_question():
+    ctx=SessionContext(session_id='city-question-topic-change')
+    ctx.messages=[
+        {'role':'user','content':'I want to book a room.'},
+        {'role':'assistant','content':'Which city would you like: Cherrapunji, Agartala, or Coorg?'},
+        {'role':'user','content':'What are your best properties?'},
+    ]
+    assert orchestrator._required_location_question(ctx,BookingCart(ctx.session_id)) is None
+
+
+def test_model_city_menu_is_replaced_with_bounded_recognition_help():
+    ctx=SessionContext(session_id='model-city-menu-repeat')
+    ctx.messages=[{'role':'assistant','content':'Which city would you like: Cherrapunji, Agartala, or Coorg?'}]
+    text,replaced=orchestrator._avoid_city_menu_loop('Which city interests you: Agartala or Coorg?',ctx)
+    assert replaced and text==orchestrator.CITY_CLARIFICATION
+    ctx.messages.append({'role':'assistant','content':text})
+    text,replaced=orchestrator._avoid_city_menu_loop('Which city would you like?',ctx)
+    assert replaced and text==orchestrator.CITY_RECOGNITION_HELP
+    assert orchestrator._avoid_city_menu_loop('Coorg has coffee estates nearby.',ctx)==('Coorg has coffee estates nearby.',False)
+
+
+def test_coorg_choice_after_greeting_is_retained_without_guessing():
+    sid='coorg-after-greeting'
+    SESSIONS.reset(sid);orchestrator.reset_state(sid)
+    orchestrator.seed_greeting(sid,worker.GREETING)
+    ctx=SESSIONS.get_or_create(sid)
+    cart=orchestrator._vstate(sid)['cart']
+    reply=orchestrator._selected_location_reply(ctx,cart,'Coorg')
+    assert 'Coorg' in reply and cart.property_id=='saffron-villa'
+
+
+def test_city_selection_validates_caller_and_catalog(monkeypatch):
+    handlers={};inputs=[];events=[]
+    class Room:
+        def on(self,name):
+            def register(fn):handlers[name]=fn;return fn
+            return register
+    class Session:
+        async def interrupt(self):pass
+        def generate_reply(self,*,user_input):inputs.append(user_input)
+    monkeypatch.setattr(worker,'_post_event',events.append)
+    worker._attach_city_choices(Session(),Room(),SimpleNamespace(identity='guest'),'city-data-test')
+    async def run():
+        for identity,city in [('other','Coorg'),('guest','Good'),('guest',[]),('guest','Coorg')]:
+            handlers['data_received'](SimpleNamespace(topic='mehman.city_choice',participant=SimpleNamespace(identity=identity),data=json.dumps({'city':city}).encode()))
+        await asyncio.sleep(0)
+    asyncio.run(run())
+    assert inputs==['Coorg']
+    assert events[0]['payload']=={'text':'Coorg','voice':True,'is_final':True,'source':'city_choice'}

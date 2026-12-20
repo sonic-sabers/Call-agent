@@ -26,6 +26,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 from typing import Any, AsyncIterator, Iterable
 
 from app.config import settings
@@ -182,12 +183,51 @@ def split_messages(messages: list[dict]) -> tuple[list[dict], list[dict]]:
 #   {"type": "usage", "input_tokens": int, "output_tokens": int,
 #    "cache_read": int, "cache_write": int}
 
+_SPEECH_TOOL = "speak_to_guest"
+
+
+def _partial_speech_text(arguments: str) -> str:
+    """Decode only complete JSON string characters from a streaming tool input."""
+    match = re.match(r'\s*\{\s*"text"\s*:\s*"', arguments)
+    if not match:
+        return ""
+    start = cursor = match.end()
+    while cursor < len(arguments):
+        char = arguments[cursor]
+        if char == '"':
+            break
+        if char == "\\":
+            if cursor + 1 >= len(arguments):
+                break
+            width = 6 if arguments[cursor + 1] == "u" else 2
+            if cursor + width > len(arguments):
+                break
+            if width == 6:
+                try:
+                    code = int(arguments[cursor + 2:cursor + 6], 16)
+                except ValueError:
+                    break
+                if 0xD800 <= code <= 0xDBFF:
+                    # A high surrogate is not a complete Unicode character.
+                    if cursor + 12 > len(arguments) or arguments[cursor + 6:cursor + 8] != "\\u":
+                        break
+                    width = 12
+            cursor += width
+        else:
+            cursor += 1
+    try:
+        return json.loads('"' + arguments[start:cursor] + '"')
+    except (ValueError, UnicodeError):
+        return ""
+
+
 async def astream(
     messages: list[dict],
     schemas: list[dict],
     *,
     model: str | None = None,
     max_tokens: int | None = None,
+    stream_speech: bool = False,
 ) -> AsyncIterator[dict]:
     """Stream one Claude turn, yielding normalized events.
 
@@ -199,6 +239,30 @@ async def astream(
     client = _get_aclient()
     system_blocks, msgs = split_messages(messages)
     tools = to_anthropic_tools(schemas)
+    if stream_speech:
+        system_blocks = [*system_blocks, {
+            "type": "text",
+            "text": (
+                "Voice delivery: use speak_to_guest for the final spoken reply. "
+                "Start with a useful complete sentence of at most 12 words. "
+                "Use short sentences so speech can begin while you finish. "
+                "Do not use filler acknowledgments or join the whole answer into one long sentence. "
+                "Call domain tools first whenever facts or actions require them."
+            ),
+        }]
+        tools.append({
+            "name": _SPEECH_TOOL,
+            "eager_input_streaming": True,
+            "description": (
+                "Speak your final answer to the guest. Use this only when ready to answer; "
+                "otherwise call the appropriate domain tool first. Put only the exact spoken "
+                "reply in text. Begin with a useful complete sentence of at most 12 words, "
+                "never a long list of properties. Then use short complete sentences and at "
+                "most one question. Do not repeat your introduction unless asked."
+            ),
+            "input_schema": {"type": "object", "properties": {"text": {"type": "string"}},
+                             "required": ["text"], "additionalProperties": False},
+        })
 
     kwargs: dict[str, Any] = {
         "model": model or CLAUDE_MODEL,
@@ -209,6 +273,11 @@ async def astream(
         kwargs["system"] = system_blocks
     if tools:
         kwargs["tools"] = tools
+    if stream_speech:
+        # Haiku's forced single-tool mode makes speech and domain actions
+        # mutually exclusive for this response. A tool preamble cannot become
+        # streamed speech before a later domain tool is discovered.
+        kwargs["tool_choice"] = {"type": "any", "disable_parallel_tool_use": True}
 
     # Accumulates the in-flight tool_use block: Anthropic sends the name/id on
     # content_block_start and the input as partial_json deltas after it.
@@ -222,6 +291,9 @@ async def astream(
                 block = event.content_block
                 if block.type == "tool_use":
                     cur = {"id": block.id, "name": block.name, "arguments": ""}
+                    if stream_speech and block.name == _SPEECH_TOOL:
+                        cur["emitted"] = ""
+                        yield {"type": "speech_start"}
 
             elif etype == "content_block_delta":
                 delta = event.delta
@@ -230,12 +302,25 @@ async def astream(
                     yield {"type": "text", "text": delta.text}
                 elif dtype == "input_json_delta" and cur is not None:
                     cur["arguments"] += delta.partial_json
+                    if stream_speech and cur["name"] == _SPEECH_TOOL:
+                        decoded = _partial_speech_text(cur["arguments"])
+                        prior = cur["emitted"]
+                        if not decoded.startswith(prior):
+                            raise ValueError("Streaming speech JSON changed an emitted prefix")
+                        if len(decoded) > len(prior):
+                            yield {"type": "speech", "text": decoded[len(prior):]}
+                            cur["emitted"] = decoded
 
             elif etype == "content_block_stop":
                 if cur is not None:
                     # Empty-arg tools stream no deltas at all — normalize to "{}".
                     cur["arguments"] = cur["arguments"] or "{}"
-                    yield {"type": "tool", **cur}
+                    if stream_speech and cur["name"] == _SPEECH_TOOL:
+                        complete = json.loads(cur["arguments"])["text"]
+                        if not isinstance(complete, str) or complete != cur["emitted"]:
+                            raise ValueError("Incomplete streaming speech response")
+                    else:
+                        yield {"type": "tool", **cur}
                     cur = None
 
         final = await stream.get_final_message()

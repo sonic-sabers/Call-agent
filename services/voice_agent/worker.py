@@ -63,6 +63,7 @@ from app.voice import guardrails  # noqa: E402
 from app.voice import llm_claude  # noqa: E402
 from app.voice.delegation import DELEGATOR  # noqa: E402
 from app.voice import voice_config  # noqa: E402
+from app.voice.greeting import GREETING, greeting_frames, prepare_greeting  # noqa: E402
 from app.voice.orchestrator import (
     TOOL_DISPATCH_TIMEOUT_SECONDS,
     attach_background_result,
@@ -93,10 +94,6 @@ SILENCE_FAREWELL = (
 
 # Discloses the AI in the opening line (satisfies the prompt's disclosure rule)
 # and is seeded into orchestrator history so Mehman doesn't re-introduce itself.
-GREETING = (
-    "Thanks for calling Polo Villas. I am Mehman, your virtual assistant. "
-    "Which city would you like: Agartala, Cherrapunji, or Coorg?"
-)
 
 # Realtime speaks directly, so instruct it to lean on tools for anything factual.
 # Realtime follows concrete spoken-delivery instructions more reliably than
@@ -115,7 +112,7 @@ REALTIME_SUFFIX = (
     "ALWAYS call the matching tool first and say only what it returns. Place a "
     "hold with create_booking before any payment, and never say a booking is "
     "confirmed until take_payment returns success. If a tool refuses (vetoed), "
-    "tell the guest the next step instead. Speak English only and ask exactly "
+    "tell the guest the next step instead. Match the caller's English, Hindi or Hinglish and ask exactly "
     "one question per turn. Never combine two missing details in one question. "
     "If a word or detail is unclear, ask the guest to repeat it instead of "
     "guessing. Keep catalog names pronounced naturally and spelled normally in "
@@ -207,6 +204,7 @@ _dispatcher = _EventDispatcher(settings.api_ingest_url)
 def _post_event(event: dict) -> None:
     """Enqueue a dashboard event. Instant + non-blocking; the background
     dispatcher batches/throttles the actual HTTP POSTs off the audio path."""
+    event.setdefault("ts", time.time())
     _dispatcher.post(event)
 
 
@@ -271,16 +269,23 @@ def _attach_transcript(session: AgentSession, session_id: str, *, assistant: boo
     turn_index = 0
     last_final_text = ""
     last_final_at = 0.0
+    last_interim_text = ""
 
     @session.on("user_input_transcribed")
     def _on_stt(ev) -> None:
-        nonlocal user_final_at, turn_index, last_final_text, last_final_at
+        nonlocal user_final_at, turn_index, last_final_text, last_final_at, last_interim_text
         txt = getattr(ev, "transcript", "")
         final = getattr(ev, "is_final", True)
         log.info("STT[%s] transcript: %r (final=%s)", session_id, txt, final)
-        # Deepgram interim hypotheses are intentionally unstable. Keep them in
-        # logs for diagnosis, but show only confirmed text in the voice chat.
+        # Partial hypotheses replace one live bubble; only provider commits
+        # finalize it. No partial is treated as a completed agent input here.
+        if txt and not final:
+            if txt != last_interim_text:
+                last_interim_text = txt
+                _post_event(_user_transcript_event(txt, False, session_id))
+            return
         if txt and final:
+            last_interim_text = ""
             now = time.perf_counter()
             normalized = " ".join(txt.casefold().split())
             if normalized == last_final_text and now - last_final_at < 1.5:
@@ -291,6 +296,18 @@ def _attach_transcript(session: AgentSession, session_id: str, *, assistant: boo
             user_final_at = now
             turn_index += 1
             _post_event(_user_transcript_event(txt, True, session_id))
+
+    @session.on("user_state_changed")
+    def _on_caller_state(ev) -> None:
+        if getattr(ev, "new_state", None) == "speaking":
+            _post_event({"kind": "caller_speaking", "payload": {},
+                         "session_id": session_id, "channel": "voice"})
+
+    @session.on("agent_state_changed")
+    def _on_agent_speech(ev) -> None:
+        if getattr(ev, "new_state", None) == "speaking" and getattr(ev, "old_state", None) != "speaking":
+            _post_event({"kind": "assistant_speaking", "payload": {},
+                         "session_id": session_id, "channel": "voice"})
 
     if assistant:
         @session.on("conversation_item_added")
@@ -410,17 +427,15 @@ def _attach_silence_followup(
 
 def _nc_start_kwargs(agent: Agent, room) -> dict:
     if noise_cancellation is None:
-        raise RuntimeError(
-            "Noise cancellation is unavailable. Install "
-            "livekit-plugins-noise-cancellation before starting the voice worker."
-        )
-    log.info("noise cancellation (Krisp BVC) enabled")
+        raise RuntimeError("Voice isolation is required: install livekit-plugins-noise-cancellation.")
+    processor = noise_cancellation.BVC()
+    log.info("STT audio: Krisp background voice cancellation enabled before STT/VAD")
     return {
         "agent": agent,
         "room": room,
         "room_options": RoomOptions(
             audio_input=AudioInputOptions(
-                noise_cancellation=noise_cancellation.BVC(),
+                noise_cancellation=processor,
             )
         ),
     }
@@ -490,6 +505,23 @@ class MehmanVoiceAgent(Agent):
 
     @staticmethod
     def _tts_pronunciation(text: str) -> str:
+        if re.search(r"[\u0900-\u097f]", text):
+            # Keep Hindi dates/counts as numerals for Zara's native Hindi
+            # rendering. Phone numbers are identifiers: say each digit.
+            digits = ("शून्य", "एक", "दो", "तीन", "चार", "पाँच", "छह", "सात", "आठ", "नौ")
+            import unicodedata
+            def phone(match):
+                if re.search(r"(?:INR|Rs\.?|₹)\s*$", match.string[:match.start()], re.I) or re.match(r"\s*(?:रुपये|रुपए|रुपया)", match.string[match.end():]):
+                    return match.group()
+                return " ".join(digits[unicodedata.decimal(c)] for c in match.group() if c.isdecimal())
+            out = re.sub(r"(?<!\d)(?:\+?[9९][1१][ .-]?)?(?:\d{3}[ .-]?\d{3}[ .-]?\d{4})(?!\d)", phone, text)
+            def hindi_money(match):
+                whole, dot, fraction = match.group(1).partition(".")
+                paise = int(fraction.ljust(2, "0")) if dot else 0
+                return f"{whole} रुपये" + (f" {paise} पैसे" if paise else "")
+            out = re.sub(r"(?:\b(?:Rs\.?|INR)\s*|₹\s*)([\d,]+(?:\.\d{1,2})?)",
+                         hindi_money, out, flags=re.I)
+            return re.sub(r"\s*[—–]\s*", ", ", out)
         ordinals = {
             1: "first", 2: "second", 3: "third", 4: "fourth", 5: "fifth",
             6: "sixth", 7: "seventh", 8: "eighth", 9: "ninth", 10: "tenth",
@@ -526,9 +558,13 @@ class MehmanVoiceAgent(Agent):
         )
         out = re.sub(r"\s*[—–]\s*", ", ", out).replace("-", " ")
         out = re.sub(r"\bMehman\b", "Mehmaan", out, flags=re.I)
+        def english_phone(match):
+            if re.search(r"(?:INR|Rs\.?|₹)\s*$", match.string[:match.start()], re.I) or re.match(r"\s*rupees\b", match.string[match.end():], re.I):
+                return match.group()
+            return " ".join(digit_names[d] for d in re.sub(r"\D", "", match.group()))
         out = re.sub(
-            r"(?<!\d)(?:\(?\d{3}\)?[ .]?\d{3}[ .]?\d{4}|\d{10})(?!\d)",
-            lambda m: " ".join(digit_names[d] for d in re.sub(r"\D", "", m.group(0))),
+            r"(?<!\d)(?:\+?91[ .-]?)?(?:\(?\d{3}\)?[ .-]?\d{3}[ .-]?\d{4}|\d{10})(?!\d)",
+            english_phone,
             out,
         )
         out = re.sub(
@@ -543,9 +579,13 @@ class MehmanVoiceAgent(Agent):
             out,
             flags=re.I,
         )
+        def english_money(match):
+            whole = MehmanVoiceAgent._integer_words(int(match.group(1).replace(',', '')))
+            paise = int(match.group(2).ljust(2, "0")) if match.group(2) else 0
+            return f"{whole} rupees" + (f" and {MehmanVoiceAgent._integer_words(paise)} paise" if paise else "")
         out = re.sub(
-            r"\b([\d,]+)\s+rupees\b",
-            lambda m: f"{MehmanVoiceAgent._integer_words(int(m.group(1).replace(',', '')))} rupees",
+            r"\b([\d,]+)(?:\.(\d{1,2}))?\s+rupees\b",
+            english_money,
             out,
             flags=re.I,
         )
@@ -573,9 +613,35 @@ class MehmanVoiceAgent(Agent):
         return out
 
     async def tts_node(self, text, model_settings):
+        from app.voice.greeting import PREPARED_REPLIES
+        source = text.__aiter__()
+        first_text = await anext(source, None)
+        if first_text is None:
+            return
+        extra = None
+        cached = PREPARED_REPLIES.get(first_text)
+        log.info("TTS cache[%s]: entries=%d first_chunk_chars=%d match=%s",
+                 self._session_id, len(PREPARED_REPLIES), len(first_text), bool(cached))
+        if cached:
+            # Only a complete exact reply can use cached audio. If the model
+            # continues past it, preserve every chunk through normal streaming.
+            extra = await anext(source, None)
+
+        async def chunks():
+            yield first_text
+            if extra is not None:
+                yield extra
+            async for chunk in source:
+                yield chunk
+
         async def pronounced():
             buffer = ""
-            async for chunk in text:
+            async for chunk in chunks():
+                # An approved complete sentence can reach ElevenLabs now. Do
+                # not hold its last two words while the model writes the rest.
+                if not buffer and re.search(r"[.!?।]\s*$", chunk) and not re.search(r"\bRs\.$", chunk.strip(), re.I):
+                    yield self._tts_pronunciation(chunk)
+                    continue
                 buffer += chunk
                 spaces = list(re.finditer(r"\s+", buffer))
                 if len(spaces) < 2:
@@ -595,7 +661,8 @@ class MehmanVoiceAgent(Agent):
                 yield self._tts_pronunciation(buffer)
 
         first = True
-        async for frame in Agent.default.tts_node(self, pronounced(), model_settings):
+        audio = greeting_frames(cached) if cached and extra is None else Agent.default.tts_node(self, pronounced(), model_settings)
+        async for frame in audio:
             if first:
                 first = False
                 _post_event({
@@ -755,7 +822,7 @@ class MehmanVoiceAgent(Agent):
 
             def turn_sink(event: dict) -> None:
                 nonlocal assistant_emitted
-                if event.get("kind") == "assistant":
+                if event.get("kind") in {"assistant", "assistant_interim"}:
                     assistant_emitted = True
                     if processing_update:
                         payload = dict(event.get("payload") or {})
@@ -926,6 +993,31 @@ async def _wait_for_participant_or_exit(ctx: JobContext, session_id: str):
         raise
 
 
+def _attach_city_choices(session, room, participant, session_id):
+    """Explicit console selection is user input, separate from raw STT."""
+    @room.on("data_received")
+    def on_choice(packet):
+        if packet.topic != "mehman.city_choice" or not packet.participant or packet.participant.identity != participant.identity:
+            return
+        try:
+            choice = json.loads(packet.data.decode("utf-8")).get("city")
+        except (ValueError, AttributeError, UnicodeDecodeError):
+            return
+        if not isinstance(choice, str) or choice not in {p.city for p in catalog.list_properties()}:
+            return
+
+        async def apply():
+            try:
+                await session.interrupt()
+                event = _user_transcript_event(choice, True, session_id)
+                event["payload"]["source"] = "city_choice"
+                _post_event(event)
+                session.generate_reply(user_input=choice)
+            except Exception:
+                log.exception("city choice[%s]: could not apply selection", session_id)
+        asyncio.create_task(apply())
+
+
 async def _run_cascade(ctx: JobContext, session_id: str) -> None:
     reset_state(session_id)
     DELEGATOR.reset(session_id)
@@ -942,8 +1034,12 @@ async def _run_cascade(ctx: JobContext, session_id: str) -> None:
     vad = (ctx.proc.userdata.get("vad") if getattr(ctx, "proc", None) else None) \
         or voice_config.build_vad()
     session = AgentSession(
-        stt=voice_config.build_stt(), tts=voice_config.build_tts(), vad=vad,
-        llm=voice_config.build_llm(), **voice_config.session_tuning(),
+        stt=voice_config.build_stt(session_id=session_id), tts=voice_config.build_tts(), vad=vad,
+        # The orchestrator already strips markdown/emoji. LiveKit's duplicate
+        # filters re-chunk approved sentences and defeat eager flush/audio cache.
+        tts_text_transforms=None,
+        llm=(ctx.proc.userdata.get("llm") if ctx.proc else None)
+            or voice_config.build_llm(), **voice_config.session_tuning(),
         aec_warmup_duration=AEC_WARMUP_SECONDS,
     )
     _attach_transcript(session, session_id, assistant=False)
@@ -958,10 +1054,15 @@ async def _run_cascade(ctx: JobContext, session_id: str) -> None:
         agent.cancel_background_delivery()
 
     await session.start(**_nc_start_kwargs(agent, ctx.room))
+    _attach_city_choices(session, ctx.room, participant, session_id)
     seed_greeting(session_id, GREETING)
-    await session.say(GREETING)
-    _post_event({"kind": "assistant", "payload": {"text": GREETING, "voice": True},
+    _post_event({"kind": "assistant", "payload": {"text": GREETING, "voice": True, "greeting": True},
                  "session_id": session_id, "channel": "voice"})
+    greeting_audio = ctx.proc.userdata.get("greeting_audio") if ctx.proc else None
+    if greeting_audio:
+        await session.say(GREETING, audio=greeting_frames(greeting_audio))
+    else:
+        await session.say(GREETING)
 
 
 # ---------------------------------------------------------------------------
@@ -1047,7 +1148,8 @@ async def _run_realtime(ctx: JobContext, session_id: str) -> None:
     try:
         from openai.types.realtime import AudioTranscription, RealtimeReasoning
         rt_kwargs["input_audio_transcription"] = AudioTranscription(
-            model="gpt-4o-mini-transcribe", language="en",
+            model="gpt-4o-mini-transcribe",
+            **({} if voice_config.TUNING.stt_multilingual else {"language": voice_config.TUNING.stt_language.split("-")[0]}),
             prompt=voice_config.TRANSCRIPTION_PROMPT)
         if REALTIME_MODEL.startswith("gpt-realtime-2"):
             rt_kwargs["reasoning"] = RealtimeReasoning(effort="low")
@@ -1077,6 +1179,22 @@ def prewarm(proc) -> None:
     the DB connection, and the OpenAI client don't cold-start on connect."""
     import time as _t
     t0 = _t.perf_counter()
+    try:
+        proc.userdata["greeting_audio"] = prepare_greeting()
+    except Exception as exc:
+        log.warning("prewarm: greeting cache unavailable; using live TTS (%s)", type(exc).__name__)
+    try:
+        from app.voice.fast_replies import FAST_REPLIES
+        from app.voice.greeting import PREPARED_REPLIES, prepare_spoken_text
+        for text in FAST_REPLIES:
+            PREPARED_REPLIES[text] = prepare_spoken_text(text)
+    except Exception as exc:
+        log.warning("prewarm: fixed reply audio unavailable (%s)", type(exc).__name__)
+    try:
+        # SDK imports/client creation previously ran after the caller connected.
+        proc.userdata["llm"] = voice_config.build_llm()
+    except Exception as exc:
+        log.warning("prewarm: LLM initialization deferred (%s)", type(exc).__name__)
     try:
         proc.userdata["vad"] = voice_config.build_vad()
     except Exception as exc:

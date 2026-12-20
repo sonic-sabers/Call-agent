@@ -50,6 +50,26 @@ a stack trace. Health check: <http://localhost:8000/health>.
 
 ## Demo scripts (no key needed)
 
+The voice worker supports mixed English/Hindi recognition with Scribe v3 Live
+(`STT_MULTILINGUAL=true`, `STT_LANGUAGE=en`, `STT_SECONDARY_LANGUAGES=hi`).
+Replies follow the caller's English, Hindi or Hinglish. Raw STT remains unchanged;
+number words and digits are interpreted into booking fields, with ambiguous
+values confirmed. Phones are spoken digit by digit, while currency is spoken
+as rupees and paise. Realtime STT does not support the batch-only
+`numbers_format` option. Krisp voice isolation remains enabled before STT.
+
+Demo nightly availability and rates cover all 10 room types through **28 February
+2027** (including that night, for checkout on 1 March). New dates follow the
+existing weekday/weekend rate and inventory patterns; existing records are
+preserved. To extend the horizon again, run:
+
+```bash
+PYTHONPATH=. python scripts/extend_demo_availability.py --through 2027-02-28
+```
+
+Restart the API and voice worker afterward: the catalog loads into memory at
+startup. These are synthetic demo prices and inventory.
+
 ```bash
 PYTHONPATH=. python scripts/smoke_tools.py    # list registry, invoke every tool
 PYTHONPATH=. python scripts/saga_demo.py      # hold/pay/write saga + failure paths

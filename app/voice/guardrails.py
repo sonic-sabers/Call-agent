@@ -31,6 +31,7 @@ feed ``correction`` back to the model as a system turn and let it retry.
 from __future__ import annotations
 
 import re
+from decimal import Decimal
 from dataclasses import dataclass
 from typing import Any, Optional
 
@@ -38,7 +39,17 @@ from app.domain.state import S
 
 # --- money figures ----------------------------------------------------------
 # Matches "Rs 1,500", "₹1500", "INR 2,00,000" — the shapes the agent emits.
-_MONEY_RE = re.compile(r"(?:rs\.?|₹|inr)\s*([\d][\d,]*)", re.I)
+_MONEY_RE = re.compile(r"(?:rs\.?|₹|inr|रुपये|रुपए|रुपया)\s*([\d][\d,]*(?:\.\d{1,2})?)", re.I)
+_MONEY_SUFFIX_RE = re.compile(r"([\d][\d,]*(?:\.\d{1,2})?)\s*(?:rupees\b|रुपये|रुपए|रुपया)", re.I)
+_HINDI_MONEY_WORD_RE = re.compile(
+    r"(?:एक|दो|तीन|चार|पाँच|पांच|छह|सात|आठ|नौ|दस|ग्यारह|बारह|तेरह|चौदह|पंद्रह|"
+    r"सोलह|सत्रह|अठारह|उन्नीस|बीस|तीस|चालीस|पचास|साठ|सत्तर|अस्सी|नब्बे|सौ|हजार|हज़ार|लाख|करोड़|करोड)\s*(?:रुपये|रुपए|रुपया)"
+)
+_HINDI_CONFIRM_RE = re.compile(
+    r"(?:बुकिंग|रिज़र्वेशन|आरक्षण)\s*(?:अब\s*)?(?:कन्फर्म|कंफर्म|पक्की|पुष्ट|confirmed)\s*"
+    r"(?:है|हो\s*(?:गई|गयी|गया|चुकी)|कर\s*(?:दी|दिया))|(?:कमरा|बुकिंग)\s+बुक\s+हो\s+(?:गया|गई)|"
+    r"\b(?:booking|reservation)\s+(?:confirm|confirmed|pakki|book)\s+(?:ho\s+(?:gayi|gai|gaya|chuki)|hai|kar\s+(?:di|diya))\b", re.I,
+)
 
 _MONEY_CORRECTION = (
     "STOP: your last reply stated a rupee amount that no tool returned this "
@@ -144,10 +155,14 @@ def question_count(text: str) -> int:
 
 def money_figures(text: str) -> set[str]:
     """Normalised rupee amounts in a string (digits only, commas stripped)."""
-    return {
-        m.group(1).replace(",", "").lstrip("0") or "0"
-        for m in _MONEY_RE.finditer(text or "")
-    }
+    values = set()
+    for pattern in (_MONEY_RE, _MONEY_SUFFIX_RE):
+        for match in pattern.finditer(text or ""):
+            value = format(Decimal(match.group(1).replace(",", "")), "f")
+            if "." in value:
+                value = value.rstrip("0").rstrip(".")
+            values.add(value)
+    return values
 
 
 def _active_booking(ctx: Any):
@@ -215,11 +230,11 @@ def check(text: str, ctx: Any, *, voice: bool,
         return GuardResult(False, text, _CONTACT_PAIR_CORRECTION, guard="question")
     # 1. Money guard (Law 1) — hardest rule, checked first.
     unverified = money_figures(text) - ctx.money_seen
-    if unverified:
+    if unverified or (voice and _HINDI_MONEY_WORD_RE.search(text or "")):
         return GuardResult(False, text, _MONEY_CORRECTION, guard="money")
 
     # 2. Confirmation guard (Law 5) — only if the text claims a done deal.
-    if _CONFIRM_RE.search(text or ""):
+    if _CONFIRM_RE.search(text or "") or _HINDI_CONFIRM_RE.search(text or ""):
         booking = _active_booking(ctx)
         paid = booking is not None and booking.state in _PAID_STATES
         if not paid:

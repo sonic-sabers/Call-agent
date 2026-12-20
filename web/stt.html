@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Raw STT playground</title>
+  <style>
+    :root{color-scheme:light;--ink:#172124;--muted:#667478;--line:#dce3e3;--green:#006b58}*{box-sizing:border-box}body{margin:0;background:#f4f6f5;color:var(--ink);font:15px/1.5 system-ui,sans-serif}main{max-width:1240px;margin:auto;padding:36px 24px 70px}h1{font-size:34px;letter-spacing:-1.3px;margin:0}h2{font-size:19px;margin:0 0 16px}.eyebrow{font:12px ui-monospace,monospace;letter-spacing:2px;color:var(--green);margin-bottom:10px}.sub{color:var(--muted);margin:8px 0 26px}.layout{display:grid;grid-template-columns:340px 1fr;gap:20px;align-items:start}.panel,.result{background:white;border:1px solid var(--line);border-radius:14px;padding:22px}.panel+.panel{margin-top:18px}label.field{display:block;margin:15px 0 6px;font-weight:600;font-size:13px}select,input[type=text],textarea{width:100%;font:inherit;padding:10px;border:1px solid #cbd5d5;border-radius:7px;background:white;color:var(--ink)}textarea{resize:vertical;min-height:70px}button,.upload{border:1px solid #cbd5d5;border-radius:8px;background:white;color:var(--ink);padding:10px 15px;font:600 13px system-ui;cursor:pointer}button:hover,.upload:hover{background:#f1f5f3}button:disabled{opacity:.45;cursor:default}.primary{background:var(--green);color:white;border-color:var(--green)}.primary:hover{background:#005644}.record{background:#b92c31;color:white;border-color:#b92c31}.record:hover{background:#a22127}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.tiny{font-size:12px;color:var(--muted)}.mic-head{display:flex;justify-content:space-between;align-items:center}.meter{height:7px;border-radius:5px;background:#e9eeeb;margin:12px 0 6px;overflow:hidden}.meter span{display:block;height:100%;width:0;background:#27916a;transition:width .08s}.status{min-height:22px;color:var(--muted);font-size:13px;margin:12px 0}.audio-box{border-top:1px solid var(--line);margin-top:18px;padding-top:16px}audio{width:100%;height:36px;margin:8px 0}details{margin-top:12px}summary{cursor:pointer;font-size:12px;color:var(--muted)}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f4f6f6;border-radius:6px;padding:12px;max-height:310px;overflow:auto;font:11px/1.6 ui-monospace,monospace}#deviceInfo{max-height:180px}.group-title{text-transform:uppercase;font-size:10px;letter-spacing:1.5px;color:var(--muted);margin:19px 0 7px}.model{display:flex;gap:9px;align-items:start;padding:8px 0;border-bottom:1px solid #f0f2f2;cursor:pointer;font-size:13px}.model input{margin:4px 0}.model small{color:var(--muted);display:block;font-size:10px}.model.off{opacity:.45}.toolbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px;gap:12px;flex-wrap:wrap}.toolbar h2{margin:0}.results{display:grid;gap:13px}.empty{padding:64px 22px;text-align:center;border:1px dashed #ccd6d2;border-radius:14px;color:var(--muted);background:#fafcfb}.empty strong{display:block;color:var(--ink);margin-bottom:8px}.result header{display:flex;align-items:center;justify-content:space-between;gap:14px}.model-name{font-weight:650;font-size:15px}.tag{font:10px ui-monospace,monospace;border:1px solid #dce6e0;background:#f4f8f5;color:#4e6759;padding:3px 6px;border-radius:4px}.transcript{white-space:pre-wrap;overflow-wrap:anywhere;font-size:20px;line-height:1.55;margin:19px 0;min-height:32px}.stats{display:flex;gap:20px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:12px}.stat strong{font:600 18px ui-monospace,monospace;display:block}.stat small{font-size:10px;color:var(--muted)}.error{color:#a32b2b}.note{color:var(--muted);font-size:12px;margin-top:12px}.spinner{display:inline-block;width:12px;height:12px;border:2px solid #c4d5ca;border-top-color:var(--green);border-radius:50%;animation:spin 1s linear infinite;margin-right:7px}@keyframes spin{to{transform:rotate(360deg)}}#runStatus{font:12px ui-monospace,monospace;color:var(--muted)}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}a{color:var(--green)}.top-link{float:right;font-size:12px} .upload input{display:none}@media(max-width:800px){.layout{grid-template-columns:1fr}main{padding:24px 15px}.models-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}.result,.panel{padding:18px}h1{font-size:29px}}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+  </style>
+</head>
+<body><main>
+  <a class="top-link" href="/voice/">Call console ↗</a>
+  <div class="eyebrow">RECORD ONCE / COMPARE THE SAME AUDIO</div>
+  <h1>Raw STT playground</h1>
+  <p class="sub">Your microphone → the selected recognizer. No agent, prompts, word hints, or transcript corrections.</p>
+  <div class="layout"><aside>
+    <section class="panel">
+      <div class="mic-head"><h2 style="margin:0">1. Capture audio</h2><span id="timer" class="tiny">00:00</span></div>
+      <label class="field" for="mic">Microphone</label><div class="row"><select id="mic" style="flex:1"><option value="">System default</option></select><button id="refreshMics" title="List microphones" aria-label="Refresh microphones">↻</button></div>
+      <label class="field" for="captureMode">Mic capture</label>
+      <select id="captureMode"><option value="speech">Speech: noise reduction + automatic gain</option><option value="raw">Unprocessed mic: all enhancements off</option></select>
+      <div class="meter" role="meter" aria-label="Microphone input level" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="meter"><span id="level"></span></div>
+      <div id="levelLabel" class="tiny">Native-rate mic capture → 24 kHz comparison WAV</div>
+      <div class="row" style="margin-top:15px"><button id="record" class="record">● Record</button><button id="stop" disabled>■ Stop</button><label class="upload">Upload WAV<input id="upload" type="file" accept="audio/wav,.wav"></label></div>
+      <p id="captureStatus" class="status" role="status">Record up to 60 seconds. Check the playback before comparing.</p>
+      <details><summary>Capture settings</summary><pre id="deviceInfo">Speech capture is selected. Actual microphone settings appear when you record.
+STT transcripts are unchanged in both capture modes.</pre></details>
+      <div class="audio-box" id="audioBox" hidden>
+        <div id="audioInfo" class="tiny"></div><audio id="playback" controls></audio>
+        <a id="downloadAudio" class="tiny" download="stt-recording.wav">Download this exact WAV</a>
+      </div>
+      <label class="field" for="expected">What you said <span class="tiny">optional</span></label>
+      <textarea id="expected" placeholder="For example: Agartala will be fine." maxlength="5000"></textarea>
+      <div class="tiny">Used only for word-error scoring. Never sent as a prompt to a recognizer.</div>
+    </section>
+    <section class="panel">
+      <h2>2. Choose models</h2>
+      <div class="row"><button id="selectAll">Select all</button><button id="selectNone">Clear</button></div>
+      <div id="models" class="models-grid"><p class="tiny">Loading models…</p></div>
+      <label class="field" for="language">Recognition language</label><select id="language"><option value="en">English</option><option value="en-IN">English (India, where supported)</option><option value="auto">Auto / multilingual</option><option value="hi">Hindi</option></select>
+      <label class="field" for="commit">Realtime turn ending</label><select id="commit"><option value="manual">Manual: commit at end of recording</option><option value="vad">Provider VAD: allow 2 seconds of silence</option></select>
+      <p class="tiny">OpenAI realtime uses manual commits. Flux English is English-only. Inspect each result's request config for the exact parameters.</p>
+    </section>
+  </aside><section>
+    <div class="toolbar"><h2>3. Compare raw results</h2><div class="row"><button id="run" class="primary" disabled>Run selected</button><button id="cancel" hidden>Stop after current</button><button id="export" disabled>Export JSON</button></div></div>
+    <p id="runStatus" role="status">Recordings stay in this tab until you run selected models.</p>
+    <div id="results" class="results"><div class="empty"><strong>Hear what the recognizers hear.</strong>Record or upload one WAV, then compare unchanged transcripts.<br>Models run sequentially, using identical audio.</div></div>
+    <p class="note">Realtime models replay the recording at 1× speed: “after audio” measures final-text delay after the last original audio byte. Batch models show upload-to-response time. These are separate metrics—not call response latency. Native capitalization and punctuation are preserved.</p>
+  </section></div>
+</main><script src="assets/stt.js?v=4"></script></body></html>

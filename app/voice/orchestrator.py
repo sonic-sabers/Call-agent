@@ -27,12 +27,14 @@ collects; this loop only governs legality, grounding, and truthfulness.
 from __future__ import annotations
 
 import asyncio
+import copy
 import datetime as dt
 import json
 import logging
 import os
 import re
 import time
+import uuid
 from typing import Any, AsyncIterator, Callable, Optional
 
 import app.tools  # noqa: F401  (registers all tools onto REGISTRY)
@@ -43,6 +45,9 @@ from app.session import SESSIONS, SessionContext
 from app.voice import conversation_fsm as fsm
 from app.voice import guardrails
 from app.voice import llm_claude
+from app.voice.speculation import PREFETCH
+from app.voice.fast_replies import fast_reply
+from app.voice.human_request import is_human_request, HANDOFF_QUEUED, HANDOFF_FAILED
 from app.voice.cart import BookingCart, Provenance, harvest_args, harvest_result
 from app.voice.conversation_fsm import ConvStage
 from app.voice.voice_prompt import voice_system_prompt
@@ -58,6 +63,22 @@ MAX_VETO_PER_TURN = 3
 LLM_STREAM_TIMEOUT_SECONDS = 15.0
 TOOL_DISPATCH_TIMEOUT_SECONDS = 10.0
 EventSink = Callable[[dict[str, Any]], None]
+CITY_CLARIFICATION = "Could you say the hotel name or spell the city you want?"
+CITY_RECOGNITION_HELP = "I still haven't identified the city. Would you like help from our duty manager?"
+CITY_CLARIFICATION_HI = "क्या आप होटल का नाम या शहर की स्पेलिंग बता सकते हैं?"
+CITY_RECOGNITION_HELP_HI = "शहर का नाम अभी स्पष्ट नहीं हुआ। क्या आप हमारे ड्यूटी मैनेजर से बात करना चाहेंगे?"
+
+
+def _avoid_city_menu_loop(text: str, ctx: SessionContext) -> tuple[str, bool]:
+    if not re.match(r"\s*(?:(?:which|what) city\b|(?:आप(?:को)?\s+)?(?:किस|कौन(?:\s*से|\s*सा)?)\s+शहर)", text, re.I):
+        return text, False
+    previous = [str(m.get("content") or "") for m in ctx.messages if m.get("role") == "assistant"]
+    if not any(re.search(r"\b(?:which|what) city\b", m, re.I) for m in previous):
+        return text, False
+    clarified = CITY_CLARIFICATION in previous or CITY_CLARIFICATION_HI in previous
+    if re.search(r"[\u0900-\u097f]", text):
+        return (CITY_RECOGNITION_HELP_HI if clarified else CITY_CLARIFICATION_HI), True
+    return (CITY_RECOGNITION_HELP if clarified else CITY_CLARIFICATION), True
 
 _client = None
 # Per-session voice-loop state (stage + cart + tool-grounded confirmations).
@@ -92,6 +113,7 @@ def _vstate(session_id: str) -> dict[str, Any]:
 
 
 def reset_state(session_id: str) -> None:
+    PREFETCH.cancel(session_id)
     _VSTATE.pop(session_id, None)
 
 
@@ -198,6 +220,16 @@ def _required_location_question(ctx: SessionContext, cart: BookingCart) -> str |
     haystack = guest_text.casefold()
     if any(p.city.casefold() in haystack or p.name.casefold() in haystack for p in properties):
         return None
+    # This is an initial booking prompt, not an intent router for every later
+    # turn. After asking once, let the model answer the latest question or
+    # clarify recognition; forcing this menu hid every subsequent guest request.
+    if any(
+        m.get("role") == "assistant" and re.search(
+            r"\b(?:which|what) city\b|\b(?:choose|select|pick) (?:a |the )?(?:city|location)\b",
+            str(m.get("content") or ""), re.I,
+        ) for m in ctx.messages
+    ):
+        return None
     cities = list(dict.fromkeys(p.city for p in properties))[:3]
     choices = ", ".join(cities[:-1]) + (f", or {cities[-1]}" if len(cities) > 1 else cities[0])
     return f"Which city would you like: {choices}?"
@@ -210,7 +242,11 @@ def _selected_location_reply(
 ) -> str | None:
     """Acknowledge a clear catalog city choice without another LLM round."""
     history = " ".join(str(m.get("content") or "") for m in ctx.messages)
-    if cart.property_id or not _BOOKING_INTENT_RE.search(history):
+    asked_city = any(
+        m.get("role") == "assistant" and re.search(r"\b(?:which|what) city\b", str(m.get("content") or ""), re.I)
+        for m in ctx.messages
+    )
+    if cart.property_id or not (_BOOKING_INTENT_RE.search(history) or asked_city):
         return None
     haystack = user_message.casefold()
     matches = [
@@ -234,6 +270,12 @@ def _selected_location_reply(
     prop = matches[0]
     cart.set("property_id", prop.id, Provenance.INFERRED)
     cart.set("property_name", prop.name, Provenance.INFERRED)
+    prior_user = [str(m.get("content") or "") for m in prior_messages if m.get("role") == "user"]
+    hindi = bool(re.search(r"[\u0900-\u097f]", user_message)) or (
+        len(user_message.split()) <= 3 and prior_user and re.search(r"[\u0900-\u097f]", prior_user[-1])
+    )
+    if hindi:
+        return f"ठीक है, {prop.city} में {prop.name}। आप किस तारीख से कब तक रुकना चाहेंगे?"
     return (
         f"Perfect, {prop.city} it is, at {prop.name}. "
         "What dates would you like for your stay?"
@@ -528,18 +570,76 @@ def run_turn(
 # ===========================================================================
 # Streaming turn — token-level (voice latency path)
 # ===========================================================================
-# Claude text deltas are passed directly to TTS. The cumulative candidate is
-# checked before each new delta is released, so unsafe text is stopped at the
-# delta that introduces it instead of waiting for sentence completion.
+# Native exclusive speech responses release validated complete sentences while
+# the model continues. Ordinary text/tool rounds keep their preamble buffered.
 
 
 def _astream(messages: list[dict], schemas: list[dict]):
     """Stream one turn from Claude as normalized events.
 
     Returns the async iterator directly (not a coroutine) — llm_claude owns the
-    Anthropic wire format, so this layer only sees {"type": "text"|"tool"|"usage"}.
+    Anthropic wire format, including the exclusive speech-response channel.
     """
-    return llm_claude.astream(messages, schemas)
+    latest_user = next((str(m.get("content") or "") for m in reversed(messages) if m.get("role") == "user"), "")
+    if re.search(r"[\u0900-\u097f]|\bhindi\b", latest_user, re.I):
+        messages = [*messages, {"role": "system", "content": (
+            "The current caller is speaking Hindi/Hinglish or requesting Hindi. "
+            "Reply to this turn in Hindi (Devanagari), keeping English hotel names natural. "
+            "Use INR plus Latin numerals for tool-verified money, and Latin digits in tool arguments. "
+            "For a phone confirmation, write the digit string only once; do not repeat it as both words and numerals."
+        )}]
+    voice_schemas = []
+    for schema in schemas:
+        # These helpers return only a wording hint and have no side effects.
+        # Native speech can greet, chat or close directly, avoiding a model round.
+        if schema.get("function", {}).get("name") in {"greeting", "smalltalk", "confirm_close"}:
+            continue
+        if schema.get("function", {}).get("name") == "get_info":
+            schema = copy.deepcopy(schema)
+            fn = schema["function"]
+            fn["description"] = (
+                "Create a directions/Google Maps card for a property. "
+                "All other static property facts are already in system context; "
+                "answer from that cache without a tool call."
+            )
+            fn["parameters"]["properties"]["topic"] = {
+                "type": "string", "enum": ["directions"],
+                "description": "Directions card only; other facts are cached in context.",
+            }
+            fn["parameters"]["required"] = ["property_id", "topic"]
+        voice_schemas.append(schema)
+    return llm_claude.astream(messages, voice_schemas, stream_speech=True)
+
+
+def prefetch_voice_reply(session_id: str, text: str) -> None:
+    """Draft model output only; never dispatch tools, emit speech or edit history."""
+    if not settings.brain_ready or not text.strip() or fast_reply(text) or is_human_request(text) or guardrails.contains_card_data(text):
+        return
+    ctx = copy.deepcopy(SESSIONS.get_or_create(session_id))
+    _rehydrate(ctx)
+    _ensure_system(ctx)
+    ctx.messages.append({"role": "user", "content": text})
+    schemas = _schema_grower()(fsm.turn_floor(_vstate(session_id)["stage"]))
+    messages = copy.deepcopy(ctx.messages)
+    PREFETCH.start(session_id, messages, schemas, lambda: _astream(messages, schemas))
+    log.info("prefetch[%s]: model draft started, awaiting exact final transcript", session_id)
+
+
+def _ready_speech_prefix(text: str) -> tuple[str, str]:
+    """Release whole sentences, keeping amounts, abbreviations and tails intact."""
+    end = 0
+    for match in re.finditer(r"[.!?।](?:\s+|$)", text):
+        if text[match.start()] in ".!" and match.start() + 1 == len(text):
+            # A period at a delta boundary may still be part of a decimal or
+            # abbreviation. Wait for following whitespace or final stream end.
+            continue
+        prefix = text[:match.start() + 1]
+        if re.search(r"\b(?:Rs|Mr|Mrs|Ms|Dr|St|No)\.$", prefix, re.I):
+            continue
+        end = match.end()
+        if text[match.start()] == "?":
+            break
+    return text[:end], text[end:]
 
 
 async def stream_turn(
@@ -549,10 +649,10 @@ async def stream_turn(
     voice: bool = True,
     on_event: Optional[EventSink] = None,
 ) -> AsyncIterator[str]:
-    """Async generator yielding one concise, gate-cleared reply per round.
+    """Yield validated sentences while an exclusive speech reply is generated.
 
-    Tool rounds run first (no speakable output); text is buffered so a model
-    preamble cannot be spoken before its tool-grounded answer is known."""
+    Tool rounds retain the full preamble gate. Speech rounds are exclusive from
+    tools and each complete sentence passes the same output guards before TTS."""
     ctx = SESSIONS.get_or_create(session_id)
     st = _vstate(session_id)
     cart: BookingCart = st["cart"]
@@ -601,6 +701,70 @@ async def stream_turn(
     def emit_stage() -> None:
         _emit(on_event, "phase", {"phase": fsm.phase_bucket(st["stage"]), "stage": str(st["stage"])})
 
+    # Explicit human requests need no generative decision or second round to
+    # phrase the result. Execute the same gated tool after the FINAL transcript.
+    if voice and is_human_request(user_message):
+        PREFETCH.cancel(session_id)
+        name = "escalate_human"
+        stage_use, allowed = fsm.resolve_call(st["stage"], name)
+        result = {"ok": False}
+        if allowed and not fsm.money_veto(name, ctx):
+            args = {"issue": user_message, "sentiment": "neutral"}
+            call_id = "handoff_" + uuid.uuid4().hex[:12]
+            ctx.messages.append({"role": "assistant", "content": "", "tool_calls": [{
+                "id": call_id, "type": "function",
+                "function": {"name": name, "arguments": json.dumps(args)},
+            }]})
+            _emit(on_event, "tool_call", {"name": name, "args": args})
+            t = time.perf_counter()
+            try:
+                result = await asyncio.wait_for(
+                    asyncio.to_thread(REGISTRY.dispatch, name, args, ctx),
+                    timeout=TOOL_DISPATCH_TIMEOUT_SECONDS,
+                )
+            except asyncio.CancelledError:
+                ctx.messages.append({"role": "tool", "tool_call_id": call_id,
+                                     "name": name, "content": json.dumps({
+                                         "ok": False, "interrupted": True,
+                                         "detail": "Handoff outcome not yet confirmed.",
+                                     })})
+                raise
+            except Exception:
+                log.exception("direct handoff[%s]: tool failed", session_id)
+                result = {"ok": False, "error": "handoff_unconfirmed"}
+            ctx.messages.append({"role": "tool", "tool_call_id": call_id,
+                                 "name": name, "content": json.dumps(result, default=str)})
+            if result.get("ok"):
+                st["stage"] = fsm.advance_from_result(stage_use, name, result)
+            _emit(on_event, "tool_result", {"name": name, "ok": bool(result.get("ok")),
+                                            "ms": round((time.perf_counter()-t)*1000)})
+            for event in ctx.drain_events():
+                _emit(on_event, "card", event)
+            emit_stage()
+        reply = HANDOFF_QUEUED if result.get("ok") else HANDOFF_FAILED
+        checked = guardrails.check(reply, ctx, voice=True, known_confirmations=confirmations)
+        if checked.ok:
+            ctx.messages.append({"role": "assistant", "content": checked.text})
+            _emit(on_event, "assistant", {"text": checked.text, "voice": True,
+                                          "gen_ms": time.time()*1000})
+            _emit(on_event, "latency", {"total_ms": elapsed(), "llm_ms": 0, "llm_calls": 0,
+                                        "source": "direct_handoff", "streamed": True})
+            yield checked.text
+            return
+
+    # A standalone identity question needs no model or tool call. Match the
+    # entire utterance so a combined booking request still follows the brain.
+    reply = fast_reply(user_message) if voice else None
+    if reply:
+        PREFETCH.cancel(session_id)
+        checked = guardrails.check(reply, ctx, voice=True, known_confirmations=confirmations)
+        if checked.ok:
+            ctx.messages.append({"role": "assistant", "content": checked.text})
+            _emit(on_event, "assistant", {"text": checked.text, "voice": True,
+                                          "gen_ms": time.time() * 1000})
+            yield checked.text
+            return
+
     location_reply = _selected_location_reply(ctx, cart, user_message)
     if location_reply:
         first_gen_ms = time.time() * 1000
@@ -628,7 +792,11 @@ async def stream_turn(
                       session_id, elapsed(), round_idx, st["stage"], len(schemas))
 
             t = time.perf_counter()
-            stream = _astream(ctx.messages, schemas)
+            stream = PREFETCH.take(session_id, ctx.messages, schemas) if round_idx == 0 else None
+            if stream is not None:
+                log.info("stream_turn[%s]: reusing exact-input model prefetch", session_id)
+            else:
+                stream = _astream(ctx.messages, schemas)
             timing["llm_calls"] += 1
             log.info("stream_turn[%s]: +%dms LLM request sent (round %d)",
                       session_id, elapsed(), round_idx)
@@ -639,9 +807,17 @@ async def stream_turn(
             blocked_guard: str | None = None
             speech_closed = False
             first_chunk_logged = False
+            streaming_answer = False
 
             async for ev in _bounded_stream(stream, LLM_STREAM_TIMEOUT_SECONDS):
                 kind = ev["type"]
+
+                if kind == "speech_start":
+                    # Native single-tool selection has committed to speech.
+                    # Ignore any free prose that preceded that selection.
+                    streaming_answer = True
+                    round_spoken.clear()
+                    continue
 
                 if kind == "usage":
                     _accumulate_usage(timing, ev)
@@ -659,11 +835,13 @@ async def stream_turn(
                 # Claude yields tool calls only once complete (arguments are not
                 # parseable mid-stream), so there is nothing to accumulate here.
                 if kind == "tool":
+                    if streaming_answer:
+                        raise RuntimeError("A domain tool followed an exclusive speech response")
                     tool_acc[ev["id"]] = {"id": ev["id"], "name": ev["name"],
                                           "arguments": ev["arguments"]}
                     continue
 
-                # kind == "text": validate now, release only after we know this
+                # Legacy plain-text responses remain buffered until their tool
                 # round is not also requesting tools. Claude can emit a prose
                 # preamble before tool_use; speaking it would leak ungrounded
                 # facts and then repeat the answer after the tool returns.
@@ -682,6 +860,39 @@ async def stream_turn(
                 if marker:
                     say += marker
                     speech_closed = True
+
+                if kind == "speech" and streaming_answer:
+                    round_spoken.append(say)
+                    ready, tail = _ready_speech_prefix("".join(round_spoken))
+                    if not ready:
+                        continue
+                    ready, replaced_menu = _avoid_city_menu_loop(ready, ctx)
+                    if replaced_menu:
+                        speech_closed = True
+                        tail = ""
+                    checked = guardrails.check(
+                        "".join(spoken) + ready, ctx, voice=voice,
+                        known_confirmations=confirmations,
+                    )
+                    if not checked.ok:
+                        blocked, blocked_guard = True, checked.guard
+                        _emit(on_event, "gate", {"gate": "guard", "guard": checked.guard,
+                                                  "reason": checked.correction})
+                        break
+                    ready = guardrails.speakify(ready)
+                    if ready:
+                        # Keep a delimiter between independently streamed sentences.
+                        ready += " " if not ready.endswith("?") else ""
+                        entered_final = spoke_anything = True
+                        if first_gen_ms is None:
+                            first_gen_ms = time.time() * 1000
+                        spoken.append(ready)
+                        round_spoken = [tail] if tail else []
+                        _emit(on_event, "assistant_interim", {"text": "".join(spoken),
+                                                              "voice": voice, "gen_ms": first_gen_ms})
+                        log.info("stream_turn[%s]: +%dms streaming validated sentence", session_id, elapsed())
+                        yield ready
+                    continue
 
                 candidate = "".join(spoken) + "".join(round_spoken) + say
                 v = guardrails.check(
@@ -774,6 +985,14 @@ async def stream_turn(
             # --- this was the FINAL reply (content streamed) ---
             if not blocked or blocked_guard == "length":
                 final_text = guardrails.speakify("".join(round_spoken))
+                final_text, _ = _avoid_city_menu_loop(final_text, ctx)
+                if final_text:
+                    checked = guardrails.check("".join(spoken) + final_text, ctx, voice=voice,
+                                               known_confirmations=confirmations)
+                    if not checked.ok:
+                        _emit(on_event, "gate", {"gate": "guard", "guard": checked.guard,
+                                                  "reason": checked.correction})
+                        final_text = ""
                 if final_text:
                     entered_final = True
                     spoke_anything = True

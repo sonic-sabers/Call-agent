@@ -17,8 +17,8 @@
     <p class="badge" id="badge">Connecting…</p>
 
     <div class="mode-toggle" id="modeToggle" role="group" aria-label="Call mode">
-      <button data-mode="realtime" class="on" title="OpenAI speech-to-speech, sub-second">Realtime</button>
-      <button data-mode="cascade" title="Fully text-gated STT→gate→TTS">Cascade</button>
+      <button data-mode="realtime" title="OpenAI speech-to-speech">Realtime</button>
+      <button data-mode="cascade" class="on" title="Zara voice">Cascade</button>
     </div>
 
     <button id="callBtn" class="call-btn" aria-label="Start voice call">
@@ -30,6 +30,13 @@
       </svg>
     </button>
     <p class="status-line" id="statusLine">Tap to start a call</p>
+    <label for="micSelect">Microphone</label>
+    <select id="micSelect" aria-label="Microphone">
+      <option value="default">System default</option>
+    </select>
+
+    <p id="micInfo" class="mic-info" aria-live="polite"></p>
+    <div id="cityChoices" class="city-choices" role="group" aria-label="Choose a city if speech recognition misses its name"></div>
 
     <div class="transcript" id="transcript" role="log" aria-live="polite"
          aria-label="Live conversation transcript">
@@ -37,6 +44,6 @@
     </div>
   </main>
 
-  <script src="/static/voice.js"></script>
+  <script src="/static/voice.js?v=20261219-10"></script>
 </body>
 </html>

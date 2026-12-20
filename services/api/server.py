@@ -20,8 +20,10 @@ Run from the repo root:
 from __future__ import annotations
 
 import asyncio
+import io
 import sys
 import time
+import wave
 from collections import deque
 from pathlib import Path
 
@@ -120,6 +122,7 @@ class IngestIn(BaseModel):
     payload: dict = {}
     session_id: str | None = None
     ts: float | None = None
+    channel: str = "voice"
 
 
 @app.post("/ingest")
@@ -136,7 +139,7 @@ async def ingest(body: IngestIn) -> JSONResponse:
 # ---------------------------------------------------------------------------
 
 @app.get("/token")
-def token(identity: str = "guest", room: str = "mehman-voice") -> JSONResponse:
+def token(identity: str = "guest", room: str = "mehman-voice", client_greeting: bool = False) -> JSONResponse:
     """Mint a LiveKit access token for the browser mic client."""
     if not settings.livekit_ready:
         return JSONResponse(
@@ -151,10 +154,26 @@ def token(identity: str = "guest", room: str = "mehman-voice") -> JSONResponse:
         api.AccessToken(settings.livekit_api_key, settings.livekit_api_secret)
         .with_identity(identity)
         .with_name(identity)
+        .with_metadata('{"client_greeting":true}' if client_greeting else '{}')
         .with_grants(grant)
         .to_jwt()
     )
     return JSONResponse({"ok": True, "token": tok, "url": settings.livekit_url, "room": room})
+
+
+@app.get("/greeting.wav")
+async def greeting_audio():
+    from fastapi.responses import Response
+    from app.voice.greeting import GREETING, SAMPLE_RATE, prepare_greeting
+
+    audio = await asyncio.to_thread(prepare_greeting)
+    output = io.BytesIO()
+    with wave.open(output, "wb") as wav:
+        wav.setnchannels(1)
+        wav.setsampwidth(2)
+        wav.setframerate(SAMPLE_RATE)
+        wav.writeframes(audio)
+    return Response(output.getvalue(), media_type="audio/wav", headers={"X-Greeting-Text": GREETING})
 
 
 # ---------------------------------------------------------------------------
@@ -323,6 +342,7 @@ def health() -> JSONResponse:
         "status": "ok", "openai_ready": settings.openai_ready, "model": settings.openai_model,
         "voice_ready": settings.voice_ready, "livekit_ready": settings.livekit_ready,
         "persistence": settings.persistence, "stack": voice_config.describe(),
+        "cities": list(dict.fromkeys(p.city for p in catalog.list_properties())),
     })
 
 

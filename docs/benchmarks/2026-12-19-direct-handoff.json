@@ -1,0 +1,848 @@
+{
+  "filler_request": {
+    "summary": {
+      "runs": 2,
+      "successful_audio_runs": 2,
+      "median_speech_end_to_audio_ms": 1320,
+      "min_ms": 1157,
+      "max_ms": 1482
+    },
+    "trials": [
+      {
+        "room": "cs-benchmark-013f6255",
+        "expected": "Okay, okay. But, uh, can you connect me with someone?",
+        "stack": "elevenlabs/scribe_v3_live",
+        "input_trailing_silence_ms": 231,
+        "provider_metrics": [
+          {
+            "source": "livekit",
+            "type": "vad_metrics",
+            "label": "livekit.plugins.silero.vad.VAD",
+            "timestamp": 1797683695.0341241,
+            "idle_time": 1.0689602500060573,
+            "inference_duration_total": 0.023911291093099862,
+            "inference_count": 32,
+            "metadata": {
+              "model_name": "silero",
+              "model_provider": "ONNX"
+            }
+          },
+          {
+            "source": "livekit",
+            "type": "vad_metrics",
+            "label": "livekit.plugins.silero.vad.VAD",
+            "timestamp": 1797683696.0421288,
+            "idle_time": 2.0769598750048317,
+            "inference_duration_total": 0.021238710905890912,
+            "inference_count": 32,
+            "metadata": {
+              "model_name": "silero",
+              "model_provider": "ONNX"
+            }
+          },
+          {
+            "source": "livekit",
+            "type": "vad_metrics",
+            "label": "livekit.plugins.silero.vad.VAD",
+            "timestamp": 1797683697.089053,
+            "idle_time": 3.1238778330152854,
+            "inference_duration_total": 0.023515793989645317,
+            "inference_count": 32,
+            "metadata": {
+              "model_name": "silero",
+              "model_provider": "ONNX"
+            }
+          },
+          {
+            "source": "livekit",
+            "type": "vad_metrics",
+            "label": "livekit.plugins.silero.vad.VAD",
+            "timestamp": 1797683698.108522,
+            "idle_time": 4.1433411670150235,
+            "inference_duration_total": 0.030129542108625174,
+            "inference_count": 32,
+            "metadata": {
+              "model_name": "silero",
+              "model_provider": "ONNX"
+            }
+          },
+          {
+            "source": "livekit",
+            "type": "stt_metrics",
+            "label": "app.voice.stt_elevenlabs.ScribeLiveSTT",
+            "request_id": "",
+            "timestamp": 1797683698.983188,
+            "duration": 0.0,
+            "audio_duration": 4.94999999999999,
+            "streamed": true,
+            "metadata": {
+              "model_name": "scribe_v3_live",
+              "model_provider": "ElevenLabs"
+            }
+          },
+          {
+            "source": "livekit",
+            "type": "vad_metrics",
+            "label": "livekit.plugins.silero.vad.VAD",
+            "timestamp": 1797683699.1409001,
+            "idle_time": 5.175713500007987,
+            "inference_duration_total": 0.02910587500082329,
+            "inference_count": 32,
+            "metadata": {
+              "model_name": "silero",
+              "model_provider": "ONNX"
+            }
+          },
+          {
+            "source": "livekit",
+            "type": "vad_metrics",
+            "label": "livekit.plugins.silero.vad.VAD",
+            "timestamp": 1797683700.1379251,
+            "idle_time": 6.172732250008266,
+            "inference_duration_total": 0.04058337595779449,
+            "inference_count": 32,
+            "metadata": {
+              "model_name": "silero",
+              "model_provider": "ONNX"
+            }
+          },
+          {
+            "source": "livekit",
+            "type": "vad_metrics",
+            "label": "livekit.plugins.silero.vad.VAD",
+            "timestamp": 1797683701.1830149,
+            "idle_time": 7.217817000026116,
+            "inference_duration_total": 0.04705375008052215,
+            "inference_count": 32,
+            "metadata": {
+              "model_name": "silero",
+              "model_provider": "ONNX"
+            }
+          },
+          {
+            "source": "livekit",
+            "type": "vad_metrics",
+            "label": "livekit.plugins.silero.vad.VAD",
+            "timestamp": 1797683702.1843278,
+            "idle_time": 8.219124000024749,
+            "inference_duration_total": 0.016452377079986036,
+            "inference_count": 32,
+            "metadata": {
+              "model_name": "silero",
+              "model_provider": "ONNX"
+            }
+          },
+          {
+            "source": "livekit",
+            "type": "vad_metrics",
+            "label": "livekit.plugins.silero.vad.VAD",
+            "timestamp": 1797683703.234315,
+            "idle_time": 9.269105250015855,
+            "inference_duration_total": 0.014811291912337765,
+            "inference_count": 32,
+            "metadata": {
+              "model_name": "silero",
+              "model_provider": "ONNX"
+            }
+          },
+          {
+            "source": "livekit",
+            "type": "stt_metrics",
+            "label": "app.voice.stt_elevenlabs.ScribeLiveSTT",
+            "request_id": "",
+            "timestamp": 1797683704.03377,
+            "duration": 0.0,
+            "audio_duration": 5.04999999999999,
+            "streamed": true,
+            "metadata": {
+              "model_name": "scribe_v3_live",
+              "model_provider": "ElevenLabs"
+            }
+          },
+          {
+            "source": "livekit",
+            "type": "vad_metrics",
+            "label": "livekit.plugins.silero.vad.VAD",
+            "timestamp": 1797683704.2322571,
+            "idle_time": 0.8474205840029754,
+            "inference_duration_total": 0.016846745973452926,
+            "inference_count": 32,
+            "metadata": {
+              "model_name": "silero",
+              "model_provider": "ONNX"
+            }
+          },
+          {
+            "source": "livekit",
+            "type": "eot_inference_metrics",
+            "timestamp": 1797683704.267794,
+            "total_duration": 0.123,
+            "detection_delay": 0.184,
+            "prediction_duration": 0.12,
+            "metadata": {
+              "model_name": "turn-detector-v1",
+              "model_provider": "livekit"
+            }
+          },
+          {
+            "source": "livekit",
+            "type": "vad_metrics",
+            "label": "livekit.plugins.silero.vad.VAD",
+            "timestamp": 1797683705.412997,
+            "idle_time": 0.3772365000040736,
+            "inference_duration_total": 0.1374875009933021,
+            "inference_count": 32,
+            "metadata": {
+              "model_name": "silero",
+              "model_provider": "ONNX"
+            }
+          },
+          {
+            "source": "livekit",
+            "type": "vad_metrics",
+            "label": "livekit.plugins.silero.vad.VAD",
+            "timestamp": 1797683706.284102,
+            "idle_time": 1.2483365000225604,
+            "inference_duration_total": 0.021845127019332722,
+            "inference_count": 32,
+            "metadata": {
+              "model_name": "silero",
+              "model_provider": "ONNX"
+            }
+          },
+          {
+            "llm_ms": 2195,
+            "llm_calls": 1,
+            "tool_ms": 0,
+            "prompt_tokens": 543,
+            "completion_tokens": 72,
+            "cache_read": 4733,
+            "cache_write": 0,
+            "total_ms": 2196,
+            "stage": "COLLECTING_STAY_DETAILS",
+            "streamed": true
+          },
+          {
+            "source": "livekit",
+            "type": "vad_metrics",
+            "label": "livekit.plugins.silero.vad.VAD",
+            "timestamp": 1797683707.334075,
+            "idle_time": 2.298303625022527,
+            "inference_duration_total": 0.017468332953285426,
+            "inference_count": 32,
+            "metadata": {
+              "model_name": "silero",
+              "model_provider": "ONNX"
+            }
+          },
+          {
+            "source": "livekit",
+            "type": "eot_inference_metrics",
+            "timestamp": 1797683707.842284,
+            "total_duration": 0.107,
+            "detection_delay": 0.16,
+            "prediction_duration": 0.105,
+            "metadata": {
+              "model_name": "turn-detector-v1",
+              "model_provider": "livekit"
+            }
+          },
+          {
+            "source": "livekit",
+            "type": "eou_metrics",
+            "timestamp": 1797683707.9686568,
+            "end_of_utterance_delay": 0.6002118587493896,
+            "transcription_delay": 0.0,
+            "on_user_turn_completed_delay": 7.707974873483181e-06,
+            "speech_id": "speech_5d71c9512a5e",
+            "metadata": {
+              "model_name": "turn-detector-v1",
+              "model_provider": "livekit"
+            }
+          },
+          {
+            "source": "livekit",
+            "type": "vad_metrics",
+            "label": "livekit.plugins.silero.vad.VAD",
+            "timestamp": 1797683708.336446,
+            "idle_time": 0.4890354580129497,
+            "inference_duration_total": 0.024692084989510477,
+            "inference_count": 32,
+            "metadata": {
+              "model_name": "silero",
+              "model_provider": "ONNX"
+            }
+          },
+          {
+            "total_ms": 2,
+            "llm_ms": 0,
+            "llm_calls": 0,
+            "source": "direct_handoff",
+            "streamed": true
+          }
+        ],
+        "greeting_after_connect_ms": 6695,
+        "final_transcript_segments": [
+          "Okay.",
+          "Okay. But, uh, can you connect me with someone?"
+        ],
+        "transcript": "Okay.",
+        "reply": "I'm here to help you book. Which city interests you: Agartala for a city hotel, Cherrapunji for a mountain resort, or Coorg for a boutique villa?",
+        "text_ready_at": 1797683706.844824,
+        "reply_text_complete_at": 1797683707.315883,
+        "speech_end_at": 1797683707.0949802,
+        "speech_end_to_received_audio_ms": 1482,
+        "first_reply_audio_at": 1797683708.5767171,
+        "text_ready_to_received_audio_ms": 1732,
+        "audio_before_final_text_event_ms": -1261
+      },
+      {
+        "room": "cs-benchmark-a2d32854",
+        "expected": "Okay, okay. But, uh, can you connect me with someone?",
+        "stack": "elevenlabs/scribe_v3_live",
+        "input_trailing_silence_ms": 231,
+        "provider_metrics": [
+          {
+            "source": "livekit",
+            "type": "vad_metrics",
+            "label": "livekit.plugins.silero.vad.VAD",
+            "timestamp": 1797683717.1296709,
+            "idle_time": 1.0561159159988165,
+            "inference_duration_total": 0.01613762605120428,
+            "inference_count": 32,
+            "metadata": {
+              "model_name": "silero",
+              "model_provider": "ONNX"
+            }
+          },
+          {
+            "source": "livekit",
+            "type": "vad_metrics",
+            "label": "livekit.plugins.silero.vad.VAD",
+            "timestamp": 1797683718.131519,
+            "idle_time": 2.0579586249950808,
+            "inference_duration_total": 0.029435249918606132,
+            "inference_count": 32,
+            "metadata": {
+              "model_name": "silero",
+              "model_provider": "ONNX"
+            }
+          },
+          {
+            "source": "livekit",
+            "type": "vad_metrics",
+            "label": "livekit.plugins.silero.vad.VAD",
+            "timestamp": 1797683719.180769,
+            "idle_time": 3.1072024579916615,
+            "inference_duration_total": 0.019129208143567666,
+            "inference_count": 32,
+            "metadata": {
+              "model_name": "silero",
+              "model_provider": "ONNX"
+            }
+          },
+          {
+            "source": "livekit",
+            "type": "vad_metrics",
+            "label": "livekit.plugins.silero.vad.VAD",
+            "timestamp": 1797683720.1799629,
+            "idle_time": 4.1063910410157405,
+            "inference_duration_total": 0.02520587298204191,
+            "inference_count": 32,
+            "metadata": {
+              "model_name": "silero",
+              "model_provider": "ONNX"
+            }
+          },
+          {
+            "source": "livekit",
+            "type": "stt_metrics",
+            "label": "app.voice.stt_elevenlabs.ScribeLiveSTT",
+            "request_id": "",
+            "timestamp": 1797683721.07862,
+            "duration": 0.0,
+            "audio_duration": 4.94999999999999,
+            "streamed": true,
+            "metadata": {
+              "model_name": "scribe_v3_live",
+              "model_provider": "ElevenLabs"
+            }
+          },
+          {
+            "source": "livekit",
+            "type": "vad_metrics",
+            "label": "livekit.plugins.silero.vad.VAD",
+            "timestamp": 1797683721.231504,
+            "idle_time": 5.157925958017586,
+            "inference_duration_total": 0.023004123999271542,
+            "inference_count": 32,
+            "metadata": {
+              "model_name": "silero",
+              "model_provider": "ONNX"
+            }
+          },
+          {
+            "source": "livekit",
+            "type": "vad_metrics",
+            "label": "livekit.plugins.silero.vad.VAD",
+            "timestamp": 1797683722.23705,
+            "idle_time": 6.163466833007988,
+            "inference_duration_total": 0.026955706969602033,
+            "inference_count": 32,
+            "metadata": {
+              "model_name": "silero",
+              "model_provider": "ONNX"
+            }
+          },
+          {
+            "source": "livekit",
+            "type": "vad_metrics",
+            "label": "livekit.plugins.silero.vad.VAD",
+            "timestamp": 1797683723.279899,
+            "idle_time": 7.206309416011209,
+            "inference_duration_total": 0.0444959580199793,
+            "inference_count": 32,
+            "metadata": {
+              "model_name": "silero",
+              "model_provider": "ONNX"
+            }
+          },
+          {
+            "source": "livekit",
+            "type": "vad_metrics",
+            "label": "livekit.plugins.silero.vad.VAD",
+            "timestamp": 1797683724.279095,
+            "idle_time": 8.205499833013164,
+            "inference_duration_total": 0.018460379040334374,
+            "inference_count": 32,
+            "metadata": {
+              "model_name": "silero",
+              "model_provider": "ONNX"
+            }
+          },
+          {
+            "source": "livekit",
+            "type": "vad_metrics",
+            "label": "livekit.plugins.silero.vad.VAD",
+            "timestamp": 1797683725.345579,
+            "idle_time": 9.271978541015415,
+            "inference_duration_total": 0.026100041955942288,
+            "inference_count": 32,
+            "metadata": {
+              "model_name": "silero",
+              "model_provider": "ONNX"
+            }
+          },
+          {
+            "source": "livekit",
+            "type": "stt_metrics",
+            "label": "app.voice.stt_elevenlabs.ScribeLiveSTT",
+            "request_id": "",
+            "timestamp": 1797683726.079774,
+            "duration": 0.0,
+            "audio_duration": 4.99999999999999,
+            "streamed": true,
+            "metadata": {
+              "model_name": "scribe_v3_live",
+              "model_provider": "ElevenLabs"
+            }
+          },
+          {
+            "source": "livekit",
+            "type": "vad_metrics",
+            "label": "livekit.plugins.silero.vad.VAD",
+            "timestamp": 1797683726.3390348,
+            "idle_time": 10.265428415994393,
+            "inference_duration_total": 0.04246049892390147,
+            "inference_count": 32,
+            "metadata": {
+              "model_name": "silero",
+              "model_provider": "ONNX"
+            }
+          },
+          {
+            "source": "livekit",
+            "type": "vad_metrics",
+            "label": "livekit.plugins.silero.vad.VAD",
+            "timestamp": 1797683727.37957,
+            "idle_time": 0.04897583302226849,
+            "inference_duration_total": 0.03311558414134197,
+            "inference_count": 32,
+            "metadata": {
+              "model_name": "silero",
+              "model_provider": "ONNX"
+            }
+          },
+          {
+            "source": "livekit",
+            "type": "eot_inference_metrics",
+            "timestamp": 1797683727.4006028,
+            "total_duration": 0.109,
+            "detection_delay": 0.169,
+            "prediction_duration": 0.107,
+            "metadata": {
+              "model_name": "turn-detector-v1",
+              "model_provider": "livekit"
+            }
+          },
+          {
+            "source": "livekit",
+            "type": "vad_metrics",
+            "label": "livekit.plugins.silero.vad.VAD",
+            "timestamp": 1797683728.382933,
+            "idle_time": 0.2519576659833547,
+            "inference_duration_total": 0.018203000945504755,
+            "inference_count": 32,
+            "metadata": {
+              "model_name": "silero",
+              "model_provider": "ONNX"
+            }
+          },
+          {
+            "source": "livekit",
+            "type": "vad_metrics",
+            "label": "livekit.plugins.silero.vad.VAD",
+            "timestamp": 1797683729.429044,
+            "idle_time": 1.2980624999909196,
+            "inference_duration_total": 0.019188123056665063,
+            "inference_count": 32,
+            "metadata": {
+              "model_name": "silero",
+              "model_provider": "ONNX"
+            }
+          },
+          {
+            "llm_ms": 2012,
+            "llm_calls": 1,
+            "tool_ms": 0,
+            "prompt_tokens": 543,
+            "completion_tokens": 64,
+            "cache_read": 4733,
+            "cache_write": 0,
+            "total_ms": 2012,
+            "stage": "COLLECTING_STAY_DETAILS",
+            "streamed": true
+          },
+          {
+            "source": "livekit",
+            "type": "vad_metrics",
+            "label": "livekit.plugins.silero.vad.VAD",
+            "timestamp": 1797683730.430212,
+            "idle_time": 2.2992252909753006,
+            "inference_duration_total": 0.01620320594520308,
+            "inference_count": 32,
+            "metadata": {
+              "model_name": "silero",
+              "model_provider": "ONNX"
+            }
+          },
+          {
+            "source": "livekit",
+            "type": "eot_inference_metrics",
+            "timestamp": 1797683730.8873432,
+            "total_duration": 0.106,
+            "detection_delay": 0.208,
+            "prediction_duration": 0.104,
+            "metadata": {
+              "model_name": "turn-detector-v1",
+              "model_provider": "livekit"
+            }
+          },
+          {
+            "source": "livekit",
+            "type": "eou_metrics",
+            "timestamp": 1797683731.00139,
+            "end_of_utterance_delay": 0.6008858680725098,
+            "transcription_delay": 0.0,
+            "on_user_turn_completed_delay": 7.333001121878624e-06,
+            "speech_id": "speech_fe7065c8759b",
+            "metadata": {
+              "model_name": "turn-detector-v1",
+              "model_provider": "livekit"
+            }
+          },
+          {
+            "source": "livekit",
+            "type": "stt_metrics",
+            "label": "app.voice.stt_elevenlabs.ScribeLiveSTT",
+            "request_id": "",
+            "timestamp": 1797683731.1382852,
+            "duration": 0.0,
+            "audio_duration": 5.04999999999999,
+            "streamed": true,
+            "metadata": {
+              "model_name": "scribe_v3_live",
+              "model_provider": "ElevenLabs"
+            }
+          },
+          {
+            "source": "livekit",
+            "type": "vad_metrics",
+            "label": "livekit.plugins.silero.vad.VAD",
+            "timestamp": 1797683731.479122,
+            "idle_time": 0.5993825000186916,
+            "inference_duration_total": 0.016516584990313277,
+            "inference_count": 32,
+            "metadata": {
+              "model_name": "silero",
+              "model_provider": "ONNX"
+            }
+          }
+        ],
+        "greeting_after_connect_ms": 8544,
+        "final_transcript_segments": [
+          "Okay.",
+          "Okay. But, uh, can you connect me with someone?"
+        ],
+        "transcript": "Okay.",
+        "reply": "Which city interests you: Agartala for a city hotel, Cherrapunji for a mountain resort, or Coorg for a boutique villa?",
+        "text_ready_at": 1797683730.107147,
+        "reply_text_complete_at": 1797683730.1928902,
+        "speech_end_at": 1797683730.0981061,
+        "speech_end_to_received_audio_ms": 1157,
+        "first_reply_audio_at": 1797683731.2553039,
+        "text_ready_to_received_audio_ms": 1148,
+        "audio_before_final_text_event_ms": -1062
+      }
+    ]
+  },
+  "clean_request": {
+    "summary": {
+      "runs": 1,
+      "successful_audio_runs": 1,
+      "median_speech_end_to_audio_ms": 1183,
+      "min_ms": 1183,
+      "max_ms": 1183
+    },
+    "trials": [
+      {
+        "room": "cs-benchmark-81c53ee1",
+        "expected": "Can you connect me with someone?",
+        "stack": "elevenlabs/scribe_v3_live",
+        "input_trailing_silence_ms": 239,
+        "provider_metrics": [
+          {
+            "source": "livekit",
+            "type": "vad_metrics",
+            "label": "livekit.plugins.silero.vad.VAD",
+            "timestamp": 1797683771.7362711,
+            "idle_time": 1.0558152089943178,
+            "inference_duration_total": 0.08765387599123642,
+            "inference_count": 32,
+            "metadata": {
+              "model_name": "silero",
+              "model_provider": "ONNX"
+            }
+          },
+          {
+            "source": "livekit",
+            "type": "vad_metrics",
+            "label": "livekit.plugins.silero.vad.VAD",
+            "timestamp": 1797683772.855432,
+            "idle_time": 2.1749690840078983,
+            "inference_duration_total": 0.5829081689880695,
+            "inference_count": 32,
+            "metadata": {
+              "model_name": "silero",
+              "model_provider": "ONNX"
+            }
+          },
+          {
+            "source": "livekit",
+            "type": "vad_metrics",
+            "label": "livekit.plugins.silero.vad.VAD",
+            "timestamp": 1797683773.8198888,
+            "idle_time": 3.1394209589925595,
+            "inference_duration_total": 0.030072253051912412,
+            "inference_count": 32,
+            "metadata": {
+              "model_name": "silero",
+              "model_provider": "ONNX"
+            }
+          },
+          {
+            "source": "livekit",
+            "type": "vad_metrics",
+            "label": "livekit.plugins.silero.vad.VAD",
+            "timestamp": 1797683774.7852921,
+            "idle_time": 4.104818333988078,
+            "inference_duration_total": 0.020653797051636502,
+            "inference_count": 32,
+            "metadata": {
+              "model_name": "silero",
+              "model_provider": "ONNX"
+            }
+          },
+          {
+            "source": "livekit",
+            "type": "stt_metrics",
+            "label": "app.voice.stt_elevenlabs.ScribeLiveSTT",
+            "request_id": "",
+            "timestamp": 1797683775.684774,
+            "duration": 0.0,
+            "audio_duration": 4.94999999999999,
+            "streamed": true,
+            "metadata": {
+              "model_name": "scribe_v3_live",
+              "model_provider": "ElevenLabs"
+            }
+          },
+          {
+            "source": "livekit",
+            "type": "vad_metrics",
+            "label": "livekit.plugins.silero.vad.VAD",
+            "timestamp": 1797683775.836373,
+            "idle_time": 5.155893458984792,
+            "inference_duration_total": 0.02025320805842057,
+            "inference_count": 32,
+            "metadata": {
+              "model_name": "silero",
+              "model_provider": "ONNX"
+            }
+          },
+          {
+            "source": "livekit",
+            "type": "vad_metrics",
+            "label": "livekit.plugins.silero.vad.VAD",
+            "timestamp": 1797683776.8379788,
+            "idle_time": 6.157493916980457,
+            "inference_duration_total": 0.018378083885181695,
+            "inference_count": 32,
+            "metadata": {
+              "model_name": "silero",
+              "model_provider": "ONNX"
+            }
+          },
+          {
+            "source": "livekit",
+            "type": "vad_metrics",
+            "label": "livekit.plugins.silero.vad.VAD",
+            "timestamp": 1797683777.885781,
+            "idle_time": 7.205290041980334,
+            "inference_duration_total": 0.020305372105212882,
+            "inference_count": 32,
+            "metadata": {
+              "model_name": "silero",
+              "model_provider": "ONNX"
+            }
+          },
+          {
+            "source": "livekit",
+            "type": "vad_metrics",
+            "label": "livekit.plugins.silero.vad.VAD",
+            "timestamp": 1797683778.8858619,
+            "idle_time": 8.205365959001938,
+            "inference_duration_total": 0.01333537299069576,
+            "inference_count": 32,
+            "metadata": {
+              "model_name": "silero",
+              "model_provider": "ONNX"
+            }
+          },
+          {
+            "source": "livekit",
+            "type": "vad_metrics",
+            "label": "livekit.plugins.silero.vad.VAD",
+            "timestamp": 1797683779.9353752,
+            "idle_time": 9.254872916993918,
+            "inference_duration_total": 0.02915658598067239,
+            "inference_count": 32,
+            "metadata": {
+              "model_name": "silero",
+              "model_provider": "ONNX"
+            }
+          },
+          {
+            "source": "livekit",
+            "type": "stt_metrics",
+            "label": "app.voice.stt_elevenlabs.ScribeLiveSTT",
+            "request_id": "",
+            "timestamp": 1797683780.685302,
+            "duration": 0.0,
+            "audio_duration": 4.99999999999999,
+            "streamed": true,
+            "metadata": {
+              "model_name": "scribe_v3_live",
+              "model_provider": "ElevenLabs"
+            }
+          },
+          {
+            "source": "livekit",
+            "type": "vad_metrics",
+            "label": "livekit.plugins.silero.vad.VAD",
+            "timestamp": 1797683780.940717,
+            "idle_time": 10.260209083993686,
+            "inference_duration_total": 0.0329728331125807,
+            "inference_count": 32,
+            "metadata": {
+              "model_name": "silero",
+              "model_provider": "ONNX"
+            }
+          },
+          {
+            "source": "livekit",
+            "type": "vad_metrics",
+            "label": "livekit.plugins.silero.vad.VAD",
+            "timestamp": 1797683781.9862778,
+            "idle_time": 0.9995445419917814,
+            "inference_duration_total": 0.05539691395824775,
+            "inference_count": 32,
+            "metadata": {
+              "model_name": "silero",
+              "model_provider": "ONNX"
+            }
+          },
+          {
+            "source": "livekit",
+            "type": "eot_inference_metrics",
+            "timestamp": 1797683782.7090619,
+            "total_duration": 0.117,
+            "detection_delay": 0.175,
+            "prediction_duration": 0.115,
+            "metadata": {
+              "model_name": "turn-detector-v1",
+              "model_provider": "livekit"
+            }
+          },
+          {
+            "source": "livekit",
+            "type": "vad_metrics",
+            "label": "livekit.plugins.silero.vad.VAD",
+            "timestamp": 1797683783.016872,
+            "idle_time": 0.2785514580027666,
+            "inference_duration_total": 0.03563321102410555,
+            "inference_count": 32,
+            "metadata": {
+              "model_name": "silero",
+              "model_provider": "ONNX"
+            }
+          }
+        ],
+        "greeting_after_connect_ms": 5396,
+        "speech_end_at": 1797683781.9790235,
+        "final_transcript_segments": [
+          "Can you connect me with someone?"
+        ],
+        "transcript": "Can you connect me with someone?",
+        "speech_end_to_final_transcript_ms": 995,
+        "assistant_text_events": [
+          {
+            "text": "I've sent your request and conversation details to our duty manager.",
+            "at": 1797683783.032185
+          }
+        ],
+        "reply": "I've sent your request and conversation details to our duty manager.",
+        "text_ready_at": 1797683782.976772,
+        "reply_text_complete_at": 1797683783.032185,
+        "speech_end_to_received_audio_ms": 1183,
+        "first_reply_audio_at": 1797683783.162017,
+        "text_ready_to_received_audio_ms": 185,
+        "audio_before_final_text_event_ms": -130
+      }
+    ]
+  },
+  "handoff_verification": {
+    "one_queued_record_per_test_room": true,
+    "test_record_count": 3
+  }
+}

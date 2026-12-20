@@ -40,32 +40,21 @@ class VoiceTuning:
     vad_activation_threshold: float = 0.35
     allow_interruptions: bool = True
     min_interruption_duration: float = 0.15
-    # The final STT fragment can arrive roughly 0.4s after LiveKit's EOU
-    # callback on a slow/pausing caller. Keep the turn open long enough for it.
+    # Keep local endpointing above Scribe's 400ms commit threshold; retain the
+    # longer uncertain-turn ceiling for callers pausing mid-thought.
     min_endpointing_delay: float = 0.6
-    # When the turn-detector model isn't confident the guest has finished
-    # (end_of_turn_probability under threshold — common with a trailing short
-    # phrase or filler word), it falls all the way back to this ceiling before
-    # committing the turn and letting the agent speak — measured at a full 6s
-    # of dead air even though our own reply was already generated in ~2s.
-    # Real calls show this "not confident" branch is the COMMON case here
-    # (observed probabilities 0.36 and 0.56 vs a 0.56 threshold), so this
-    # value dominates perceived latency far more than min_endpointing_delay.
-    # 0.8s gives a caller room to think or add the second half of a date after
-    # a short pause without creating the old multi-second dead-air behaviour.
+    # Do not shorten the uncertain-turn window alongside the normal threshold.
     max_endpointing_delay: float = 1.1
-    # Keep the transcript in English; keyterms supply Indian hospitality names
-    # without changing how the guest's words are displayed.
+    # Recognition language only; the transcript is not corrected or rewritten.
     stt_language: str = os.getenv("STT_LANGUAGE", "en-US")
+    stt_multilingual: bool = os.getenv("STT_MULTILINGUAL", "true").lower() in {"true", "1", "yes"}
+    stt_secondary_languages: tuple[str, ...] = tuple(
+        code.strip() for code in os.getenv("STT_SECONDARY_LANGUAGES", "hi").split(",") if code.strip()
+    )
 
 
 # The single place to tune turn-taking/barge-in behaviour.
 TUNING = VoiceTuning()
-
-TRANSCRIPTION_KEYTERMS = [
-    "Mehman", "Polo Villas", "Agartala", "Cherrapunji", "Coorg",
-    "Northeast", "North East",
-]
 
 # Friendly ElevenLabs voice names → their public voice IDs. The plugin needs an
 # ID, not a name, so map the common ones and pass through anything that already
@@ -84,20 +73,45 @@ def _resolve_voice_id(value: str) -> str:
     return v  # assume it's already an ElevenLabs voice ID
 
 
-def build_stt():
-    """Streaming Deepgram Nova-3 with fast endpointing and canonical keyterms."""
+def build_stt(*, session_id: str | None = None):
+    """Preserve provider words, with no hints, replacements, or cleanup."""
+    if settings.stt_provider == "elevenlabs":
+        from app.voice.stt_elevenlabs import ScribeLiveSTT
+        from app.voice.orchestrator import prefetch_voice_reply
+        from app.voice.speculation import PREFETCH
+        return ScribeLiveSTT(
+            model=settings.stt_model,
+            api_key=settings.elevenlabs_api_key,
+            language_code=TUNING.stt_language.split("-")[0],
+            no_verbatim=False,
+            include_timestamps=True,
+            semantic_turns=settings.stt_model == "scribe_v3_live",
+            multilingual=TUNING.stt_multilingual and settings.stt_model == "scribe_v3_live",
+            secondary_languages=TUNING.stt_secondary_languages,
+            on_preflight=(lambda text: prefetch_voice_reply(session_id, text)) if session_id else None,
+            on_resumed=(lambda: PREFETCH.cancel(session_id)) if session_id else None,
+            # Semantic completion ends ordinary turns; silence is only a fallback
+            # for unfinished thoughts/numbers, preserving pauses within a phrase.
+            server_vad={"vad_silence_threshold_secs": 0.8,
+                        "min_speech_duration_ms": 100,
+                        "min_silence_duration_ms": 100},
+        )
+    if settings.stt_provider != "deepgram":
+        raise ValueError(f"Unsupported STT provider: {settings.stt_provider}")
     from livekit.plugins import deepgram
     kw = {
         "model": settings.stt_model,
         "language": TUNING.stt_language,
         "detect_language": False,
         "interim_results": True,
-        "smart_format": True,
-        "numerals": True,
+        "smart_format": False,
+        "numerals": False,
+        "punctuate": False,
+        "filler_words": True,
+        "profanity_filter": False,
         "no_delay": True,
         # 25ms split normal micro-pauses into incomplete "final" turns.
         "endpointing_ms": 450,
-        "keyterm": TRANSCRIPTION_KEYTERMS,
     }
     if settings.deepgram_api_key:
         kw["api_key"] = settings.deepgram_api_key
@@ -116,21 +130,24 @@ def build_tts():
     conversational acknowledgements, which otherwise sit below ElevenLabs'
     50-character chunk minimum until the full answer arrives."""
     from livekit.plugins import elevenlabs
+    from app.voice.streaming_tts import EagerSentenceTokenizer, StreamingTTS
     kw = {
         "model": settings.tts_model,
         "voice_id": _resolve_voice_id(settings.tts_voice_id),
         # English text with Hindi phonetics gives names, places, dates, and
         # amenities a natural Indian English delivery.
         "language": "hi",
-        "apply_language_text_normalization": True,
+        # ElevenLabs rejects language-specific normalization for Hindi.
+        "apply_language_text_normalization": False,
         "voice_settings": elevenlabs.VoiceSettings(
             stability=0.45, similarity_boost=0.8, style=0.15,
             speed=min(1.2, max(0.8, settings.tts_speed)), use_speaker_boost=True),
         "auto_mode": True,
+        "word_tokenizer": EagerSentenceTokenizer(),
     }
     if settings.elevenlabs_api_key:
         kw["api_key"] = settings.elevenlabs_api_key
-    return elevenlabs.TTS(**kw)
+    return StreamingTTS(**kw)
 
 
 def build_llm():
@@ -140,7 +157,11 @@ def build_llm():
 
     Claude Haiku here too, so the plumbing and the brain never disagree."""
     from livekit.plugins import anthropic
-    kw = {"model": llm_claude.CLAUDE_MODEL}
+    from anthropic import AsyncAnthropic
+    # Let the SDK choose its own compatible HTTP transport. The plugin's
+    # explicit httpx client is incompatible with SDK versions using httpx2.
+    kw = {"model": llm_claude.CLAUDE_MODEL,
+          "client": AsyncAnthropic(api_key=settings.anthropic_api_key, max_retries=0)}
     if settings.anthropic_api_key:
         kw["api_key"] = settings.anthropic_api_key
     return anthropic.LLM(**kw)
@@ -194,7 +215,7 @@ def realtime_turn_detection():
 def describe() -> dict[str, str]:
     """Human-readable summary of the active stack for logs / the dashboard."""
     return {
-        "stt": f"deepgram/{settings.stt_model}",
+        "stt": f"{settings.stt_provider}/{settings.stt_model}",
         "tts": f"elevenlabs/{settings.tts_model}:{settings.tts_voice_id}",
         "llm": llm_claude.describe(),
         "vad": settings.vad_provider,
