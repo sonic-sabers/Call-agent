@@ -77,3 +77,12 @@ test('caller silence triggers follow-ups at 10s and 20s, then a goodbye and hang
     now += 9000; c.tickSilence(); assert.equal(texts().length, 3);
   } finally { Date.now = realNow; c.cleanup(); }
 });
+test('record_escalation posts name, email and issue to the escalation endpoint', async () => {
+  const posts = [];
+  const {c, sent} = call(async (url, body) => { if (!url.endsWith('/debug')) posts.push({url, body}); return {saved: true}; });
+  await c.handle({type: 'response.event', event_id: 'esc1', event: {type: 'response.output_item.done',
+    item: {type: 'function_call', call_id: 'e1', name: 'record_escalation', arguments: '{"name":"Asha","email":"a@b.co","issue":"refund"}'}}});
+  assert.equal(posts[0].url, '/housr/realtime/housr-test/escalation');
+  assert.equal(posts[0].body.email, 'a@b.co');
+  assert.equal(JSON.parse(sent[0].item.output).saved, true);
+});

@@ -43,7 +43,7 @@ def test_direct_live_payload_and_secret_isolation(client, monkeypatch):
         assert session['speech_eagerness'] == 'medium' and session['idle_timeout_s'] == 45
         backend = session['delegation']['responses']
         assert backend['model'] == live.BACKEND_MODEL and not backend['parallel_tool_calls']
-        assert {t.get('name', t['type']) for t in backend['tools']} == {'web_search', 'save_requirements', 'record_opt_out'}
+        assert {t.get('name', t['type']) for t in backend['tools']} == {'web_search', 'save_requirements', 'record_opt_out', 'record_escalation'}
         return httpx.Response(201, json={'session': {'id': 'live_opaque', 'secret': 'hidden'},
             'transport': {'sdp': 'answer', 'type': 'webrtc'}})
     mock_live(monkeypatch, handler)
@@ -112,3 +112,29 @@ def test_every_listing_has_seeded_hub_distances_in_live_prompt():
     assert len(block.splitlines()) == len(agent.PROPERTIES)
     assert 'Secunderabad station' in block and 'Delhi Airport T3' in block and 'Majestic' in block
     assert 'DISTANCES in km' in realtime.INSTRUCTIONS
+
+
+def test_backend_prompt_carries_the_spec_flows():
+    from app.housr import realtime
+    text = realtime.INSTRUCTIONS
+    for needle in ('SHORT STAY', 'TRIAL / SHORT STAYS', '25% off', 'housrstays.com', '9711971157',
+                   'REFUND / DEPOSIT COMPLAINT', 'customersupport@housr.in', 'WHEN ALL ARE ANSWERED',
+                   'MAINTENANCE / APP', 'OUT OF SCOPE'):
+        assert needle in text, needle
+
+
+def test_escalation_details_are_saved_and_validated(client):
+    sid, _ = connect_path(client)
+    url = f'/housr/realtime/{sid}/escalation'
+    assert client.post(url, json={'name': 'Asha', 'email': 'not-an-email', 'issue': 'refund'}).status_code == 422
+    ok = client.post(url, json={'name': 'Asha Rao', 'email': 'asha@example.com', 'issue': 'Deposit pending'})
+    assert ok.json() == {'saved': True}
+    doc = client.get('/housr/sessions/' + sid).json()
+    assert doc['escalation']['email'] == 'asha@example.com' and doc['escalation']['issue'] == 'Deposit pending'
+
+
+def test_live_session_offers_the_escalation_tool():
+    from app.housr import live
+    doc = {'fields': {}}
+    names = [t.get('name') or t['type'] for t in live.session_config(doc)['delegation']['responses']['tools']]
+    assert 'record_escalation' in names

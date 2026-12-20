@@ -53,6 +53,12 @@ class RealtimeFieldsIn(BaseModel):
     language: Literal["en", "hi"] = "en"
 
 
+class EscalationIn(BaseModel):
+    name: str = Field(min_length=1, max_length=100)
+    email: str = Field(pattern=r"^[^@\s]+@[^@\s]+\.[^@\s]+$", max_length=200)
+    issue: str = Field(min_length=1, max_length=500)
+
+
 class RealtimeEventIn(BaseModel):
     role: Literal["user", "assistant"]
     text: str = Field(min_length=1, max_length=8000)
@@ -139,6 +145,18 @@ async def realtime_fields(session_id: str, body: RealtimeFieldsIn):
     async with agent._LOCKS.setdefault(session_id, asyncio.Lock()):
         return realtime.save_requirements(realtime_doc(session_id), body.fields,
             preferences_answered=body.preferences_answered, language=body.language)
+
+
+@router.post("/realtime/{session_id}/escalation")
+async def realtime_escalation(session_id: str, body: EscalationIn):
+    """Save the details a human needs to follow up (name, email, issue) on this call."""
+    from datetime import datetime, timezone
+    async with agent._LOCKS.setdefault(session_id, asyncio.Lock()):
+        doc = realtime_doc(session_id)
+        doc["escalation"] = {**body.model_dump(), "at": datetime.now(timezone.utc).isoformat()}
+        doc["intent"] = "human"
+        agent.save(doc)
+    return {"saved": True}
 
 
 @router.post("/realtime/{session_id}/events")

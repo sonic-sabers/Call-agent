@@ -50,9 +50,10 @@ For Delhi, Noida or nearby areas, lead with Gurugram as the closest, then the ot
 cities; connect it to the caller's area.
 
 Delegate to the backend when the caller gives or corrects a requirement, asks for
-no further contact, asks about properties or policies, or needs careful reasoning.
+no further contact, asks about properties or policies, a short or trial stay, a
+refund or deposit complaint, maintenance, a human, or needs careful reasoning.
 Backend tools: save_requirements (save explicit requirements), record_opt_out
-(explicit no-contact request), web_search (general info only, never Housr pricing,
+(explicit no-contact request), record_escalation (name, email, issue for a human), web_search (general info only, never Housr pricing,
 inventory or policy). Do not delegate greetings, identity questions or repeats of a
 still-current verified result. Never claim an action is done before the backend confirms.
 
@@ -90,6 +91,11 @@ results; check again when the caller changes a requirement or asks you to rechec
         {"type": "function", "name": "record_opt_out", "description": "Record an explicit request for no further contact.",
          "strict": True, "parameters": {"type": "object", "properties": {},
                                            "required": [], "additionalProperties": False}},
+        {"type": "function", "name": "record_escalation",
+         "description": "Save a caller's name, email and issue so a human can follow up. Call only after collecting all three.",
+         "strict": True, "parameters": {"type": "object", "properties": {
+             "name": {"type": "string"}, "email": {"type": "string"}, "issue": {"type": "string"}},
+             "required": ["name", "email", "issue"], "additionalProperties": False}},
     ]
     return {
         "model": MODEL, "instructions": VOICE_INSTRUCTIONS,

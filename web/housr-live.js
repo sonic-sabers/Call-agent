@@ -153,6 +153,7 @@ class HousrLiveCall {
           const args = JSON.parse(item.arguments);
           if (item.name === "save_requirements") output = await this.post(base + "/requirements", args);
           else if (item.name === "record_opt_out") output = await this.post(base + "/opt-out", {});
+          else if (item.name === "record_escalation") output = await this.post(base + "/escalation", args);
           else output = {saved: false, reason: "Unknown tool"};
         } catch { output = {saved: false, reason: "Validation or connection error. Do not claim the details were saved."}; }
         this.calls.set(item.call_id, output);
