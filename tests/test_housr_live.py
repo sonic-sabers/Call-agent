@@ -43,7 +43,7 @@ def test_direct_live_payload_and_secret_isolation(client, monkeypatch):
         assert session['speech_eagerness'] == 'medium' and session['idle_timeout_s'] == 45
         backend = session['delegation']['responses']
         assert backend['model'] == live.BACKEND_MODEL and not backend['parallel_tool_calls']
-        assert {t.get('name', t['type']) for t in backend['tools']} == {'web_search', 'save_requirements', 'record_opt_out', 'record_escalation'}
+        assert {t.get('name', t['type']) for t in backend['tools']} == {'web_search', 'save_requirements', 'record_opt_out', 'record_escalation', 'search_listings', 'get_distances', 'record_short_stay', 'record_complaint'}
         return httpx.Response(201, json={'session': {'id': 'live_opaque', 'secret': 'hidden'},
             'transport': {'sdp': 'answer', 'type': 'webrtc'}})
     mock_live(monkeypatch, handler)
@@ -111,7 +111,7 @@ def test_every_listing_has_seeded_hub_distances_in_live_prompt():
     block = realtime.nearby_block()
     assert len(block.splitlines()) == len(agent.PROPERTIES)
     assert 'Secunderabad station' in block and 'Delhi Airport T3' in block and 'Majestic' in block
-    assert 'DISTANCES in km' in realtime.INSTRUCTIONS
+    assert 'get_distances' in realtime.INSTRUCTIONS and 'DISTANCES in km' not in realtime.INSTRUCTIONS
 
 
 def test_backend_prompt_carries_the_spec_flows():
@@ -138,3 +138,43 @@ def test_live_session_offers_the_escalation_tool():
     doc = {'fields': {}}
     names = [t.get('name') or t['type'] for t in live.session_config(doc)['delegation']['responses']['tools']]
     assert 'record_escalation' in names
+
+
+def test_room_types_by_city_reach_both_prompts():
+    from app.housr import live, realtime
+    block = realtime.room_types_block()
+    assert '4 BHK (Homes South City 1)' in block and '3 BHK (Rushikonda 30)' in block
+    assert 'ROOM TYPES BY CITY' in realtime.INSTRUCTIONS and 'QUALIFICATION FLOW' in live.VOICE_INSTRUCTIONS
+
+
+def test_live_tools_find_listings_and_distances():
+    from app.housr import live_tools
+    four = live_tools.search_listings(city='Gurugram', room_type='4 BHK')
+    assert four['found'] and four['listings'][0]['name'] == 'Housr Homes South City 1'
+    pivot = live_tools.search_listings(city='Vizag', room_type='4 BHK')
+    assert not pivot['found'] and pivot['offered_elsewhere'][0]['city'] == 'Gurugram'
+    assert live_tools.search_listings(city='Agartala')['reason'] == 'city_not_covered'
+    dist = live_tools.get_distances('Housr Benson', 'airport')
+    assert dist['found'] and dist['distances'][0]['name'].startswith('Kempegowda') and dist['distances'][0]['km'] == 27.7
+    assert live_tools.get_distances('Nowhere Place')['found'] is False
+
+
+def test_tool_endpoint_runs_lookups_saves_and_rejects_unknown(client):
+    sid, _ = connect_path(client)
+    base = f'/housr/realtime/{sid}/tools/'
+    hit = client.post(base + 'search_listings', json={'arguments': {'city': 'Hyderabad', 'area': '', 'room_type': 'Studio', 'product': ''}})
+    assert hit.status_code == 200 and hit.json()['found']
+    stay = client.post(base + 'record_short_stay', json={'arguments': {'city': 'Pune', 'dates': '12-14 Jan', 'guests': '2'}})
+    assert stay.json()['saved'] and '9711971157' in stay.json()['next']
+    complaint = client.post(base + 'record_complaint', json={'arguments': {'kind': 'refund', 'details': 'deposit pending'}})
+    assert 'customersupport@housr.in' in complaint.json()['next']
+    doc = client.get('/housr/sessions/' + sid).json()
+    assert doc['short_stay']['dates'] == '12-14 Jan' and doc['complaints'][0]['kind'] == 'refund'
+    assert client.post(base + 'bogus', json={'arguments': {}}).status_code == 404
+    assert client.post(base + 'get_distances', json={'arguments': {'wrong': 'x'}}).status_code == 422
+
+
+def test_search_listings_returns_every_area_including_hebbal():
+    from app.housr import live_tools
+    areas = {a['area'] for a in live_tools.search_listings(city='Bangalore')['all_areas']}
+    assert {'Hebbal', 'Koramangala', 'HSR Layout', 'Marathahalli', 'Indiranagar', 'Domlur'} <= areas

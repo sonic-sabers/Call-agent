@@ -86,3 +86,13 @@ test('record_escalation posts name, email and issue to the escalation endpoint',
   assert.equal(posts[0].body.email, 'a@b.co');
   assert.equal(JSON.parse(sent[0].item.output).saved, true);
 });
+
+test('server tools are routed to the tools endpoint with their arguments', async () => {
+  const posts = [];
+  const {c, sent} = call(async (url, body) => { if (!url.endsWith('/debug')) posts.push({url, body}); return {found: true}; });
+  await c.handle({type: 'response.event', event_id: 't1', event: {type: 'response.output_item.done',
+    item: {type: 'function_call', call_id: 'k1', name: 'get_distances', arguments: '{"listing":"Benson","place":"airport"}'}}});
+  assert.equal(posts[0].url, '/housr/realtime/housr-test/tools/get_distances');
+  assert.equal(JSON.stringify(posts[0].body), JSON.stringify({arguments: {listing: 'Benson', place: 'airport'}}));
+  assert.equal(JSON.parse(sent[0].item.output).found, true);
+});

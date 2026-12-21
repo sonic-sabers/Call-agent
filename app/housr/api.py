@@ -159,6 +159,29 @@ async def realtime_escalation(session_id: str, body: EscalationIn):
     return {"saved": True}
 
 
+class ToolIn(BaseModel):
+    arguments: dict[str, str] = Field(default_factory=dict, max_length=8)
+
+
+@router.post("/realtime/{session_id}/tools/{name}")
+async def realtime_tool(session_id: str, name: str, body: ToolIn):
+    """Run one of the GPT-Live backend tools and return its result for the model."""
+    from app.housr import live_tools
+    args = {k: v[:300] for k, v in body.arguments.items()}
+    lookups = {"search_listings": live_tools.search_listings, "get_distances": live_tools.get_distances}
+    saves = {"record_short_stay": live_tools.record_short_stay, "record_complaint": live_tools.record_complaint}
+    try:
+        if name in lookups:
+            realtime_doc(session_id)
+            return lookups[name](**args)
+        if name in saves:
+            async with agent._LOCKS.setdefault(session_id, asyncio.Lock()):
+                return saves[name](realtime_doc(session_id), **args)
+    except TypeError as exc:
+        raise HTTPException(422, "Invalid tool arguments") from exc
+    raise HTTPException(404, "Unknown tool")
+
+
 @router.post("/realtime/{session_id}/events")
 async def realtime_event(session_id: str, body: RealtimeEventIn):
     from app.housr import realtime

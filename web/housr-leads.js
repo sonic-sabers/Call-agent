@@ -1,7 +1,8 @@
 "use strict";
 const $ = id => document.getElementById(id);
 function detail(doc) {
-  $("summary").textContent = doc.summary;
+  const esc = doc.escalation;
+  $("summary").textContent = (esc ? `FOLLOW-UP NEEDED: ${esc.name}, ${esc.email}, "${esc.issue}". ` : "") + doc.summary;
   $("fields").replaceChildren();
   for (const [key,value] of Object.entries(doc.fields)) {
     const row=document.createElement("div"),term=document.createElement("dt"),text=document.createElement("dd");
@@ -27,7 +28,7 @@ async function load() {
     $("leads").replaceChildren();
     for (const doc of leads) {
       const row=document.createElement("tr");
-      for (const text of [doc.city+(doc.fields.area ? " / "+doc.fields.area : ""),doc.fields.room_type || doc.intent,`${doc.source} / ${doc.line.virtual_number}`,`${doc.score}/100 · ${doc.label}`,new Date(doc.updated_at).toLocaleString()]) {
+      for (const text of [doc.city+(doc.fields.area ? " / "+doc.fields.area : ""),(doc.escalation ? "Follow-up needed \u00b7 " : "") + (doc.fields.room_type || doc.intent),`${doc.source} / ${doc.line.virtual_number}`,`${doc.score}/100 · ${doc.label}`,new Date(doc.updated_at).toLocaleString()]) {
         const cell=document.createElement("td");cell.textContent=text;row.append(cell);
       }
       const cell=document.createElement("td"),button=document.createElement("button");

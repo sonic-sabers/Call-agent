@@ -159,6 +159,15 @@ $("call").onclick = async () => {
       $("call").textContent = "End call"; $("call").classList.add("live");
       return;
     }
+    // LiveKit is only for the original (non-GPT) voice mode: load it on demand.
+    if (!(window.LivekitClient || window.LiveKitClient)) {
+      await new Promise((resolve, reject) => {
+        const tag = document.createElement("script");
+        tag.src = "https://cdn.jsdelivr.net/npm/livekit-client@2/dist/livekit-client.umd.min.js";
+        tag.onload = resolve; tag.onerror = () => reject(new Error("Voice client could not load. Refresh to try again."));
+        document.head.append(tag);
+      });
+    }
     const LK = window.LivekitClient || window.LiveKitClient;
     if (!LK) throw new Error("Voice client could not load. Refresh to try again.");
     room = new LK.Room(); await room.startAudio();

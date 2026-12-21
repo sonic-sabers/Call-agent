@@ -127,3 +127,13 @@ def test_unspoken_placeholder_cannot_finish_optional_preferences(client):
         'preferences':'None specified yet'}}).json()
     assert 'preferences' not in r['fields'] and not r['preferences_answered']
     assert r['next_field']=='move_in_date' and 'preferences' in r['rejected_fields']
+
+
+def test_save_requirements_returns_the_exact_next_flow_question(client):
+    from app.housr import realtime
+    sid = start(client)
+    url = f'/housr/realtime/{sid}/requirements'
+    out = client.post(url, json={'fields': {'city': 'Bangalore'}, 'language': 'hi'}).json()
+    assert out['next_field'] == 'area' and out['next_question'] == realtime.QUESTIONS['area']['hi']
+    out = client.post(url, json={'fields': {'area': 'HSR Layout'}, 'language': 'en'}).json()
+    assert out['next_question'].startswith('What kind of accommodation') and 'private room' in out['next_question']

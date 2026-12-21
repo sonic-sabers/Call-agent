@@ -7,6 +7,8 @@ const SILENCE_STEPS = [
   {at: 30000, text: "The caller has been silent for 30 seconds. In their language, say one short polite goodbye: they can call back anytime. Then stop speaking.", last: true},
 ];
 
+const SERVER_TOOLS = new Set(["search_listings", "get_distances", "record_short_stay", "record_complaint"]);
+
 class HousrLiveCall {
   constructor({sessionId, post, status, heard, ended}) {
     Object.assign(this, {sessionId, post, status, heard, ended});
@@ -154,6 +156,7 @@ class HousrLiveCall {
           if (item.name === "save_requirements") output = await this.post(base + "/requirements", args);
           else if (item.name === "record_opt_out") output = await this.post(base + "/opt-out", {});
           else if (item.name === "record_escalation") output = await this.post(base + "/escalation", args);
+          else if (SERVER_TOOLS.has(item.name)) output = await this.post(`${base}/tools/${item.name}`, {arguments: args});
           else output = {saved: false, reason: "Unknown tool"};
         } catch { output = {saved: false, reason: "Validation or connection error. Do not claim the details were saved."}; }
         this.calls.set(item.call_id, output);
